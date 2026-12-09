@@ -1,0 +1,23 @@
+{
+  "appId": "pt.champ.tjrehab",
+  "appName": "Champion Tommy John",
+  "webDir": "www",
+  "backgroundColor": "#0a0c10",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0c10",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#0a0c10",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a0c10"
+    }
+  }
+}

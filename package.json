@@ -1,0 +1,25 @@
+{
+  "name": "champion-tj-rehab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Champion Tommy John: patient guide for rehab after UCL surgery (reconstruction, internal brace, or hybrid).",
+  "scripts": {
+    "start": "python3 -m http.server 8643",
+    "build:www": "node tools/build-www.mjs",
+    "cap:sync": "node tools/build-www.mjs && npx cap sync ios",
+    "cap:ios": "node tools/build-www.mjs && npx cap sync ios && npx cap open ios",
+    "assets": "npx @capacitor/assets generate --ios --assetPath resources --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#0a0c10' --splashBackgroundColorDark '#0a0c10'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/ios": "^8.5.3"
+  }
+}

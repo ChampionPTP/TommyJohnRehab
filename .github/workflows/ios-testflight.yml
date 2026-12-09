@@ -1,0 +1,228 @@
+# Builds the iOS app on a GitHub Mac runner and uploads it to TestFlight.
+#
+# Runs only when asked (macOS minutes are billed at a premium):
+#   - GitHub → Actions → "iOS TestFlight" → Run workflow, or
+#   - push a tag named testflight-<anything>
+#
+# Secrets it needs (repo → Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID              10-character Apple Developer Team ID
+#   ASC_KEY_ID                 App Store Connect API key ID
+#   ASC_ISSUER_ID              App Store Connect API issuer ID
+#   ASC_KEY_P8_BASE64          the AuthKey_<id>.p8 file, base64
+#   IOS_DIST_KEY_PEM_BASE64    private key the Apple Distribution certificate is issued for
+#
+# The certificate and provisioning profile are not stored anywhere: each run
+# asks Apple for them (and creates or renews them if needed) with
+# tools/ios/signing.py.
+#
+# Adapted from Champion Training's workflow. See NEXT-STEPS.md.
+
+name: iOS TestFlight
+
+# One check runs before anything is built:
+#   the branch being built already contains everything on main
+# Builds used to be made from side branches that were behind main, so a new
+# build could quietly take away fixes testers already had. If that check stops a
+# build, merge main into the branch (or build from main) and run it again.
+# Every uploaded build is also tagged build-<number>, so "what is in build
+# 134?" is one click: the tag points at the exact code.
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_behind_main:
+        description: "Build even though this branch is missing changes that are on main (testers lose those changes)"
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'testflight-*'
+
+permissions:
+  contents: write   # only to push the build-<number> tag after a successful upload
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: pt.champ.tjrehab
+  PROFILE_NAME: Champion Tommy John App Store
+
+jobs:
+  testflight:
+    name: Build and upload
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, to compare this branch with main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: This build must contain everything on main
+        env:
+          ALLOW_BEHIND: ${{ inputs.allow_behind_main }}
+        run: |
+          git fetch --quiet origin main
+          MISSING=$(git rev-list --count HEAD..origin/main)
+          echo "Building ${GITHUB_REF_NAME} at $(git rev-parse --short HEAD); changes on main not in this build: $MISSING"
+          if [ "$MISSING" != "0" ]; then
+            {
+              echo "### This branch is missing $MISSING change(s) that are already on main"
+              echo '```'
+              git log --oneline --no-merges HEAD..origin/main | head -40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$ALLOW_BEHIND" = "true" ]; then
+              echo "::warning::Building anyway (allow_behind_main). Testers will lose the changes listed in the summary."
+            else
+              echo "::error::This branch is missing $MISSING change(s) that are on main. A build from it would take them away from testers. Merge main into the branch, or build from main."
+              exit 1
+            fi
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web bundle and sync into the iOS shell
+        run: |
+          node tools/build-www.mjs
+          npx cap sync ios
+
+      - name: Version and build number
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          # Build numbers must only ever go up. 100 + run number leaves room
+          # below for any build uploaded by hand from Xcode.
+          BUILD=$((100 + GITHUB_RUN_NUMBER))
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APP_BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "### Champion Tommy John $VERSION ($BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Built from \`${GITHUB_REF_NAME}\` at \`$(git rev-parse --short HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          xcodebuild -version
+
+      - name: Get signing certificate and profile from Apple
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          IOS_DIST_KEY_PEM_BASE64: ${{ secrets.IOS_DIST_KEY_PEM_BASE64 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" tools/ios/signing.py ensure --out "$RUNNER_TEMP/signing"
+
+      - name: Install signing certificate and profile
+        run: |
+          set -euo pipefail
+          SIGNING="$RUNNER_TEMP/signing"
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(uuidgen)
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$SIGNING/dist.p12" -P "$(cat "$SIGNING/dist.p12.password")" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+          # The app's App Store profile.
+          for PROFILE in "$SIGNING"/*.mobileprovision; do
+            security cms -D -i "$PROFILE" > "$RUNNER_TEMP/profile.plist"
+            UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
+            for DIR in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+                       "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+              mkdir -p "$DIR"
+              cp "$PROFILE" "$DIR/$UUID.mobileprovision"
+            done
+            echo "Installed profile $(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist") ($UUID)"
+          done
+
+      - name: Archive
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="$APP_BUILD" \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "^(error|warning: .*sign|\*\*|Signing|ProcessProductPackaging)|error:" || true
+          test -d "$RUNNER_TEMP/App.xcarchive" || { tail -150 "$RUNNER_TEMP/archive.log"; exit 1; }
+
+      - name: Export the .ipa
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string>
+            </dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" 2>&1 | tail -40
+          ls -la "$RUNNER_TEMP/export"
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          echo "IPA_PATH=$IPA" >> "$GITHUB_ENV"
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios --file "$IPA_PATH" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "Uploaded. It appears in App Store Connect → TestFlight after Apple finishes processing (usually 5–20 minutes)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag this exact code as build-<number>
+        run: |
+          git tag "build-$APP_BUILD"
+          git push origin "build-$APP_BUILD" || echo "::warning::Could not push the build-$APP_BUILD tag. The build itself uploaded fine."
+
+      - name: Keep the .ipa for 7 days
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: champion-tj-${{ env.APP_VERSION }}-${{ env.APP_BUILD }}
+          path: ${{ env.IPA_PATH }}
+          retention-days: 7
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/signing"
+          rm -rf "$HOME/.appstoreconnect/private_keys"

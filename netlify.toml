@@ -1,0 +1,30 @@
+# The site is the same bundle the iOS app ships: tools/build-www.mjs copies
+# index.html (untouched) and adds the accounts/sync scripts. No npm install needed.
+[build]
+  command = "node tools/build-www.mjs"
+  publish = "www"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Always fetch the newest app so patients never sit on an old version.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
