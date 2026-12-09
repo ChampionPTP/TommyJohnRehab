@@ -51,5 +51,5 @@ Roughly an afternoon, most of it waiting on Apple.
 
 ## Notes
 - The icon is the same Champion arcs as Champion Training. Swap `resources/icon.png` (1024x1024, no transparency) and run `npm run assets` if you want the TJ app to look different on the home screen.
-- Until the app has its own Account button, the sign-in sheet opens on first launch and from a "Sign in / Account" pill on the Profile screen. A later app update can call `window.tjAccount.open()` from a proper menu item and set `window.TJ_ACCOUNT_IN_APP = true` to hide the pill.
+- The Profile screen has an Account card (sign in, sign out, delete account). It appears once `js/config.js` is filled in. The sign-in sheet also opens on first launch.
 - `index.html` is never edited by the build. To update the app, replace that file only.

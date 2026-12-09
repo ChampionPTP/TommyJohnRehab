@@ -173,6 +173,7 @@ button#vmx{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;bo
       <span class="small muted">Defaults: repair week 12, hybrid week 16 (about 4 months), reconstruction week 20 (about 5 months). Later phases move with it.</span></div>
     <button class="pri" type="submit">Save and see today</button>
   </form>
+  <div class="card" id="acctcard" hidden style="margin-top:20px"><h3 style="margin:0 0 4px">Account</h3><p class="small muted" style="margin:0 0 12px">Sign in to back up your progress and use it on other devices.</p><button type="button" id="acctbtn">Account</button></div>
 </div></section>
 
 <section id="v-today" class="band" hidden><div class="wrap">
@@ -606,7 +607,7 @@ $('#thback').addEventListener('click',()=>{S.tp=S.tp||{};S.tp[TK]=Math.max(0,(S.
 $('#src').innerHTML=SRC.map(s=>`<li style="margin-bottom:10px">${esc(s[1])} ${s[2]?`<a href="${s[2]}">Open PDF/page</a>`:''}</li>`).join('');
 
 // ---------- plan (today's exercises) ----------
-const BW=[['bw1','Band outward rotation (ER) at 0°','1×10',''],['bw2','Band inward rotation (IR) at 0°','1×10',''],['bw3','Band outward rotation (ER) at 90°','1×10',''],['bw4','Band inward rotation (IR) at 90°','1×10',''],['bw5','Band T','1×10',''],['bw6','Band Y','1×10',''],['bw7','Band I','1×10',''],['bw8','Band pec fly','1×10',''],['bw9','Band shoulder flexion','1×10','']];
+const BW=[['bw1','Band outward rotation (ER) at 0°','2×10',''],['bw2','Band inward rotation (IR) at 0°','2×10',''],['bw3','Band outward rotation (ER) at 90°','2×10',''],['bw4','Band inward rotation (IR) at 90°','2×10',''],['bw5','Band T','2×10',''],['bw6','Band Y','2×10',''],['bw7','Band I','2×10',''],['bw8','Band pec fly','2×10',''],['bw9','Band shoulder flexion','2×10','']];
 const PRE=[['pt1','Standing turn throws with a pause','×5',''],['pt2','Step-behind throws','×5','']];
 // Champion exercise video library (exercise name -> YouTube), same exercise only
 const YT='https://www.youtube.com/watch?v=',PRO=YT+'oDVIGcaS4tc',SUP=YT+'__TSVq20QJk',ER0=YT+'mPtuBmihcYo',IR0=YT+'UKOCOpIioqU',FC=YT+'t1AgZI53wCg',LR=YT+'h_Scp2WT5_8',SLER=YT+'r2dSaAwBhK4',PT_=YT+'OJ0x1pqceog',PY=YT+'Ezax5o39heU';
@@ -615,7 +616,7 @@ function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/
  const ex=p.e.filter(e=>e[4]<=c&&fits(e)),hi=hepIdx(d),H=st==='throw'?HEP[1]:hi>=0?HEP[hi]:st==='plyo'?HEP[2]:null;
  const hep=t=>{if(H)B.push({h:t+': '+H.n.toLowerCase(),note:H.freq+' '+H.goal,it:H.e})};
  if(st==='early')hep('Home program');
- else{B.push({h:'Band warm-up',note:'Before every session. Reps are a starting point until your PT confirms them.',it:BW});
+ else{B.push({h:'Band warm-up',note:'Before every session.',it:BW});
   if(st==='plyo')B.push({h:'Plyometrics',note:'',it:ex.filter(e=>PLY.includes(e[0]))});
   else{B.push({h:'Pre-throw plyos',note:'Right before you throw.',it:PRE});B.push({h:'Throwing',tile:1})}
   hep('Arm care')}
@@ -668,6 +669,7 @@ function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);$('#tbt').textContent={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warnings',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion'}[v];scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  useProto();if(S.profile){$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=S.profile.gr;$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps}else $('#sd').max=today();syncIbl();
  if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace()}
+window.TJ_ACCOUNT_IN_APP=true;$('#acctbtn').addEventListener('click',()=>window.tjAccount&&window.tjAccount.open());{const sh=()=>{$('#acctcard').hidden=!window.tjAccount};sh();addEventListener('load',sh);setTimeout(sh,1500)}
 addEventListener('hashchange',route);route();
 addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>40),{passive:true});
 {const L=$('#launch');let seen=false;try{seen=sessionStorage.getItem('tj:launched')}catch(e){}if(seen)L.remove();else{try{sessionStorage.setItem('tj:launched','1')}catch(e){}setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),500)},900)}}
