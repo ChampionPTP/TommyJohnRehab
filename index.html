@@ -169,6 +169,11 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .mlist .mi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mlist .danger-row{color:var(--danger)}
 .chev{font-size:22px;color:var(--mute);line-height:1;flex:none}
+/* daily check-in: a row that opens when tapped */
+.cidrop>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+.cidrop>summary::-webkit-details-marker{display:none}.cidrop .cist{display:flex;flex-direction:column;gap:2px}.cidrop h3{margin:0}
+.cidrop .chev{transform:rotate(90deg);transition:transform .25s var(--ease)}.cidrop[open] .chev{transform:rotate(-90deg)}
+.cidrop[open]>summary{margin-bottom:var(--s4)}#cistat{color:var(--mute)}#cistat.done{color:var(--success)}
 /* form controls */
 /* iOS-style switch for every yes/no question */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:51px;height:31px;min-height:0;padding:0;border:0;flex:none;margin:0;border-radius:var(--r-full);background:rgba(120,120,128,.36);cursor:pointer;transition:background-color .25s var(--ease)}
@@ -358,7 +363,7 @@ a.phaselink{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);p
 @keyframes navpop{from{transform:translateX(-56px);opacity:0}to{transform:none;opacity:1}}
 @keyframes navtab{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.nav-push,.nav-pop,.nav-tab,.vm:not([hidden]) .vmc{animation:none}}
-main.swiping section:not([hidden]){transition:none;box-shadow:-12px 0 32px rgba(0,0,0,.45)}
+main.swiping section{transition:none;animation:none}
 /* back button: glass pill with the previous screen's name */
 .backbtn{width:auto!important;padding:0 var(--s4) 0 var(--s2)!important;gap:2px;font:600 16px/1 var(--font)}
 .backbtn span:empty{display:none}.backbtn:has(span:empty){width:44px!important;padding:0!important}
@@ -532,21 +537,21 @@ body.has-rest-bar .exnext{visibility:hidden}
       <div class="fig tap ribh" id="ribbonh" role="link" tabindex="0" aria-label="Open your roadmap"><svg></svg></div>
     </div>
     <div class="tap" id="dialcard" role="link" tabindex="0" aria-label="Open elbow motion details" style="text-align:center">
-      <div class="fig" id="dial" style="min-height:170px"><svg></svg></div>
+      <div class="fig" id="dial" style="min-height:180px"><svg></svg></div>
       <div id="brace" class="small"></div>
     </div>
   </div>
   <div id="flagbox"></div>
   <div class="grid" style="margin-top:var(--s5)">
-    <div class="card">
-      <h3>Daily check-in</h3>
+    <details class="card cidrop" id="cid">
+      <summary><span class="cist"><h3>Daily check-in</h3><span id="cistat" class="small"></span></span><span class="chev" aria-hidden="true">›</span></summary>
       <form id="ci">
         <div class="field"><div class="painrow"><label for="pain">Elbow pain right now</label><span class="painv"><span id="painv">0</span><small> /10</small></span></div><input type="range" id="pain" min="0" max="10" value="0" aria-describedby="painh"><span id="painh" class="small muted">0 = none, 10 = worst</span></div>
         <fieldset><legend>Since yesterday, have you had…</legend>
         <ul class="list" id="ciq"></ul></fieldset>
         <button class="pri wide" type="submit">Save check-in</button>
       </form>
-    </div>
+    </details>
     <ul class="mlist">
       <li><a href="#plan"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></span><span class="mt"><b>Today's plan</b><span id="todaysum"></span></span><span class="chev" aria-hidden="true">›</span></a></li>
       <li><a href="#warnings"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span><span class="mt"><b>Warning signs</b><span>When to call your surgeon or 911.</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -1650,19 +1655,24 @@ function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=n
 function showDial(){const on=!!romWhy(),c=$('#dial').parentElement;c.hidden=!on;c.closest('.hero').classList.toggle('solo',!on)}
 function braceNow(){const w=weekOf(daysPost());return w<BRACE.length?BRACE[w]:null}
 const brTxt=b=>!b?'off':b[0]===b[1]?`locked at ${b[0]}°`:b[0]<=0&&b[1]>=145?'unlocked, full motion':`${b[0]}° to ${b[1]}°`;
-function drawDial(){const box=$('#dial'),s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
- const B=braceNow(),b=B||[0,145],cx=W/2,cy=H-26,r=Math.max(30,Math.min(W/2-50,H-64));
- const pt=(a,rr=r)=>{const t=Math.PI-(a/180)*Math.PI;return[cx+rr*Math.cos(t),cy-rr*Math.sin(t)]};
- const arc=(a0,a1,col,sw)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`};
- let o=arc(0,145,'var(--line)',14);
- if(b[0]===b[1]){const[x,y]=pt(b[0]);o+=`<circle cx="${x}" cy="${y}" r="9" fill="var(--red)"/>`}else o+=arc(b[0],b[1],'var(--red)',14);
- const ends=b[0]===b[1]?[b[0]]:[b[0],b[1]];
- [0,145].forEach(a=>{if(!B||ends.every(e=>Math.abs(e-a)>14)){const[x,y]=pt(a);o+=`<text x="${x}" y="${y+22}" font-size="12" fill="var(--mute)" text-anchor="middle">${a}°</text>`}});
- if(B)ends.forEach(a=>{const[x1,y1]=pt(a,r-13),[x2,y2]=pt(a,r+13),[lx,ly]=pt(a,r+22),c=Math.cos(Math.PI-(a/180)*Math.PI);
-  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${ly+(c<-.3||c>.3?5:-2)}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="${c>.3?'start':c<-.3?'end':'middle'}">${a}°</text>`});
- o+=`<text x="${cx}" y="${cy}" font-size="16" font-weight="600" fill="var(--ink)" text-anchor="middle">Elbow range</text>`;
+function drawDial(){const box=$('#dial'),s=box.querySelector('svg'),W=box.clientWidth;if(!W)return;
+ // 145 degrees of elbow motion drawn as a gauge that is centered left to right: 0 on the left, 145 on the right.
+ const B=braceNow(),b=B||[0,145],r=Math.min(W/2-56,104),cx=W/2,cy=36+r,H=Math.round(cy+r*.08+30),SW=14;
+ box.style.minHeight=H+'px';
+ const ang=a=>(90+(72.5-a))*Math.PI/180,pt=(a,rr=r)=>[cx+rr*Math.cos(ang(a)),cy-rr*Math.sin(ang(a))];
+ const arc=(a0,a1,col)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"/>`};
+ let o=arc(0,145,'var(--line)');
+ if(B){if(b[0]===b[1]){const[x,y]=pt(b[0]);o+=`<circle cx="${x}" cy="${y}" r="10" fill="var(--red)"/>`}else o+=arc(b[0],b[1],'var(--red)')}
+ const ends=B?(b[0]===b[1]?[b[0]]:[b[0],b[1]]):[];
+ [0,145].forEach(a=>{if(ends.every(e=>Math.abs(e-a)>14)){const[x,y]=pt(a);o+=`<text x="${x}" y="${y+26}" font-size="12" fill="var(--mute)" text-anchor="middle">${a}°</text>`}});
+ ends.forEach(a=>{const[x1,y1]=pt(a,r-SW),[x2,y2]=pt(a,r+SW),[lx,ly]=pt(a,r+SW+10),c=Math.cos(ang(a));
+  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${ly+(Math.abs(c)>.3?5:0)}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="${c>.3?'start':c<-.3?'end':'middle'}">${a}°</text>`});
+ // the middle of the gauge says what the arc is
+ const big=!B?'Full motion':b[0]===b[1]?`${b[0]}°`:b[0]<=0&&b[1]>=145?'Unlocked':`${b[0]}–${b[1]}°`,cap=!B?'No brace':b[0]===b[1]?'Brace locked':'Brace range';
+ o+=`<text x="${cx}" y="${cy-r*.18}" style="font-family:var(--font-display)" font-size="${big.length>8?28:34}" font-weight="800" fill="var(--ink)" text-anchor="middle">${big}</text>`;
+ o+=`<text x="${cx}" y="${cy-r*.18+22}" font-size="12" font-weight="600" letter-spacing=".08em" fill="var(--mute)" text-anchor="middle">${cap.toUpperCase()}</text>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
- $('#brace').innerHTML=(romWhy()==='pain'?'<b>Check your motion.</b> You reported pain this week.<br>':'')+`<b>Brace:</b> ${esc(brTxt(B))}`}
+ $('#brace').innerHTML=romWhy()==='pain'?'<b>Check your motion.</b> You reported pain this week.':''}
 
 const ro=new ResizeObserver(()=>{if(!$('#v-roadmap').hidden)drawRibbon();if(!$('#v-today').hidden)drawRibbon(1);drawDial()});ro.observe($('#ribbon'));ro.observe($('#ribbonh'));ro.observe($('#dial'));
 
@@ -1674,12 +1684,13 @@ function renderToday(){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=
  $('#phn').innerHTML=`Phase ${pi+1}: ${esc(p.n)}<span class="small muted" style="display:block;margin-top:var(--s1)">${esc(PROTO[PK].n)} plan</span>`;
  const last=S.ci.find(c=>c.date===t);
  $('#ciq').innerHTML=ciqNow().map(q=>`<li><label class="row"><input type="checkbox" name="${q[0]}" ${last&&last.f.includes(q[0])?'checked':''}><span>${esc(q[1])}</span></label></li>`).join('');
- if(last){$('#pain').value=last.pain;$('#painv').textContent=last.pain}painFill();
+ if(last){$('#pain').value=last.pain;$('#painv').textContent=last.pain}painFill();ciStat(last);
  const B=buildBlocks(),done=S.checks[t]||{},all=B.flatMap(b=>b.it||[]),dn=all.filter(e=>done[e[0]]).length;
  {const H=hepT();$('#todaysum').textContent=H.n>1?`Home program: ${hepN()} of ${H.n} sessions done today`:`${dn} of ${all.length} exercises done`}
 
  showFlags(last);showDial();drawDial();drawRibbon(1)}
 
+function ciStat(c){const e=$('#cistat');e.textContent=c?`✓ Done today · pain ${c.pain}/10`:'Not done yet today · tap to start';e.classList.toggle('done',!!c)}
 function showFlags(c){const b=$('#flagbox');if(!c){b.innerHTML='';return}
  const has=l=>CIQ.filter(q=>q[2]===l&&c.f.includes(q[0])).map(q=>q[1]);
  const er=has('er'),red=has('red'),amb=has('amb');let o='';
@@ -1885,7 +1896,7 @@ const TOUR=[
  {v:'today',t:'Welcome to Champion TJ',b:'Here is a one-minute tour of the app. You can restart it any time from the profile button at the top right.'},
  {v:'today',s:'.hero>div:first-child',t:'Where you are',b:'How many weeks since surgery and which phase you are in. Tap the timeline to see every phase on the way back to throwing.'},
  {v:'today',s:'#dialcard',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
- {v:'today',s:'#ci .field',t:'Daily check-in',b:'Rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
+ {v:'today',s:'#cid>summary',t:'Daily check-in',b:'Tap here once a day to rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
  {v:'plan',s:'#plstart',t:'Today\'s workout',b:'Tap Start workout and the app walks you through one set at a time. You go across, not down: one set of each exercise in a group, then round 2.'},
  {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it, a video, and the weight you used, which the app charts over time. Tap the circle to check it off.'},
  {s:TABSEL('throwing'),t:'Throwing',b:'Locked until your plan reaches throwing and your surgeon clears you. Then it guides you session by session.'},
@@ -2060,8 +2071,8 @@ $('#ms').addEventListener('change',e=>{const i=e.target.dataset.ms;if(i==null)re
 $('#psel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;planK=b.dataset.k;renderRoadmap()});
 const painFill=()=>$('#pain').style.setProperty('--fill',$('#pain').value*10+'%');$('#pain').addEventListener('input',e=>{$('#painv').textContent=e.target.value;painFill()});
 $('#ci').addEventListener('submit',e=>{e.preventDefault();const t=today(),f=CIQ.map(q=>q[0]).filter(k=>{const x=$('#ci [name='+k+']');return !!(x&&x.checked)});
- const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
- toast('Check-in saved.',()=>{S.ci=prev;save();renderToday()})});
+ const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);ciStat(S.ci[0]);$('#cid').open=false;$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
+ toast('Check-in saved.',()=>{S.ci=prev;save();renderToday();$('#cid').open=true})});
 function syncIbl(){const ib=$('#st').value==='ib';$('#iblf').hidden=!ib;$('#grf').hidden=ib;$('#gr').required=!ib}$('#st').addEventListener('change',syncIbl);$('#f').addEventListener('submit',e=>{e.preventDefault();S.profile={nm:$('#nm').value.trim(),sd:$('#sd').value,st:$('#st').value,tw:+$('#tw').value||0,ibl:$('#st').value==='ib'?$('#ibl').value:'',gr:$('#st').value==='ib'?'none':$('#gr').value,ps:$('#ps').value};save();location.hash='today';tourSoon()});
 
 const VIEWS=['today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
@@ -2080,13 +2091,31 @@ function navTrack(v){const prev=STACK[STACK.length-2];
 // in the installed app (Capacitor), a home-screen web app, and other touch devices.
 {const ua=navigator.userAgent,iOS=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   inApp=!!(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))||navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- if(!iOS||inApp){let x0=0,y0=0,t0=0,dx=0,on=false,sec=null;const main=document.querySelector('main');
-  addEventListener('touchstart',e=>{if(e.touches.length!==1||$('#tbback').hidden||!$('#vm').hidden)return;const t=e.touches[0];if(t.clientX>24)return;x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;on=true;sec=document.querySelector('main section:not([hidden])')},{passive:true});
-  addEventListener('touchmove',e=>{if(!on||!sec)return;const t=e.touches[0];dx=Math.max(0,t.clientX-x0);if(dx<10&&Math.abs(t.clientY-y0)>10){on=false;return}main.classList.add('swiping');sec.style.transform=`translateX(${dx}px)`;sec.style.opacity=String(1-dx/innerWidth*.4)},{passive:true});
-  addEventListener('touchend',()=>{if(!on||!sec)return;on=false;const v=dx/Math.max(1,Date.now()-t0),go=dx>innerWidth*.33||(v>.5&&dx>40),el=sec;
-   el.style.transition='transform .28s cubic-bezier(.32,.72,0,1),opacity .28s';el.style.transform=go?`translateX(${innerWidth}px)`:'';el.style.opacity=go?'0':'';
-   setTimeout(()=>{main.classList.remove('swiping');el.style.transition='';el.style.transform='';el.style.opacity='';if(go){NAVANIM='none';goBack()}},go?260:280)});
-  addEventListener('touchcancel',()=>{if(sec){sec.style.transform='';sec.style.opacity='';main.classList.remove('swiping')}on=false})}}
+ if(!iOS||inApp){
+  // Like iOS: the screen follows the finger, the previous screen slides in underneath from the left (dimmed),
+  // and letting go either finishes the swipe or springs back, using the finger's speed.
+  const main=document.querySelector('main'),EASE='cubic-bezier(.2,.9,.25,1)';
+  let x0=0,y0=0,dx=0,st=0,sec=null,prv=null,W=1,raf=0,hist=[];// st: 0 idle, 1 maybe, 2 swiping
+  const paint=()=>{raf=0;const p=Math.min(1,dx/W);sec.style.transform=`translate3d(${dx}px,0,0)`;prv.style.transform=`translate3d(${(p-1)*30}%,0,0)`;prv.style.opacity=String(.55+.45*p)};
+  const reset=()=>{[sec,prv].forEach(el=>{if(el)['transform','opacity','transition','position','top','left','width','zIndex','minHeight','background','pointerEvents','boxShadow'].forEach(k=>el.style[k]='')});main.classList.remove('swiping');st=0};
+  const begin=()=>{const name=STACK.length>1?STACK[STACK.length-2]:LASTTAB;prv=$('#v-'+name);if(!prv||prv===sec){st=0;return false}
+   const r=sec.getBoundingClientRect(),top=r.top+scrollY;W=innerWidth;
+   prv.classList.remove('nav-push','nav-pop','nav-tab');prv.hidden=false;
+   Object.assign(prv.style,{position:'fixed',top:top+'px',left:r.left+'px',width:r.width+'px',zIndex:'0',pointerEvents:'none',transform:'translate3d(-30%,0,0)',opacity:'.55'});
+   Object.assign(sec.style,{position:'relative',zIndex:'1',minHeight:(innerHeight-r.top)+'px',background:'var(--bg)',boxShadow:'-14px 0 36px rgba(0,0,0,.5)'});
+   main.classList.add('swiping');st=2;return true};
+  addEventListener('touchstart',e=>{if(st===2||e.touches.length!==1||$('#tbback').hidden||!$('#vm').hidden||document.getElementById('tour'))return;const t=e.touches[0];if(t.clientX>30)return;
+   x0=t.clientX;y0=t.clientY;dx=0;hist=[[t.clientX,performance.now()]];st=1;sec=document.querySelector('main section:not([hidden])')},{passive:true});
+  addEventListener('touchmove',e=>{if(!st||!sec)return;const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+   if(st===1){if(Math.abs(mx)<6&&Math.abs(my)<6)return;if(mx<=0||Math.abs(my)>mx){st=0;return}if(!begin())return}
+   e.preventDefault();dx=Math.max(0,mx);hist.push([t.clientX,performance.now()]);if(hist.length>5)hist.shift();if(!raf)raf=requestAnimationFrame(paint)},{passive:false});
+  const end=cancel=>{if(st!==2){st=0;return}st=3;if(raf){cancelAnimationFrame(raf);raf=0}
+   const h0=hist[0],h1=hist[hist.length-1],v=h1&&h0&&h1[1]>h0[1]?(h1[0]-h0[0])/(h1[1]-h0[1]):0;// px per ms
+   const go=!cancel&&(v>.3||(dx>W*.5&&v>-.2)),dist=go?W-dx:dx,ms=Math.round(Math.max(180,Math.min(380,dist/Math.max(.9,Math.abs(v)))));
+   const el=sec,pv=prv;[el,pv].forEach(x=>x.style.transition=`transform ${ms}ms ${EASE},opacity ${ms}ms ${EASE}`);
+   requestAnimationFrame(()=>{el.style.transform=go?`translate3d(${W}px,0,0)`:'translate3d(0,0,0)';pv.style.transform=go?'translate3d(0,0,0)':'translate3d(-30%,0,0)';pv.style.opacity=go?'1':'.55'});
+   setTimeout(()=>{if(go){el.hidden=true;reset();scrollTo(0,0);NAVANIM='none';goBack()}else{pv.hidden=true;reset()}},ms+20)};
+  addEventListener('touchend',()=>end(false));addEventListener('touchcancel',()=>end(true))}}
 $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic,t,d)=>`<li><a href="#${h}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b><span>${d}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`;
  openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Profile','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Account</b><span>Sign in, sign out or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
