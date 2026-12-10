@@ -1651,7 +1651,7 @@ function renderToday(){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=
  {const h=new Date().getHours(),nm=((S.profile||{}).nm||'').trim();$('#greet').textContent=(h<5?'Good evening':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
   $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
  $('#wk').textContent=`Week ${w}, day ${d%7+1}`;
- $('#phn').innerHTML=`Phase ${pi+1}: ${esc(p.n)} <span class="pill">${esc(wl(p,pi===PH.length-1))}</span><span class="small muted" style="display:block;margin-top:var(--s1)">${esc(PROTO[PK].n)} plan</span>`;
+ $('#phn').innerHTML=`Phase ${pi+1}: ${esc(p.n)}<span class="small muted" style="display:block;margin-top:var(--s1)">${esc(PROTO[PK].n)} plan</span>`;
  const last=S.ci.find(c=>c.date===t);
  $('#ciq').innerHTML=ciqNow().map(q=>`<li><label class="row"><input type="checkbox" name="${q[0]}" ${last&&last.f.includes(q[0])?'checked':''}><span>${esc(q[1])}</span></label></li>`).join('');
  if(last){$('#pain').value=last.pain;$('#painv').textContent=last.pain}painFill();
