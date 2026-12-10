@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c10" />
+  <title>Elbow Bend &amp; Straighten</title>
+  <!-- The Champion Training app's own styles, so the test looks and runs exactly like its movement tests. -->
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/premium.css" />
+  <style>
+    /* One test, no app chrome: no sidebar or tab bar, header with Back only. */
+    .report-problem-link { display: none !important; }
+    .content-wrap { margin-left: 0 !important; }
+  </style>
+</head>
+<body data-role="athlete">
+  <div class="content-wrap">
+    <header class="app-header">
+      <button class="back-btn" id="back-btn" aria-label="Back">
+        <svg viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="9" height="14" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+        <span class="back-label">Back</span>
+      </button>
+      <h1 class="page-title">Elbow Test</h1>
+    </header>
+    <main id="view" class="view"></main>
+  </div>
+  <script type="module">
+    // Opened by the Tommy John app (tj-bridge.js):
+    //   elbow-test.html?surgery=left|right&return=<url to go back to>
+    // Each saved result is put in localStorage under RESULT_KEY for the app
+    // to pick up when it opens again.
+    import { mountMovementTest } from './dist/movement.js';
+    const RESULT_KEY = 'champ.movement.elbow.pending';
+    const q = new URLSearchParams(location.search);
+    const surgery = q.get('surgery');
+    const back = q.get('return') || '../../index.html#measure';
+    const leave = () => { location.replace(back); };
+    document.getElementById('back-btn').addEventListener('click', leave);
+    try {
+      mountMovementTest(document.getElementById('view'), {
+        testId: 'elbow_rom',
+        surgerySide: surgery === 'left' || surgery === 'right' ? surgery : null,
+        doneLabel: 'Done',
+        onResult: (result) => {
+          try { localStorage.setItem(RESULT_KEY, JSON.stringify({ ...result, surgerySide: surgery || null })); }
+          catch (err) { console.warn('[elbow-test] could not save result', err); }
+        },
+        onExit: leave,
+      });
+    } catch (err) {
+      console.error(err);
+      document.getElementById('view').innerHTML = '<div class="card"><h2>Couldn’t start the test</h2><p class="muted"></p><button class="btn" id="b">Back</button></div>';
+      document.querySelector('#view .muted').textContent = String(err && err.message || err);
+      document.getElementById('b').onclick = leave;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1848 @@
+/* ============================================================
+   PREMIUM LAYER (Nov 2026)
+   Loaded after main.css. Calms the app down:
+   - red has one job (primary action, brand, the set you're on)
+   - one type scale: Barlow Condensed for numbers and large titles,
+     Inter for everything else, sentence case buttons
+   - one surface level, gray section labels, no slash marks
+   - iOS-style large titles that collapse into the top bar
+   Design reference: the "Champion App — Premium Redesign Mockups" canvas.
+   ============================================================ */
+
+/* ── Fonts ship with the app (no network on first launch) ──── */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-var-latin.woff2') format('woff2');
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/barlow-condensed-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/barlow-condensed-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/barlow-condensed-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+/* ── Tokens ────────────────────────────────────────────────── */
+:root {
+  --surface-2: #1b2029;
+  --surface-3: #262c37;
+  --hairline:  rgba(255,255,255,.06);
+  --ink-3:     #d6dae1;
+  --dim:       #5b6474;           /* chevrons, inactive rings — decoration only */
+  --accent-text: #f87171;         /* red that must be read as text (6.4:1) */
+
+  /* Type scale */
+  --fs-display: 48px;
+  --fs-title-1: 40px;
+  --fs-title-2: 22px;
+  --fs-body:    15px;
+  --fs-callout: 13px;
+  --fs-label:   11px;
+  --fs-micro:   11px;
+
+  --radius:    14px;
+  --radius-sm: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
+}
+
+/* ── Labels: gray small caps, never red, no slash ──────────── */
+.card-title, .section-title {
+  font-family: var(--font);
+  font-size: var(--fs-label); font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.card-title::before, .section-title::before { display: none; }
+.card-header { border-bottom-color: var(--hairline); }
+.section-label {
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2);
+  margin: 0; padding: 0 4px;
+}
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 4px; }
+.section-head .section-label { padding: 0; }
+.section-head a, .section-head button.link { font-size: 13px; color: var(--ink-3); background: none; border: 0; padding: 6px 0; cursor: pointer; font-family: var(--font); }
+
+/* ── Large titles ──────────────────────────────────────────── */
+.page-hero { margin-bottom: 18px; }
+.page-hero-title, .large-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title-1); font-weight: 800;
+  line-height: 1.05; letter-spacing: .01em;
+  text-transform: none;
+  margin: 0;
+}
+.page-hero-sub { font-size: var(--fs-callout); color: var(--ink-2); }
+.page-hero::after { display: none !important; }
+.eyebrow {
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+
+/* Top bar: sentence case, condensed only for the title text */
+.app-header .page-title {
+  font-family: var(--font);
+  font-size: 17px; font-weight: 600; letter-spacing: 0;
+  text-transform: none;
+  transition: opacity .18s ease;
+}
+.app-header { transition: background-color .18s ease, border-color .18s ease; }
+.back-btn { width: 44px; height: 44px; margin-left: -10px; background: transparent; border: 0; color: var(--ink); border-radius: 999px; }
+.back-btn:hover { background: rgba(255,255,255,.06); }
+
+/* On a tab's root screen the page shows its own large title; the bar stays
+   empty and see-through until the athlete scrolls past it. */
+@media (max-width: 768px) {
+  body.tab-root .app-header { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.tab-root .app-header .page-title { opacity: 0; }
+  body.tab-root.scrolled .app-header {
+    background: rgba(10,12,16,.82);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom-color: var(--hairline);
+  }
+  body.tab-root.scrolled .app-header .page-title { opacity: 1; }
+  body.tab-root .app-header { height: calc(44px + env(safe-area-inset-top, 0px)); }
+  .view { padding: 8px 16px 40px; }
+  body.tab-root .view { padding-top: 4px; }
+}
+
+/* ── Bottom tab bar: translucent, white active tab + red dot ── */
+.bottom-nav {
+  background: rgba(14,17,22,.82);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--hairline);
+}
+.bottom-nav-item {
+  color: var(--ink-2);
+  font-size: var(--fs-micro); font-weight: 500; letter-spacing: 0;
+  position: relative; gap: 4px; min-height: 44px;
+}
+.bottom-nav-item svg { width: 24px; height: 24px; stroke-width: 1.8; }
+.bottom-nav-item.active { color: #fff; font-weight: 600; }
+.bottom-nav-item.active::after {
+  content: ''; width: 4px; height: 4px; border-radius: 999px;
+  background: var(--accent);
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+}
+.sidebar { border-left: 0; }
+.nav-item.active::before { box-shadow: none; }
+
+/* ── Buttons: sentence case, one red ───────────────────────── */
+.btn {
+  text-transform: none; letter-spacing: 0;
+  font-size: 17px; font-weight: 600;
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 12px 20px;
+}
+.btn.small { font-size: 13px; min-height: 36px; padding: 6px 14px; border-radius: 14px; }
+.btn.large { font-size: 17px; min-height: 54px; border-radius: 14px; }
+.btn:not(.secondary):not(.ghost):not(.danger) { box-shadow: 0 8px 24px rgba(220,38,38,.22); }
+.btn.secondary { background: var(--surface-2); border-color: transparent; color: var(--ink); }
+.btn.secondary:hover { background: var(--surface-3); }
+.btn.ghost { color: var(--ink-3); }
+.btn.danger { background: transparent; color: var(--accent-text); border-color: var(--border); }
+.btn-row { display: flex; gap: 10px; }
+
+/* ── Pills and links that used red as decoration ───────────── */
+.pill.accent { background: var(--surface-2); color: var(--ink-3); border-color: transparent; }
+a { color: var(--ink-3); }
+.hub-hero::before, .hub-hero-greet::before { display: none; }
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card { border-radius: var(--radius-lg); border-color: rgba(255,255,255,.07); box-shadow: none; }
+
+/* ── Grouped list (settings-style rows) ─────────────────────── */
+.list-group {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.list-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 8px 16px;
+  color: var(--ink); text-decoration: none;
+  font-size: 15px;
+  background: none; border: 0; width: 100%; text-align: left;
+  font-family: var(--font); cursor: pointer;
+}
+.list-row + .list-row { border-top: 1px solid var(--hairline); }
+.list-row:hover { background: rgba(255,255,255,.025); text-decoration: none; }
+.list-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.list-row-sub { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+.list-row-value { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.list-row-chev { width: 14px; height: 14px; flex-shrink: 0; color: var(--dim); }
+.list-row.destructive { color: var(--accent-text); justify-content: center; font-weight: 600; }
+.list-row .status-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background: var(--dim); }
+.list-row .status-dot.on { background: var(--success); }
+
+/* iOS switch */
+.ios-switch {
+  position: relative; width: 51px; height: 31px; flex-shrink: 0;
+  border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+  background: var(--surface-3); transition: background .18s ease;
+}
+.ios-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 27px; height: 27px; border-radius: 999px; background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  transition: transform .18s ease;
+}
+.ios-switch[aria-checked="true"] { background: var(--success); }
+.ios-switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* Segmented control */
+.seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+  padding: 3px; border-radius: 14px; background: #161a21;
+}
+.seg button {
+  min-height: 36px; border: 0; border-radius: 14px; background: transparent;
+  color: var(--ink-2); font: 500 13px/1 var(--font); cursor: pointer;
+}
+.seg button[aria-selected="true"], .seg button[aria-checked="true"] { background: #2a303b; color: #fff; font-weight: 600; }
+.seg.small { width: 96px; }
+.seg.small button { min-height: 28px; font-size: 13px; }
+
+/* Chips */
+.chip { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 13px; background: var(--surface-2); color: var(--ink-3); }
+.chip.good { background: rgba(74,222,128,.12); color: #86efac; }
+.chip.work { background: rgba(251,191,36,.12); color: var(--warn); }
+.chip.new  { background: rgba(248,113,113,.12); color: #fca5a5; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Score ring ─────────────────────────────────────────────── */
+.ring { position: relative; flex-shrink: 0; }
+.ring svg { display: block; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring-value { font-family: var(--font-display); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-caption { font-size: var(--fs-micro); color: var(--ink-2); margin-top: 2px; }
+
+/* ── Stat tiles ─────────────────────────────────────────────── */
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat-tile {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px;
+  color: var(--ink); text-decoration: none; min-width: 0;
+}
+a.stat-tile:hover { text-decoration: none; background: #171c24; }
+.stat-num { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-num small { font-size: 15px; color: var(--ink-2); font-weight: 700; }
+.stat-label { font-size: var(--fs-label); color: var(--ink-2); }
+
+/* ── Home: greeting + Today card ────────────────────────────── */
+.home-greeting { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.today-card {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius-xl); overflow: hidden;
+}
+.today-top { display: flex; gap: 18px; align-items: center; padding: 20px; }
+.today-top-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.today-headline { font-size: 15px; font-weight: 600; }
+.today-sub { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.today-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.today-metric { display: flex; flex-direction: column; min-width: 0; }
+.today-metric b { font-family: var(--font-display); font-weight: 700; font-size: 22px; white-space: nowrap; }
+.today-metric b.flag { color: var(--warn); }
+.today-metric span { font-size: var(--fs-micro); color: var(--ink-2); }
+.today-divider { height: 1px; background: rgba(255,255,255,.07); margin: 0 20px; }
+.today-session { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.today-session-title { font-family: var(--font-display); font-weight: 800; font-size: 36px; line-height: 1; }
+.today-preview { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.today-preview li { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.today-preview li::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--dim); flex-shrink: 0; }
+.today-start {
+  height: 54px; border-radius: 14px; background: var(--accent); color: #fff !important;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 17px; font-weight: 600; text-decoration: none !important;
+  box-shadow: 0 8px 24px rgba(220,38,38,.28); border: 0; cursor: pointer; width: 100%;
+  font-family: var(--font);
+}
+.today-start:active { transform: scale(.985); }
+.today-start.locked { background: var(--surface-2); color: var(--ink) !important; box-shadow: none; }
+.today-start.continue { background: var(--accent); }
+.home-stack { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 769px) {
+  .home-stack { max-width: 640px; }
+}
+
+/* Start bar retired on Home (the Today card holds the button) */
+.start-bar { display: none !important; }
+
+/* ── Workout day ───────────────────────────────────────────── */
+.workout-progress-bar {
+  height: 3px; border-radius: 0; background: rgba(255,255,255,.06); margin-top: 6px;
+}
+.workout-progress-fill { background: var(--accent); border-radius: 0; }
+@media (max-width: 768px) {
+  .workout-sticky {
+    position: sticky; top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); z-index: 20;
+    margin: -8px -16px 0; padding: 8px 16px 0;
+    background: rgba(10,12,16,.97);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+}
+.workout-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.workout-blocks { gap: 22px; }
+.workout-block-header {
+  color: var(--ink-2); border-bottom: 0; margin: 0; padding: 0 4px 10px;
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: .06em;
+}
+.exercise-checklist {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  border-radius: 20px; overflow: hidden;
+}
+.workout-session-card { background: transparent; border: 0; }
+.workout-session-card > .card-body { padding: 0; }
+.exercise-item {
+  align-items: flex-start; gap: 12px;
+  padding: 14px 12px 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+.exercise-item::before { display: none; }
+.exercise-item.current { background: rgba(255,255,255,.035); }
+.exercise-check {
+  width: 30px; height: 30px; margin-top: 1px;
+  border-width: 1.5px; font-size: 13px;
+  background: transparent; border-color: #3a414d; color: var(--ink-2);
+}
+.exercise-check.done { background: var(--ink); border-color: var(--ink); color: #0a0c10; font-size: 13px; }
+.exercise-check.letter {
+  width: 30px; height: 22px; border-radius: 6px; border: 0;
+  background: #1f2530; color: var(--ink-3); font-size: 11px; font-weight: 700;
+}
+.exercise-item.completed .exercise-check.letter { background: var(--ink); color: #0a0c10; }
+.exercise-name {
+  font-size: 15px; font-weight: 600; margin-bottom: 2px;
+  background: none; border: 0; padding: 0; color: var(--ink); text-align: left;
+  font-family: var(--font); cursor: pointer;
+}
+.exercise-sub { font-size: 13px; }
+.exercise-logged { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+.exercise-corrective { background: var(--surface-2) !important; color: var(--ink-3) !important; }
+.exercise-play {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; border: 0;
+  background: var(--surface-2); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.exercise-play svg { width: 16px; height: 16px; }
+.exercise-play.spacer { visibility: hidden; }
+
+/* Superset: a quiet group inside the block card, not a red box */
+.superset-group { border: 0; background: transparent; border-radius: 0; padding: 0; margin: 0; }
+.superset-group + .superset-group, .exercise-item + .superset-group, .superset-group + .exercise-item { border-top: 1px solid var(--hairline); }
+.superset-group.done { background: transparent; }
+.superset-header { padding: 10px 14px 0; border-bottom: 0; }
+.superset-label { color: var(--ink-2); font-size: var(--fs-micro); font-weight: 600; letter-spacing: .06em; }
+.superset-label::before { display: none; }
+.superset-group.done .superset-label { color: var(--success); }
+.superset-hint { font-size: 13px; }
+
+/* Set buttons: 44pt targets, small visible circle */
+.set-dots { gap: 0; margin: 2px 0 0 -8px; }
+.set-dot {
+  width: 44px; height: 44px; padding: 0; border: 0 !important; background: transparent !important;
+  display: inline-flex; align-items: center; justify-content: center; position: relative;
+  font-size: 11px; font-weight: 700; color: var(--ink-2);
+}
+.set-dot::before {
+  content: ''; position: absolute; width: 28px; height: 28px; border-radius: 999px;
+  border: 1.5px solid #3a414d; box-sizing: border-box;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.set-dot.next { color: var(--ink); }
+.set-dot.next::before { border: 2px solid var(--accent); }
+.set-dot.filled { color: #0a0c10; }
+.set-dot.filled::before { background: var(--ink); border-color: var(--ink); z-index: -1; }
+.set-dot { z-index: 0; isolation: isolate; }
+.set-dots-note { font-size: 13px; color: var(--ink-2); margin-left: 6px; }
+
+/* Finished block collapses to one line */
+.block-collapsed {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 56px; padding: 0 16px;
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 14px;
+  color: var(--ink); font: 600 15px/1.2 var(--font); text-align: left; cursor: pointer;
+}
+.block-collapsed .tick {
+  width: 26px; height: 26px; border-radius: 999px; background: rgba(74,222,128,.16);
+  display: flex; align-items: center; justify-content: center; color: var(--success); flex-shrink: 0;
+}
+.block-collapsed .count { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+.block-collapsed svg.chev { width: 16px; height: 16px; color: var(--dim); }
+
+/* Exercise sheet */
+.ex-sheet { display: flex; flex-direction: column; gap: 18px; }
+.ex-sheet-video {
+  height: 190px; border: 0; border-radius: 20px; width: 100%;
+  background: linear-gradient(160deg, #1d232d 0%, #0d1015 100%);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+}
+.ex-sheet-video .play {
+  width: 60px; height: 60px; border-radius: 999px; background: rgba(255,255,255,.92);
+  display: flex; align-items: center; justify-content: center;
+}
+.ex-sheet-video .caption { position: absolute; left: 14px; bottom: 12px; font-size: 13px; color: var(--ink-2); }
+.ex-sheet-section { display: flex; flex-direction: column; gap: 8px; }
+.ex-sheet-section p, .ex-sheet-section li { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-3); }
+.ex-sheet-section ol, .ex-sheet-section ul { margin: 0; padding-left: 20px; }
+.ex-sheet-actions { display: flex; gap: 10px; }
+.ex-sheet-actions .btn { flex: 1; }
+.sheet-title { font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: 0; text-transform: none; }
+
+/* Rest bar: floating panel */
+.rest-bar { border-radius: 20px; }
+
+/* ── Assess ────────────────────────────────────────────────── */
+.assess-hero { padding: 20px; display: flex; gap: 18px; align-items: center; }
+.assess-bars { padding: 0 20px 6px; display: flex; flex-direction: column; gap: 12px; }
+.bar-row { display: flex; flex-direction: column; gap: 6px; }
+.bar-row-head { display: flex; justify-content: space-between; font-size: 13px; }
+.bar-row-head b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+.card-foot-link {
+  margin-top: 12px; min-height: 52px; border-top: 1px solid rgba(255,255,255,.07);
+  padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none;
+}
+.card-foot-link:hover { text-decoration: none; background: rgba(255,255,255,.02); }
+.history-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+.history-score { font-family: var(--font-display); font-weight: 700; font-size: 22px; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+.history-delta { font-size: 13px; font-weight: 600; min-width: 34px; text-align: right; }
+.delta-up { color: var(--success); }
+.delta-down { color: var(--warn); }
+.quiet-note { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 6px; font-size: 13px; color: var(--ink-2); text-align: center; }
+.quiet-note button, .quiet-note a { background: none; border: 0; padding: 0; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; font: inherit; cursor: pointer; }
+
+/* ── Progress ──────────────────────────────────────────────── */
+.progress-head { display: flex; align-items: flex-end; gap: 12px; }
+.progress-big { font-family: var(--font-display); font-weight: 800; font-size: 36px; line-height: .9; font-variant-numeric: tabular-nums; }
+.progress-big small { font-size: 22px; color: var(--ink-2); }
+.progress-cap { display: flex; flex-direction: column; padding-bottom: 4px; font-size: 13px; color: var(--ink-2); }
+.progress-cap .up { color: var(--success); font-weight: 600; }
+.progress-cap .progress-note { color: var(--ink); font-weight: 600; }
+/* Progress chart (js/components/line-chart.js). The chart sits straight in
+   its tile: no box of its own (no cards inside cards, Dec 6). Every colour
+   here comes from the app's colour settings. */
+.progress-chart { margin: 0; }
+.progress-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-line { fill: none; stroke: var(--success); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-fade-top { stop-color: var(--success); stop-opacity: .22; }
+.chart-fade-end { stop-color: var(--success); stop-opacity: 0; }
+.chart-dot { fill: var(--success); }
+.chart-dot.last { stroke: var(--surface); stroke-width: 3; }
+.chart-grid { stroke: var(--hairline); stroke-width: 1; }
+.chart-grid-label, .chart-band-label { fill: var(--ink-2); font: 500 11px var(--font); font-variant-numeric: tabular-nums; opacity: .8; }
+.chart-dates text { fill: var(--ink-2); font: 500 11px var(--font); }
+.chart-band.success { fill: var(--success); opacity: .06; }
+.chart-band.warn { fill: var(--warn); opacity: .045; }
+.chart-tip-guide { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; }
+.chart-tip-dot { fill: var(--success); stroke: var(--ink); stroke-width: 2.5; }
+/* The line draws in left to right, then the fade and the points settle. */
+.chart-line { stroke-dasharray: 1; animation: chart-draw .9s var(--ease-ios, cubic-bezier(.32,.72,0,1)) both; }
+.chart-area { animation: chart-settle .6s ease-out .35s both; }
+.chart-dots { animation: chart-settle .4s ease-out .55s both; }
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chart-settle { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chart-line, .chart-area, .chart-dots { animation: none; } }
+/* Bars (total lifted per week): the week still going is lighter, a week off is a faint foot. */
+.chart-bar { fill: var(--success); opacity: .9; transform-box: fill-box; transform-origin: 50% 100%; animation: chart-grow .5s var(--ease-ios, cubic-bezier(.32,.72,0,1)) both; }
+.chart-bar.current { opacity: .5; }
+.chart-bar.empty { fill: var(--ink-2); opacity: .25; animation: none; }
+@keyframes chart-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .chart-bar { animation: none; } }
+/* Cardio: totals by activity. */
+.cardio-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.cardio-row + .cardio-row { border-top: 1px solid var(--hairline); }
+.cardio-row:first-child { padding-top: 0; } .cardio-row:last-child { padding-bottom: 0; }
+.cardio-row-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 14px; background: var(--surface-2); color: var(--ink-3); flex-shrink: 0; }
+.cardio-row-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.cardio-row-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cardio-row-note { font-size: 13px; color: var(--ink-2); }
+.cardio-row-time { font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Cardio: time in heart rate zones. One colour, stronger as the zone gets harder. */
+.zone-list { display: flex; flex-direction: column; gap: 12px; }
+.zone-row { display: grid; grid-template-columns: 104px 1fr auto; align-items: center; gap: 12px; }
+.zone-row-name { display: flex; flex-direction: column; gap: 1px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.zone-row-range { font-size: 13px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.zone-row-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.zone-row-fill { height: 100%; min-width: 2px; border-radius: 999px; background: var(--success); }
+.zone-row-fill.z1 { opacity: .35; } .zone-row-fill.z2 { opacity: .5; } .zone-row-fill.z3 { opacity: .65; } .zone-row-fill.z4 { opacity: .82; } .zone-row-fill.z5 { opacity: 1; }
+.zone-row-time { min-width: 62px; text-align: right; font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zone-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); }
+/* One workout's zones (report, calendar workout): "Resting" is the quiet row. */
+.zone-row-fill.z0 { background: var(--ink-2); opacity: .45; }
+.hr-zones .zone-list { margin-top: 10px; }
+.ow-detail .hr-zones .workout-block-header { margin-top: 4px; }
+/* Fitness proof (Dec 8, 2026): one tile per activity, a 4-week-average line and the coach's line. */
+.fitness-tile + .fitness-tile { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.07); }
+.fitness-tile-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.fitness-tile-sub { font-size: 13px; color: var(--ink-2); margin: 2px 0 8px; }
+.fitness-tile-line { margin: 10px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+.report-proof { margin: 0; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid rgba(255,255,255,.07); font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+/* Sleep and your sessions (Dec 8, 2026): the two average Champion Scores side by side. */
+.sleep-link-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sleep-link-side { display: flex; flex-direction: column; gap: 2px; }
+.sleep-link-side span { font-size: 13px; color: var(--ink-2); }
+.sleep-link-side b { font-size: 28px; line-height: 1.1; font-weight: 700; color: var(--ink); }
+.sleep-link-line { margin: 14px 0 0; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+.sleep-link-side.pending b { color: var(--ink-3, var(--ink-2)); opacity: .55; }
+.sleep-link-track { height: 6px; margin-top: 16px; border-radius: 999px; background: rgba(127,127,127,.22); overflow: hidden; }
+.sleep-link-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.sleep-link-count { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.sleep-link-line.pending { font-weight: 500; color: var(--ink-2); margin-top: 10px; }
+/* Progress: five sections fit on a phone. */
+.seg.progress-areas button { font-size: 13px; letter-spacing: -.01em; padding: 0 2px; }
+/* Health trends: no card, one chart on the page with a tile per measure under it. */
+.trend { display: flex; flex-direction: column; gap: 14px; }
+.seg.small.trend-periods { width: 100%; }
+.trend-pager { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.trend-step { width: 36px; height: 36px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 500 20px/1 var(--font); cursor: pointer; }
+.trend-step:disabled { opacity: .3; cursor: default; }
+.trend-range { min-width: 150px; text-align: center; font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trend-line { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+.trend .chart-dot.last { stroke: var(--bg); }
+.trend-tiles { display: grid; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.trend-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px 10px; border: 0; border-top: 2px solid transparent; background: none; color: inherit; cursor: pointer; min-width: 0; }
+.trend-tile + .trend-tile { border-left: 1px solid var(--hairline); }
+.trend-tile[aria-selected="true"] { background: var(--surface-2); border-top-color: var(--ink); }
+.trend-tile-label { font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.trend-tile-value { font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trend-tile-unit { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.trend-tile-change { font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.trend-tile-change.up { color: var(--success); }
+.trend-foot { margin: 0; font-size: 13px; color: var(--ink-2); text-align: center; }
+/* Strength and Activity: how far back the charts look. */
+.seg.small.progress-range { width: 184px; align-self: flex-end; }
+[data-progress-area][hidden] { display: none !important; }
+
+/* ── Small-text floor ───────────────────────────────────────── */
+.kpi-tile-head, .set-dots-note, .superset-hint, .exercise-logged { font-size: max(11px, 1em); }
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .app-header, .app-header .page-title, .ios-switch, .ios-switch::after { transition: none; }
+}
+
+/* Account lives in the bottom bar on phones; no second entry in the top bar. */
+@media (max-width: 768px) { .account-btn { display: none !important; } }
+
+.stat-tile .stat-label { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+.section-link, .card-header a { color: var(--ink-3); font-weight: 500; }
+.progress-big { white-space: nowrap; }
+.chip { font-size: 13px; border-radius: 14px; line-height: 1.35; }
+.text-link {
+  background: none; border: 0; min-height: 44px; width: 100%;
+  color: var(--ink-3); font: 500 15px var(--font); cursor: pointer;
+}
+.text-link:hover { color: #fff; }
+.text-link:disabled { opacity: .5; }
+
+/* ── Today's readiness (Diwesh's canvas edit, Nov 12) ─────── */
+.today-ready { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.ready-num { font-family: var(--font-display); font-weight: 800; font-size: 52px; line-height: .85; font-variant-numeric: tabular-nums; }
+.readiness-bar {
+  position: relative; height: 8px; margin: 4px 0 2px; border-radius: 999px;
+  /* No red or amber end: a lower score is not a warning (Anthony, Dec 8 2026). */
+  background: linear-gradient(90deg, rgba(255,255,255,.14), #22c55e);
+}
+.readiness-knob {
+  position: absolute; top: 50%; width: 16px; height: 16px; box-sizing: border-box;
+  border-radius: 999px; background: #fff; border: 3px solid var(--surface);
+  transform: translate(-50%, -50%);
+}
+.input-box { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface-2); overflow: hidden; }
+.input-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px;
+  background: transparent; border: 0; width: 100%; text-align: left; color: var(--ink);
+  font-family: var(--font); cursor: pointer; text-decoration: none;
+}
+div.input-row { cursor: default; }
+.input-row + .input-row { border-top: 1px solid var(--hairline); }
+.input-row:hover { text-decoration: none; }
+.input-mark {
+  width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--dim);
+}
+.input-mark.done { border: 0; background: rgba(74,222,128,.16); }
+.input-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.input-title { font-size: 15px; font-weight: 600; }
+.input-sub { font-size: 13px; color: var(--ink-2); }
+.input-pill { padding: 7px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.input-pill.quiet { background: var(--surface-3); color: var(--ink); }
+.home-stack > .stat-tile { flex-direction: column; }
+
+/* ── Finished block: header + compact checked list ────────── */
+.block-done { display: flex; flex-direction: column; }
+.block-done .block-collapsed { border-radius: 14px 14px 0 0; border-bottom: 0; }
+.block-done.folded .block-collapsed { border-radius: 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.block-done-list {
+  margin: 0; padding: 0 16px 6px; list-style: none;
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-top: 1px solid var(--hairline);
+  border-radius: 0 0 14px 14px;
+}
+.block-done-list li + li { border-top: 1px solid var(--hairline); }
+.block-done-list button {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; width: 100%;
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-family: var(--font);
+}
+.block-done-list .mini-tick {
+  width: 26px; display: flex; justify-content: center; flex-shrink: 0;
+}
+.block-done-list .mini-tick span {
+  width: 18px; height: 18px; border-radius: 999px; background: rgba(74,222,128,.16);
+  display: flex; align-items: center; justify-content: center;
+}
+.block-done-list .nm { flex: 1; font-size: 13px; color: var(--ink-3); }
+.block-done-list .ds { font-size: 13px; color: var(--ink-2); }
+.block-collapsed svg.chev { transition: transform .18s ease; }
+.block-done:not(.folded) .block-collapsed svg.chev { transform: rotate(180deg); }
+
+/* ── No zoom, no sideways scroll (Nov 13, 2026) ────────────────
+   The app is a fixed-width phone screen: a double tap must not zoom and no
+   screen may slide sideways. Pinch zoom is also blocked in js/app.js.
+   Anything that could be wider than the screen wraps or shrinks instead. */
+html { touch-action: manipulation; }
+html, body { max-width: 100%; overscroll-behavior-x: none; }
+/* No sideways scroll. `hidden` goes on <html> only and <body> uses `clip`:
+   with `hidden` on both, <body> became its own scroll box, which is what
+   position: sticky measures against. <body> is as tall as the page and never
+   scrolls, so the top bar and the workout progress strip never pinned: they
+   scrolled away with the page, and the page slid up under the clock
+   (Anthony, Dec 3, 2026). */
+html { overflow-x: hidden; }
+body { overflow-x: clip; }
+.content-wrap, .view { min-width: 0; max-width: 100%; }
+.view { overflow-x: clip; }
+.view img, .view video, .view canvas, .view svg { max-width: 100%; }
+.sheet, .sheet-body, .modal, .card, .card-body { max-width: 100%; min-width: 0; }
+.exercise-info, .exercise-name, .exercise-sub, .superset-hint, .page-hero-title, .large-title, .sheet-title { min-width: 0; overflow-wrap: anywhere; }
+.set-dots { flex-wrap: wrap; row-gap: 0; }
+.superset-header { flex-wrap: wrap; gap: 2px 10px; }
+.ex-sheet-actions { flex-wrap: wrap; }
+.ex-sheet-actions .btn { flex: 1 1 140px; min-width: 0; }
+.btn { max-width: 100%; white-space: normal; text-align: center; }
+.rate-seg { min-width: 0; }
+.rate-btn { min-width: 0; }
+.workout-meta { flex-wrap: wrap; row-gap: 8px; }
+
+/* The left badge is the check button on rows that have no set circles. */
+button.exercise-check.tappable { padding: 0; font-family: var(--font); cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.exercise-check.tappable::after { content: ''; position: absolute; inset: -9px; }
+.superset-strip-pills { flex-wrap: wrap; overflow-x: visible; }
+select, input, textarea { max-width: 100%; }
+
+/* ══ Nov 13, 2026 design round (canvas: "Champion App — Nov 13 Design Changes") ══ */
+
+/* ── Password eye toggle ───────────────────────────────────── */
+.pw-wrap { position: relative; display: block; min-width: 0; }
+.pw-wrap > input { width: 100%; box-sizing: border-box; padding-right: 52px; }
+.pw-eye {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent;
+  color: var(--ink-2); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.pw-eye[aria-pressed="true"] { color: var(--ink); }
+
+/* ── Start movement screen: solid deep red ─────────────────── */
+.btn.start-screen { background: #b3242b; color: #fff; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); min-height: 56px; font-size: 17px; }
+.btn.start-screen:hover { background: #9e1f26; }
+
+/* ── Workout day: big block headers, one card per exercise or superset ── */
+.workout-blocks { display: flex; flex-direction: column; gap: 28px; }
+.workout-block-header {
+  font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.05;
+  letter-spacing: .02em; text-transform: uppercase; color: #fff;
+  padding: 0 4px 12px; margin: 0; border: 0;
+}
+.exercise-checklist { background: transparent; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 12px; }
+.exercise-checklist > .exercise-item,
+.exercise-checklist > .superset-group {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; overflow: hidden;
+}
+.exercise-checklist > .exercise-item { border-bottom: 1px solid rgba(255,255,255,.07); }
+.superset-group + .superset-group, .exercise-item + .superset-group, .superset-group + .exercise-item { border-top: 1px solid rgba(255,255,255,.07); }
+.superset-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 12px 14px 10px; background: var(--surface-2); border-bottom: 1px solid var(--hairline);
+}
+.superset-label { color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.superset-group .exercise-item:last-child { border-bottom: 0; }
+.exercise-item.current { background: rgba(255,255,255,.035); }
+.exercise-checklist > .exercise-item.current { background: #181d25; }
+.exercise-name-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.exercise-name-row .chev { color: var(--dim); flex-shrink: 0; margin-top: 3px; display: flex; }
+.exercise-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.exercise-actions .set-dots { margin-top: 0; }
+.exercise-actions .set-dots-note { display: none; }
+.watch-pill {
+  height: 36px; padding: 0 14px 0 10px; border: 0; border-radius: 999px;
+  background: var(--surface-3); color: var(--ink); font: 600 13px/1 var(--font);
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; flex-shrink: 0;
+}
+.watch-pill .glyph { width: 20px; height: 20px; border-radius: 999px; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+.watch-pill.large { height: 48px; padding: 0 22px 0 16px; background: var(--accent); color: #fff; font-size: 15px; gap: 10px; }
+
+/* ── Exercise page ─────────────────────────────────────────── */
+.ex-page { gap: 18px; }
+/* Top padding: the small label above the name ("Resistance · Superset 1A")
+   sat right under the top band, in its fade, and read as shaded (Anthony,
+   Dec 7 2026: "as if it was too high on the page"). */
+.ex-page-head { display: flex; flex-direction: column; gap: 4px; padding: 14px 2px 0; }
+/* "Watch video" under the name: its own width, not the page's. */
+.ex-page-head .ex-watch { align-self: flex-start; margin-top: 8px; }
+/* The coach's suggestion, above the box the weight is typed in. */
+.wt-coach { font-size: 13px; margin-top: 0; }
+.ex-page-body { display: flex; flex-direction: column; gap: 18px; }
+/* Superset switcher on the exercise page: 1A | 1B | 1C */
+.ex-peers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.ex-peer { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; min-height: 52px;
+  padding: 8px 10px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+  font-family: inherit; text-align: left; cursor: pointer; }
+.ex-peer.current { border-color: var(--accent); background: rgba(220,38,38,.14); color: var(--ink); cursor: default; }
+.ex-peer-tag { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ink-3); }
+.ex-peer.current .ex-peer-tag { color: var(--accent); }
+.ex-peer-name { font-size: 13px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ex-peer-done { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 800; color: var(--success); }
+/* Why this exercise: one plain-language reason under the title when it was swapped, added or chosen for this athlete. */
+.ex-why { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.ex-why-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ex-why-text { font-size: 13px; line-height: 1.4; color: var(--ink); }
+.ex-change { display: flex; flex-direction: column; gap: 6px; margin-top: -4px; }
+/* Change exercise: red outline and tint so it is easy to find, but lighter
+   than the solid red Save weight button (Diwesh, Nov 19). */
+.btn.secondary.ex-change-btn { width: 100%; gap: 8px; min-height: 48px; font-size: 15px; font-weight: 700; color: #fff;
+  background: rgba(220,38,38,.12); border: 1.5px solid rgba(220,38,38,.6); box-shadow: none; }
+.btn.secondary.ex-change-btn svg { color: #f87171; }
+.btn.secondary.ex-change-btn:hover, .btn.secondary.ex-change-btn:active { background: rgba(220,38,38,.2); }
+.ex-change-note { font-size: 13px; color: var(--ink-2); text-align: center; }
+/* ── Exercise page: one working screen, one Next button (Dec 9, 2026) ───────
+   js/views/athlete-exercise-log.js. The note, history and cues follow the
+   weight card straight on; the first screen is not stretched to the phone's
+   height (Dec 10, 2026: it left a large blank gap). */
+/* "Set 2 of 3" and small circles that only show progress. */
+.ex-progress { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+.ex-progress-label { font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.ex-progress .set-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 -6px 0 0; }
+.ex-progress .set-dot { width: 34px; height: 44px; font-size: 11px; }
+.ex-progress .set-dot::before { width: 24px; height: 24px; }
+.ex-progress .set-dot::after { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.ex-progress button.set-dot { cursor: pointer; }
+/* Next: pinned above the tab bar, and above the rest countdown while it is up. */
+.ex-next-bar {
+  position: fixed; left: 12px; right: 12px; z-index: 90;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--rest-h, 0px));
+  transition: bottom .24s var(--ease-ios, ease-out);
+}
+.ex-next-bar .ex-next-btn {
+  width: 100%; min-height: 60px; border-radius: 20px;
+  font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: .05em;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+}
+.ex-next-bar .ex-next-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.has-next-bar .content-wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+body.has-next-bar.has-rest-bar .content-wrap { padding-bottom: calc(284px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 769px) {
+  body[data-role="athlete"] .ex-next-bar { left: calc(var(--sidebar-width) + 24px); right: 24px; max-width: 560px; margin: 0 auto; }
+}
+@media (max-width: 768px) {
+  .ex-next-bar { bottom: calc(var(--bottom-nav-h) + 10px + env(safe-area-inset-bottom, 0px) + var(--rest-h, 0px)); }
+  body.has-next-bar .content-wrap { padding-bottom: calc(var(--bottom-nav-h) + 84px + env(safe-area-inset-bottom, 0px)); }
+  body.has-next-bar.has-rest-bar .content-wrap { padding-bottom: calc(var(--bottom-nav-h) + 284px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .ex-next-bar { transition: none; } }
+/* "This hurts": beside "Watch video", small (Anthony, Dec 9). Still a 44pt target. */
+.ex-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.ex-page-head .ex-head-row .ex-watch { margin-top: 0; }
+.ex-pain { display: inline-flex; margin-right: -10px; }
+.ex-pain-btn {
+  min-height: 44px; padding: 0 14px; border: 0; background: none; cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 600; color: #f87171;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ex-more { margin-top: 16px; scroll-margin-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px); }
+.ex-options .wt-chips { justify-content: flex-start; }
+.wt-card, .ex-trend {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+}
+.wt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* Timer card for time-based exercises (components/exercise-timer.js). */
+.ex-timer-face { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ex-timer-kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.ex-timer-clock { font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: .95; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ex-timer-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ex-timer-fill { height: 100%; width: 0; border-radius: 3px; background: var(--ink); transition: width .1s linear; }
+.ex-timer-btn { width: 100%; min-height: 50px; font-size: 17px; font-weight: 700; }
+.ex-timer-hint { font-size: 13px; line-height: 1.45; color: var(--ink-2); text-align: center; }
+.ex-timer[data-state="ready"] .ex-timer-clock, .ex-timer[data-state="switch"] .ex-timer-clock { color: var(--ink-2); }
+.ex-timer[data-state="work"] .ex-timer-kicker, .ex-timer[data-state="done"] .ex-timer-kicker { color: #fff; }
+/* The easy part of a hard / easy interval: the rest timer's blue. */
+.ex-timer[data-state="easy"] .ex-timer-kicker, .ex-timer[data-state="easy"] .ex-timer-clock { color: #93c5fd; }
+@media (prefers-reduced-motion: reduce) { .ex-timer-fill { transition: none; } }
+.wt-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.wt-pair-note { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 8px 12px; }
+.wt-card .seg.small button[aria-checked="true"] { background: var(--ink); color: #0a0c10; }
+.wt-stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wt-round {
+  width: 52px; height: 52px; flex-shrink: 0; border: 0; border-radius: 999px;
+  background: var(--surface-3); color: var(--ink); font: 600 26px/1 var(--font); cursor: pointer;
+}
+.wt-round.small { width: 44px; height: 44px; font-size: 20px; }
+.wt-round:active { background: #323947; }
+.wt-value { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
+.wt-input {
+  width: 130px; max-width: 40vw; border: 0; border-bottom: 2px solid #3a414d; border-radius: 0; background: transparent; color: #fff;
+  font-family: var(--font-display); font-size: 60px; font-weight: 800; line-height: 1.05; text-align: center; padding: 0;
+}
+.wt-input:focus { outline: 0; border-bottom-color: var(--ink); }
+.wt-unit { font-size: 18px; font-weight: 600; color: var(--ink-2); }
+.wt-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wt-chip { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 600 13px/1 var(--font); cursor: pointer; }
+.wt-sets { display: flex; flex-direction: column; gap: 10px; }
+.wt-set-row { display: flex; align-items: center; gap: 12px; }
+.wt-set-label { width: 52px; font-size: 15px; font-weight: 600; color: var(--ink-3); }
+.wt-set-value { flex: 1; text-align: center; font-family: var(--font-display); font-size: 30px; font-weight: 700; }
+.wt-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px;
+  padding: 0; border: 0; background: transparent; color: var(--ink); font: 500 13px/1.2 var(--font); cursor: pointer; text-align: left;
+}
+.wt-track { width: 46px; height: 28px; border-radius: 999px; padding: 3px; box-sizing: border-box; display: flex; background: #3a414d; flex-shrink: 0; }
+.wt-track > span { width: 22px; height: 22px; border-radius: 999px; background: #fff; transition: transform .15s ease; }
+.wt-toggle[aria-checked="true"] .wt-track { background: var(--accent); }
+.wt-toggle[aria-checked="true"] .wt-track > span { transform: translateX(18px); }
+.wt-msg { font-size: 13px; font-weight: 600; text-align: center; min-height: 0; }
+.wt-msg:empty { display: none; }
+.wt-msg.ok { color: var(--success); }
+.wt-msg.warn { color: var(--warn); }
+.wt-msg.muted { color: var(--ink-2); font-weight: 500; }
+/* ── "Missed reps?" on a fixed-rep lift (Dec 10, 2026) ──────────────────────
+   Closed: one small link under the weight. Open: a reps box for each set. */
+.wt-missed-link { display: block; margin: 0 auto; padding: 0 12px; background: none; border: 0;
+  font: 600 13px/1.3 var(--font); color: var(--ink-2); cursor: pointer; }
+.wt-missed { display: flex; align-items: flex-end; gap: 8px; }
+.wt-missed-set { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; cursor: text; }
+.wt-missed-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); text-align: center; }
+.wt-missed .wt-set-input { width: 100%; flex: none; }
+.wt-missed > .wt-unit { padding-bottom: 16px; }
+.ex-block { display: flex; flex-direction: column; gap: 8px; }
+.ex-note {
+  box-sizing: border-box; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,.1);
+  background: var(--surface); color: var(--ink); font: 400 15px/1.5 var(--font); padding: 12px 14px; resize: none;
+}
+.ex-lastnote { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
+.ex-lastnote-when { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.ex-lastnote-text { font-size: 13px; line-height: 1.45; color: var(--ink-3); white-space: pre-wrap; margin-top: 2px; }
+.ex-trend { gap: 14px; }
+.ex-trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ex-trend-change { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.ex-trend-change.up { color: var(--success); }
+.ex-bars { display: flex; align-items: flex-end; gap: 10px; }
+.ex-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ex-bar-v { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.ex-bar-fill { width: 100%; border-radius: 8px 8px 3px 3px; background: #3a414d; }
+.ex-bar-d { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.ex-bar.latest .ex-bar-v { color: var(--ink); }
+.ex-bar.latest .ex-bar-fill { background: var(--ink); }
+.ex-hist { background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; overflow: hidden; }
+.ex-hist-row { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--hairline); }
+.ex-hist-row:last-child { border-bottom: 0; }
+.ex-hist-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ex-hist-main { font-size: 15px; font-weight: 600; }
+.ex-hist-date, .ex-hist-sub { font-size: 13px; color: var(--ink-2); }
+.ex-hist-date { white-space: nowrap; }
+.ex-hist-sub:empty { display: none; }
+.ex-hist-note { font-size: 13px; line-height: 1.45; color: var(--ink-3); white-space: pre-wrap; }
+.ex-empty { font-size: 13px; line-height: 1.5; color: var(--ink-2); background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; padding: 16px; }
+.ex-video {
+  height: 200px; width: 100%; border: 1px solid rgba(255,255,255,.07); border-radius: 20px; background: var(--surface);
+  position: relative; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+}
+.ex-video-caption { position: absolute; left: 14px; bottom: 12px; font-size: 13px; color: var(--ink-2); }
+.ex-para { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-3); }
+.ex-cues { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.ex-cue { display: flex; gap: 12px; align-items: flex-start; }
+.ex-cue-n { width: 24px; height: 24px; border-radius: 999px; background: var(--surface-3); color: var(--ink); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ── Training calendar ─────────────────────────────────────── */
+.rcal { display: flex; flex-direction: column; gap: 12px; }
+.rcal-card { padding: 18px 14px 16px; display: flex; flex-direction: column; gap: 16px; border-radius: 20px; }
+.rcal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.rcal-month { font-size: 20px; font-weight: 700; }
+.rcal-nav { width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.rcal-nav:disabled { color: var(--dim); cursor: default; }
+.rcal-stats { display: flex; gap: 8px 18px; padding: 0 4px; }
+.rcal-stat { min-width: 0; }
+.rcal-stat { display: flex; flex-direction: column; gap: 2px; }
+.rcal-stat span { font-size: 13px; color: var(--ink-2); }
+.rcal-stat b { font-family: var(--font-display); font-size: 22px; white-space: nowrap; font-weight: 700; line-height: 1.1; }
+.rcal-body { display: flex; gap: 6px; }
+.rcal-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+.rcal-dow { text-align: center; font-size: 11px; font-weight: 600; color: var(--ink-2); height: 18px; }
+.rcal-day { height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; font-family: var(--font); cursor: default; }
+button.rcal-day { cursor: pointer; }
+.rcal-face {
+  width: 40px; height: 40px; max-width: 100%; box-sizing: border-box; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--ink-2); border: 2px solid transparent;
+}
+.rcal-day.other .rcal-face { color: var(--muted); }
+.rcal-day.checked .rcal-face { color: var(--ink); font-weight: 600; border-color: var(--ink-2); }
+.rcal-day.checked.tier-high .rcal-face { border-color: var(--success); }
+.rcal-day.checked.tier-moderate .rcal-face,
+.rcal-day.checked.tier-low .rcal-face { border-color: var(--muted); }
+.rcal-day.worked .rcal-face { background: var(--ink-2); }
+.rcal-day.worked.tier-high .rcal-face { background: var(--success); }
+.rcal-day.worked.tier-moderate .rcal-face,
+.rcal-day.worked.tier-low .rcal-face { background: var(--muted); }
+.rcal-day.today:not(.worked) .rcal-face { border-color: #fff; background: var(--surface-3); color: #fff; font-weight: 700; }
+.rcal-day.selected .rcal-face { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #fff; }
+.rcal-day.other.worked .rcal-face, .rcal-day.other.checked .rcal-face { opacity: .55; }
+.rcal-weeks { width: 36px; flex-shrink: 0; border-radius: 999px; background: rgba(220,38,38,.14); display: flex; flex-direction: column; padding-top: 20px; row-gap: 2px; }
+.rcal-week { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--ink); }
+.rcal-week.done svg { width: 24px; height: 24px; box-sizing: border-box; padding: 6px; border-radius: 999px; background: var(--accent); }
+.rcal-week.open::after { content: ''; width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3a414d; }
+.rcal-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 0 4px; }
+.rcal-legend > span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.rcal-dot { width: 10px; height: 10px; border-radius: 999px; }
+.rcal-dot.tier-high, .rcal-chip.tier-high::before { background: var(--success); }
+.rcal-dot.tier-moderate, .rcal-dot.tier-low { background: var(--muted); }
+.rcal-key { width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; }
+.rcal-key.filled { background: var(--ink-2); }
+.rcal-key.ring { border: 2px solid var(--ink-2); }
+.rcal-daycard { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 20px; text-align: left; color: var(--ink); font-family: var(--font); width: 100%; }
+button.rcal-daycard { cursor: pointer; }
+.rcal-dayhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rcal-daytitle { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.rcal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rcal-chips:empty { display: none; }
+.rcal-chip { padding: 6px 10px; border-radius: 999px; background: var(--surface-3); font-size: 13px; font-weight: 600; }
+.rcal-chip.tier-high { background: rgba(74,222,128,.14); color: var(--success); }
+.rcal-chip.tier-high::before { content: none; }
+.rcal-chip.tier-moderate, .rcal-chip.tier-low { background: rgba(255,255,255,.08); color: var(--ink-2); }
+.rcal-view { font-size: 15px; font-weight: 600; color: var(--ink-3); }
+/* Outside-the-app workouts on the calendar (Dec 6, 2026) */
+.rcal-face { position: relative; }
+.rcal-day.outside .rcal-face { background: var(--surface-3); color: #fff; }
+.rcal-day.outside.tier-high .rcal-face { border-color: var(--success); }
+.rcal-day.outside.tier-moderate .rcal-face,
+.rcal-day.outside.tier-low .rcal-face { border-color: var(--muted); }
+.rcal-day.other.outside .rcal-face { opacity: .55; }
+.rcal-count { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #fff; color: #0a0c10; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.rcal-add { color: #fff; background: var(--accent); }
+/* "Add workout": a button that says what it does (Dec 7 2026; it was a bare "+"
+   next to the month arrows and people did not know it added a workout).
+   Not red: the screen's one red button is "Start workout". */
+.rcal-addbtn { height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: var(--surface-2); color: var(--ink); display: inline-flex; align-items: center; gap: 4px; font: 600 15px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.rcal-addbtn:active { transform: scale(.97); }
+.rcal-month { white-space: nowrap; }
+.rcal-month-short { display: none; }
+@media (max-width: 480px) {
+  .rcal-month-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* still read out */
+  .rcal-month-short { display: inline; }
+}
+.rcal-outside-list { display: flex; flex-direction: column; gap: 4px; }
+.rcal-outside-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font-family: var(--font); text-align: left; cursor: pointer; }
+.rcal-outside-icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: var(--surface-3); display: flex; align-items: center; justify-content: center; }
+.rcal-outside-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rcal-outside-text b { font-size: 15px; font-weight: 700; }
+.rcal-outside-text span { font-size: 13px; color: var(--ink-2); }
+/* Log a workout form (calendar sheet and check-in) */
+.ow-form { display: flex; flex-direction: column; gap: 14px; }
+.ow-field { display: flex; flex-direction: column; gap: 6px; }
+.ow-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ow-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.ow-choice { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink-2); font-size: 13px; font-weight: 600; font-family: var(--font); cursor: pointer; }
+.ow-choices.icons .ow-choice { flex-direction: column; gap: 4px; padding: 10px 8px; border-radius: 14px; flex: 1 1 0; min-width: 56px; font-size: 13px; }
+.ow-choice.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ow-choice-icon { display: flex; }
+.ow-what { display: flex; flex-direction: column; gap: 8px; }
+.ow-caret { font-size: 11px; line-height: 1; transition: transform .15s ease; }
+.ow-caret.open { transform: rotate(180deg); }
+.ow-other-panel { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.ow-other-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.ow-search { width: 100%; box-sizing: border-box; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 9px 12px; color: var(--ink); font-size: 15px; font-family: inherit; }
+.ow-search-empty { padding: 2px 4px; }
+.ow-choice.ow-sub { border-radius: 14px; justify-content: flex-start; text-align: left; padding: 8px 10px; font-size: 13px; }
+.ow-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ow-input { width: 76px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 8px 10px; color: var(--ink); font-size: 13px; font-family: inherit; }
+.ow-hint { font-size: 13px; color: var(--muted); }
+.ow-error { display: none; font-size: 11px; font-weight: 600; color: var(--danger); }
+.ow-actions { display: flex; gap: 8px; }
+.ow-actions .btn { flex: 1; }
+.ow-remove { align-self: center; border: 0; background: transparent; color: var(--danger); font-size: 13px; font-weight: 600; font-family: var(--font); cursor: pointer; padding: 6px; }
+.ow-watch { display: flex; align-items: center; gap: 12px; }
+.ow-watch-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.ow-throw { display: flex; flex-direction: column; gap: 14px; }
+.ow-fixed-day { font-size: 15px; font-weight: 700; color: var(--ink); }
+.ow-detail-icon { width: 48px; height: 48px; flex-shrink: 0; border-radius: 999px; background: var(--surface-3); color: #fff; display: flex; align-items: center; justify-content: center; }
+.ow-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ow-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(255,255,255,.08); }
+.ow-stat span { font-size: 13px; color: var(--ink-2); }
+.ow-stat b { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.rcal-add-day { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border-radius: 14px; border: 1.5px dashed var(--border); background: transparent; color: var(--ink); font-size: 15px; font-weight: 600; font-family: var(--font); cursor: pointer; }
+.ow-checkin-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.ow-checkin-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.ow-checkin-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; border: 1.5px dashed var(--border); background: transparent; color: var(--ink); font-size: 11px; font-weight: 600; font-family: var(--font); cursor: pointer; }
+
+/* ── Completed workout report ──────────────────────────────── */
+.report-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.report-tile { background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.report-tile span { font-size: 13px; color: var(--ink-2); }
+.report-tile b { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.1; }
+.report-tile b.tier-high { color: var(--success); }
+/* Champion Score out of 100 (Dec 9, 2026): "/100" in small type, a line that says why, and a tap for what it means. */
+.celebrate-stats.lead { margin-bottom: 10px; }
+.celebrate-stats.lead .celebrate-stat { max-width: none; }
+.celebrate-stat.tappable, .report-tile.tappable { font: inherit; color: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.celebrate-stat.tappable { text-align: center; }
+.celebrate-stat.wide .v { font-size: 34px; }
+.celebrate-stat .v .u, .report-tile b .score-of { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 2px; }
+.celebrate-stat .n { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.celebrate-info { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); text-align: left; }
+.celebrate-info[hidden] { display: none; }
+.celebrate-info p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.celebrate-info p:last-child { margin-bottom: 0; }
+/* Champion Score: green for a good score, yellow for a moderate one. There is no red. */
+.report-tile b.score-good, .celebrate-stat .v.score-good { color: var(--success); }
+.report-tile b.score-ok, .celebrate-stat .v.score-ok { color: var(--warn); }
+.report-tile b.tier-moderate, .report-tile b.tier-low { color: var(--ink); }
+.report-block { display: flex; flex-direction: column; }
+.report .workout-block-header { font-size: 26px; padding-bottom: 10px; }
+.report-list, .report-notes { background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; overflow: hidden; }
+.report-notes { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.report-notes p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.report-notes p.muted { font-size: 13px; color: var(--ink-2); }
+.report-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--hairline); }
+.report-row:last-child { border-bottom: 0; }
+.report-tick { width: 22px; height: 22px; border-radius: 999px; background: rgba(74,222,128,.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.report-tick.missed { background: transparent; border: 1.5px solid #3a414d; box-sizing: border-box; }
+.report-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.report-row-main .nm { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.report-row-main .ds { font-size: 13px; color: var(--ink-2); }
+.report-row-main .nt { font-size: 13px; color: var(--ink-3); line-height: 1.4; white-space: pre-wrap; }
+.report-load { font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* ── Launch (Dec 5, 2026): the logo on the app's own dark colour. It leaves in
+   two parts: the rings fade from the top down, then the name eases toward you
+   and fades while the dark screen dissolves into the app. js/launch.js says
+   when and holds the same timings. ── */
+.launch {
+  position: fixed; inset: 0; z-index: 2147483000; background: #0a0c10;
+  display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: hidden;
+}
+/* Two pictures laid exactly over each other: the name and the arcs. */
+.launch-logo { position: relative; width: 41.25vmax; max-width: 92vw; will-change: transform, opacity; }
+.launch-logo img { display: block; width: 100%; height: auto; }
+.launch-logo .arcs { position: absolute; left: 0; top: 0; }
+/* The logo's entrance, where there is no phone launch image before it: the
+   website, and coming back to the app after a while. */
+.launch.pop .launch-logo { animation: launchPop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.launch.in { animation: launchIn .2s ease-out both; }
+@keyframes launchPop { from { opacity: 0; transform: scale(.86); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes launchIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* 1. The rings go first, from the top down: a soft edge, as tall as the logo, passes down over them. */
+.launch.opening .launch-logo { animation: none; }
+.launch.opening .arcs {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 40%, #000 60%, #000 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 100% 500%; mask-size: 100% 500%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: launchArcs 1.8s cubic-bezier(.45,0,.3,1) both;
+}
+@keyframes launchArcs {
+  from { -webkit-mask-position: 0 100%; mask-position: 0 100%; opacity: 1; }
+  80%  { opacity: 1; }
+  to   { -webkit-mask-position: 0 0%; mask-position: 0 0%; opacity: 0; }
+}
+/* 2. Then the name eases toward you and fades… */
+.launch.opening .name { transform-origin: 50% 50%; animation: launchName 1.9s cubic-bezier(.4,0,.2,1) 1.2s both; }
+@keyframes launchName { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.3); } }
+/* …while the dark screen behind it dissolves into the app. */
+.launch.opening { animation: launchClear 1.6s ease-in-out 1.5s both; }
+@keyframes launchClear { from { background-color: #0a0c10; } to { background-color: rgba(10,12,16,0); } }
+
+/* Reduce Motion: a plain dissolve. */
+.launch.go { animation: launchOut .4s ease-out forwards; }
+@keyframes launchOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .launch.pop .launch-logo { animation: none; } }
+/* While the account loads: grey placeholders in the shape of a screen. The
+   bars around the page wait until the real screen is drawn. */
+.boot-skel { padding: 28px 4px 0; }
+.boot-card { margin-top: 22px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+body.booting .app-header, body.booting .bottom-nav, body.booting .start-bar { visibility: hidden; }
+
+/* ── Nov 13 follow-ups ─────────────────────────────────────── */
+/* Today: readiness and the session are two separate cards. */
+.today-card { background: transparent; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 14px; }
+.today-ready, .today-session {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: var(--radius-xl);
+}
+.today-session { padding-top: 18px; }
+/* "1/4 Sessions completed this week": the number and its title on one line. */
+.stat-tile.week-tile { display: flex; flex-direction: row; align-items: baseline; gap: 10px; }
+.stat-tile.week-tile .stat-label { font-size: 13px; color: var(--ink-3); }
+/* Calendar: each stat in its own bordered block. */
+.rcal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; }
+.rcal-stat { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 10px 10px 8px; background: var(--surface-2); }
+/* Even tiles: every one is a name, a number and a line under it, each on one
+   line and centred, so the three numbers share a baseline. */
+.rcal-stat { align-items: center; text-align: center; gap: 3px; padding: 10px 6px; }
+.rcal-stat span, .rcal-stat small { font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.rcal-stat span { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.rcal-stat small { color: var(--ink-2); opacity: .8; }
+.rcal-stat b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Weight entry: typed on the number keypad, no − / + buttons (Diwesh, Nov 19). */
+.wt-field { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 12px; border-radius: 14px;
+  background: var(--surface-2); border: 1.5px solid rgba(255,255,255,.1); cursor: text; }
+.wt-field:focus-within { border-color: var(--ink); }
+.wt-field .wt-input { width: 180px; max-width: 55vw; border-bottom: 0; }
+.wt-field-hint { font-size: 13px; color: var(--ink-2); }
+.wt-field:focus-within .wt-field-hint { visibility: hidden; }
+/* Two weights side by side (a racked + suitcase carry): the line under each
+   box says which hand it is, so it stays while typing. */
+.wt-field:focus-within .wt-field-hint.keep { visibility: visible; }
+.wt-pair-row.wt-two .wt-field { flex: 1; }
+.wt-second-row { margin-top: 4px; }
+.wt-set-row { cursor: text; }
+.wt-set-input { flex: 1; min-width: 0; height: 52px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.1); background: var(--surface-2); color: #fff;
+  font-family: var(--font-display); font-size: 30px; font-weight: 700; text-align: center; padding: 0 8px; }
+.wt-set-input:focus { outline: 0; border-color: var(--ink); }
+
+/* Assess: power tests sit apart from the movement scores (Diwesh, Nov 19). */
+.assess-power { margin: 14px 20px 6px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 12px; }
+
+/* Assess: screen history as a dropdown, closed by default (Diwesh, Nov 19). */
+.history-drop > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px;
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; }
+.history-drop > summary::-webkit-details-marker { display: none; }
+.history-drop-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.history-drop-count { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.history-drop-chev { font-size: 22px; line-height: 1; color: var(--ink-2); transform: rotate(90deg); transition: transform .15s ease; }
+.history-drop[open] .history-drop-chev { transform: rotate(-90deg); }
+.history-drop[open] > summary { margin-bottom: 10px; }
+
+/* Assessment summary: the program button (Diwesh, Nov 19). */
+.program-cta { display: flex; flex-direction: column; gap: 10px; border: 1.5px solid rgba(220,38,38,.45); }
+.program-cta-title { font-size: 26px; font-weight: 800; margin: 0; }
+.program-cta-body { font-size: 13px; color: var(--ink-2); line-height: 1.5; margin: 0 0 4px; }
+.btn.program-cta-btn { width: 100%; min-height: 54px; font-size: 17px; justify-content: center; }
+.program-cta-error { font-size: 13px; color: var(--danger); margin: 0; }
+.program-cta-link { font-size: 13px; color: var(--ink-2); text-align: center; text-decoration: underline; padding: 6px 0; }
+.program-cta-building { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 10px 0; }
+.program-cta-spin { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.12); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+
+/* Results: labelled movement scores instead of rings (Diwesh, Nov 19). */
+.res-moves { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.07); border-radius: 14px; overflow: hidden; }
+.res-move { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+.res-move + .res-move { border-top: 1px solid rgba(255,255,255,.07); }
+.res-move-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.res-move-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.res-move-score { font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.res-move-score.success { color: var(--success); }
+.res-move-score.warn { color: var(--warn); }
+.res-move-score.danger { color: var(--danger); }
+.res-move-of { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+
+/* Today, from Diwesh's hand-drawn layout (Nov 19): readiness card with two
+   rows or two buttons, three stat tiles, session card with focus bullets. */
+.ready-empty { display: flex; align-items: center; gap: 16px; }
+.ready-num.dash { width: 44px; height: 4px; border-radius: 2px; background: var(--ink-2); font-size: 0; flex-shrink: 0; }
+.ready-empty-text { font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.ready-note { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 8px; align-self: flex-start; background: rgba(255,255,255,.07); color: var(--ink-3); }
+.ready-note.high { background: rgba(74,222,128,.12); color: var(--success); }
+.ready-coach { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.ready-rows { display: flex; flex-direction: column; gap: 10px; }
+.ready-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(255,255,255,.07); }
+.ready-row .input-pill { border: 0; cursor: pointer; font-family: var(--font); min-height: 36px; padding: 0 16px; }
+.ready-action { min-height: 54px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.2); background: var(--surface-2); color: var(--ink);
+  font: 600 17px var(--font); cursor: pointer; width: 100%; }
+.ready-action.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ready-action:disabled { opacity: .6; }
+.stat-tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
+.stat-tile.mini { padding: 12px 12px 14px; gap: 6px; }
+.stat-tile.mini .stat-label { font-size: 13px; line-height: 1.25; min-height: 30px; color: var(--ink-2); }
+.stat-tile.mini .stat-num { font-size: 24px; }
+.stat-tile.mini .stat-num small { font-size: 11px; font-weight: 600; }
+.today-preview.focus li { font-size: 15px; font-weight: 600; }
+.today-preview.focus li::before { background: var(--accent); }
+
+/* Chart value strip: opens below the touched point, inside the chart card
+   (Diwesh, Nov 23). */
+.chart-strip { position: absolute; z-index: 5; display: flex; align-items: stretch; max-width: calc(100% - 12px); padding: 7px 4px; border-radius: 14px;
+  background: #f4f5f7; color: #0b0d11; box-shadow: 0 8px 22px rgba(0,0,0,.5); pointer-events: none; }
+.chart-strip-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 0 9px; white-space: nowrap; }
+.chart-strip-cell + .chart-strip-cell { border-left: 1px solid rgba(0,0,0,.12); }
+.chart-strip-label { font-size: 11px; line-height: 1.1; color: #4b5563; }
+.chart-strip-cell b { font-size: 15px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart-strip-cell.main b { font-family: var(--font-display); font-size: 17px; font-weight: 800; line-height: 1; }
+
+/* Movement: what is left to work on, in plain words (Diwesh, Nov 23). */
+.work-list { display: flex; flex-direction: column; }
+.work-row { padding: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.work-row + .work-row { border-top: 1px solid rgba(255,255,255,.07); }
+.work-row:first-child { padding-top: 0; } .work-row:last-child { padding-bottom: 0; }
+.work-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.work-row-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.work-row-side { font-size: 11px; font-weight: 600; color: var(--warn); background: rgba(251,191,36,.12); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.work-row-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+
+/* ── One message style (Dec 10, 2026 design audit, step 6) ──────────────────
+   Every note, warning and error is the same shape: a soft tinted box with 14
+   corners. Four tones: note (blue), done (green), attention (amber), problem
+   (light red). With a title, the title carries the tone color and the line
+   under it is plain; a one-line message is in the tone color.
+   .msg is the class for new ones; the older names below are the messages the
+   app already had, each styled on its own until now. */
+.msg, .adjust-note, .intro-note, .onb-error, .pain-form-error, .program-cta-error, .status-banner {
+  margin: 0; border: 0; border-radius: 14px; padding: 12px 16px;
+  font-family: var(--font); font-size: 13px; line-height: 1.45; font-weight: 600;
+}
+.msg:empty, .pain-form-error:empty, .onb-error:empty, .program-cta-error:empty { display: none; }
+.msg.info, .adjust-note.tip, .status-banner { background: var(--blue-bg); color: var(--blue); }
+.msg.ok, .status-banner.ok { background: var(--success-bg); color: var(--success); }
+.msg.warn, .adjust-note, .intro-note, .status-banner.warn { background: var(--warn-bg); color: var(--warn); }
+.msg.danger, .onb-error, .pain-form-error, .program-cta-error, .status-banner.err { background: var(--danger-bg); color: var(--danger); }
+.msg-title, .adjust-note-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: inherit; }
+.msg-body, .adjust-note-sub { font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--ink); margin-top: 2px; }
+
+/* ── Back capsule + edge swipe (Dec 1, 2026 — "Back Button Options" canvas, Option D) ──
+   A rounded "‹ Assess" pill naming the screen it returns to. The top bar keeps
+   its full height under the status bar, so the capsule never crowds the clock. */
+.back-btn {
+  position: relative;
+  width: auto; height: 36px; margin-left: -4px;
+  padding: 0 14px 0 11px; gap: 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.14);
+  color: #fff;
+  font-family: var(--font); font-size: 15px; font-weight: 600; line-height: 1;
+  max-width: 60vw;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.back-btn::after { content: ""; position: absolute; inset: -4px; }   /* 44 px tap area */
+.back-btn:hover { background: rgba(255,255,255,.16); }
+.back-btn:active { background: rgba(255,255,255,.2); }
+.back-btn[hidden] { display: none; }
+.back-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 768px) {
+  /* Inner screens: the bar is clear and shows only the capsule; once the page
+     scrolls under it, the bar fills in and the screen's name fades in centred. */
+  body.inner-screen .app-header { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 16px; padding-right: 16px; }
+  body.inner-screen .app-header .page-title {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+    height: var(--header-h); display: flex; align-items: center;
+    max-width: 46vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    opacity: 0; pointer-events: none;
+  }
+  body.inner-screen.scrolled .app-header {
+    background: rgba(10,12,16,.82);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom-color: var(--hairline);
+  }
+  body.inner-screen.scrolled .app-header .page-title { opacity: 1; }
+}
+
+/* Edge swipe: the page follows the thumb; the screen it returns to sits
+   underneath, dimmed, and slides in from a little to the left. */
+body.swipe-under-present .content-wrap { position: relative; z-index: 1; }
+.content-wrap.swiping { background: var(--bg); box-shadow: -18px 0 40px rgba(0,0,0,.55); will-change: transform; }
+.swipe-under { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); pointer-events: none; }
+.swipe-under-page { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
+.swipe-under-shade { position: absolute; inset: 0; background: #000; opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .content-wrap.swiping, .swipe-under, .swipe-under-shade { transition: none !important; } }
+
+/* ── Motion (Dec 5, 2026) ───────────────────────────────────────────────────
+   One motion style for the app. js/nav-transition.js holds the same numbers.
+   Going deeper slides the new screen in from the right; going back slides it
+   away; tabs dissolve in place. The camera screens are not part of this. */
+:root {
+  --ease-ios: cubic-bezier(.32,.72,0,1);   /* quick start, long soft landing */
+  --dur-fast: .12s;                        /* a press */
+  --dur-base: .2s;                         /* a dissolve */
+  --dur-slide: .38s;                       /* a screen moving */
+}
+.bottom-nav-pill { display: none; }
+@media (max-width: 768px) { .bottom-nav-pill { display: block; } }
+
+/* The still copy of the screen being left. */
+.nav-out {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+  background: var(--bg) radial-gradient(ellipse 120% 40% at 50% -5%, rgba(220,38,38,.07) 0%, transparent 60%);
+  will-change: transform, opacity; contain: strict;
+}
+.nav-shade, .nav-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.nav-dim { position: fixed; z-index: 2; }
+/* While a screen is moving, nothing may be dragged sideways into view. */
+body.nav-animating .content-wrap { overflow-x: clip; }
+body.nav-animating .view { will-change: transform; }
+/* Deeper: the new screen rides over the old one. */
+body.nav-push .nav-out { z-index: 1; }
+body.nav-push .view { position: relative; z-index: 2; background: var(--bg); box-shadow: -18px 0 40px rgba(0,0,0,.45); }
+/* It also covers the strips above and below itself (behind the top band and
+   the floating tab bar), so the old screen does not linger there. */
+body.nav-push .view::before, body.nav-push .view::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 240px; background: var(--bg); pointer-events: none;
+}
+body.nav-push .view::before { bottom: 100%; }
+body.nav-push .view::after { top: 100%; }
+/* Back: the old screen slides off the one underneath. */
+body.nav-pop .view { position: relative; z-index: 1; }
+body.nav-pop .nav-out { z-index: 3; box-shadow: -18px 0 40px rgba(0,0,0,.45); }
+/* Tabs: the old screen dissolves off the top of the new one. */
+body.nav-fade .nav-out { z-index: 3; }
+/* The top bar stays where it is; its title and back capsule fade to the new screen's. */
+body.nav-push .app-header .page-title, body.nav-push .back-btn,
+body.nav-pop .app-header .page-title, body.nav-pop .back-btn { animation: navChrome .24s ease-out; }
+@keyframes navChrome { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-pill { transition: none; }
+  .bottom-nav, .bottom-nav.pressed, .bottom-nav.pressed .bottom-nav-pill { transition: none; scale: none; }
+  body.nav-push .app-header .page-title, body.nav-push .back-btn,
+  body.nav-pop .app-header .page-title, body.nav-pop .back-btn { animation: none; }
+}
+
+/* ── Workout motion (Dec 5, 2026) ───────────────────────────────────────────
+   What moves when a set is ticked (js/components/redraw-motion.js) and how
+   the rest timer comes and goes (js/components/rest-bar.js). */
+/* The set circle just ticked pops, and a ring spreads from it. */
+.set-dot::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 999px; border: 2px solid var(--ink); box-sizing: border-box; opacity: 0; pointer-events: none;
+}
+.set-dot.just-filled { animation: dotPop .46s cubic-bezier(.34,1.56,.64,1); }
+.set-dot.just-filled::after { animation: dotRing .5s ease-out; }
+.set-dot.just-cleared { animation: dotBack .22s ease-out; }
+/* The next set lights up a beat later, so the eye goes tick, then next. */
+.set-dot.just-next { animation: dotNext .4s var(--ease-ios, ease-out) .12s both; }
+@keyframes dotPop { from { transform: scale(.55); } to { transform: scale(1); } }
+@keyframes dotRing { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(2); } }
+@keyframes dotBack { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes dotNext { from { opacity: .35; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+/* The progress bar slides to its new length. */
+.workout-progress-fill { transition: width var(--dur-slide, .38s) var(--ease-ios, ease); }
+/* Rest timer: slides up when it appears, down when it goes; a change of face dissolves. */
+.rest-bar-card.enter { animation: restUp .42s var(--ease-ios, ease-out) both; }
+.rest-bar-card.swap { animation: restSwap .24s ease-out both; }
+.rest-bar.leaving { pointer-events: none; animation: restDown .24s ease-in both; }
+@keyframes restUp { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes restSwap { from { opacity: .35; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes restDown { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(40px); } }
+.rest-digit { display: inline-block; }
+@media (prefers-reduced-motion: reduce) {
+  .set-dot.just-filled, .set-dot.just-filled::after, .set-dot.just-cleared, .set-dot.just-next,
+  .rest-bar-card.enter, .rest-bar-card.swap, .rest-bar.leaving { animation: none; }
+  .workout-progress-fill { transition: none; }
+}
+
+/* ── Workout tidy (Dec 6, 2026) ─────────────────────────────────────────────
+   Audit items 13–15. */
+/* 14. Set circles line up row to row: a row without a "Watch video" button
+   keeps the same height as one with it. */
+.exercise-actions { min-height: 36px; }
+/* 15. One style of tabs: the selected segment is the same dark capsule as on
+   Progress and the 1A/1B tiles, not a bright white pill. */
+.seg.ex-tabs button[aria-selected="true"],
+.wt-card .seg.small button[aria-checked="true"] { background: #2a303b; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+
+/* Only phones pin the workout strip, so only phones need its spacer. */
+.workout-sticky-spacer { display: none; }
+
+/* ── Program: the whole phase (Dec 6, 2026) ─────────────────────────────────
+   Anthony: the warm-up text overlapped, and the layout "looks robotic and
+   elementary". Now: the app's segmented control for the weeks, and each day as
+   a quiet list: a grey label per part of the session, the exercise on the
+   left, its sets and reps on the right, supersets as a soft inset group. */
+.seg.phase-weeks { margin-top: 4px; }
+/* A day card only lifts and turns red-edged under a mouse. On a phone a tap
+   left it "hovered", so cards kept a red outline after being touched. */
+.program-day-card:hover, .past-program-row:hover { border-color: rgba(255,255,255,.07); transform: none; }
+@media (hover: hover) { .program-day-card:hover { border-color: rgba(255,255,255,.16); } }
+.phase-details > .stack { gap: 12px; }
+.phase-day { display: flex; flex-direction: column; padding-top: 2px; }
+.phase-block { padding: 14px 0 10px; }
+.phase-block + .phase-block { border-top: 1px solid var(--hairline); }
+.phase-block:last-child { padding-bottom: 2px; }
+.phase-block-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+.phase-row { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; }
+.phase-name { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.phase-rx { flex-shrink: 0; font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.phase-swapped { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.phase-superset { margin: 6px 0; padding: 10px 12px 6px; border-radius: 14px; background: var(--surface-2); }
+.phase-superset-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
+.phase-letter {
+  flex-shrink: 0; align-self: center; width: 22px; height: 22px; border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--ink-3); background: rgba(255,255,255,.08);
+}
+
+/* ── Glass pass (Anthony, Dec 3, 2026) ──────────────────────────────────────
+   "It looks like an old school iOS build": the tab bar ran edge to edge as a
+   solid slab, the buttons were flat, and the top of the page ran off under
+   the clock. Current iOS apps float the tab bar as a frosted capsule, give
+   floating buttons the same glass, and keep a soft blurred band at the top
+   that the page scrolls underneath. Phones only; the desktop layout keeps its
+   sidebar and solid header.
+
+   The screens are web pages, so this is blur + transparency drawn by the
+   page, not Apple's own material. */
+:root {
+  --glass-fill:   rgba(34,37,45,.50);
+  --glass-edge:   rgba(255,255,255,.17);
+  --glass-shine:  inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04);
+  --glass-blur:   blur(22px) saturate(175%);
+  /* The tab bar's own glass: darker, and it does not boost colour. With the
+     shared glass above, a red button scrolling underneath ("Save weight",
+     "This hurts") lit the whole bar red (seen in three TestFlight screenshots
+     on build 178, Dec 7 2026). Still blurred and see-through; red passing
+     under it is now a faint tint. */
+  --tabbar-fill:  rgba(22,25,32,.80);
+  --tabbar-blur:  blur(22px) saturate(100%);
+  --tabbar-h:     62px;
+  /* Gap under the floating tab bar: above the home indicator, never flush. */
+  --tabbar-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+}
+
+@media (max-width: 768px) {
+  /* Tab bar: a floating capsule, inset from the screen edges. Everything that
+     keeps clear of the bar (page bottom padding, the Start and rest bars)
+     measures from --bottom-nav-h plus the home-indicator inset; 72px covers
+     the capsule and its gap on every phone, with or without a home indicator. */
+  :root { --bottom-nav-h: 72px; }
+  .bottom-nav {
+    left: 14px; right: 14px; bottom: var(--tabbar-bottom);
+    height: var(--tabbar-h); padding-bottom: 0;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--tabbar-fill);
+    -webkit-backdrop-filter: var(--tabbar-blur); backdrop-filter: var(--tabbar-blur);
+    box-shadow: 0 12px 32px rgba(0,0,0,.50), 0 2px 8px rgba(0,0,0,.30), var(--glass-shine);
+  }
+  .bottom-nav-inner { padding: 0 6px; gap: 2px; }
+  .bottom-nav-item { min-height: 50px; padding: 5px 2px; border-radius: 999px; transition: background-color .18s ease, color .12s ease; position: relative; z-index: 1; }
+  /* The selected tab is a lighter capsule inside the bar (it was a red dot).
+     The capsule is one element that slides from tab to tab (Dec 5, 2026);
+     app.js sizes it to the selected tab. */
+  .bottom-nav-inner { position: relative; }
+  .bottom-nav-pill {
+    position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none;
+    border-radius: 999px; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+    transition: transform var(--dur-slide) var(--ease-ios), width var(--dur-slide) var(--ease-ios), opacity .15s ease;
+  }
+  .bottom-nav-item.active::after { display: none; }
+  .bottom-nav-item.active svg { color: var(--accent); }
+
+  /* The bar under your thumb (Dec 6, 2026; js/components/tab-scrub.js).
+     Pressed, the capsule swells a touch and the highlight grows and brightens,
+     like glass being pressed. Slide, and the highlight follows the thumb. */
+  .bottom-nav {
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    transition: scale .32s cubic-bezier(.34,1.4,.64,1), box-shadow .25s ease;
+  }
+  .bottom-nav-item { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .bottom-nav.pressed { scale: 1.035; box-shadow: 0 16px 40px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.30), var(--glass-shine); }
+  .bottom-nav-pill { transition: transform var(--dur-slide) var(--ease-ios), width var(--dur-slide) var(--ease-ios), opacity .15s ease, scale .3s cubic-bezier(.34,1.4,.64,1), background-color .2s ease; }
+  .bottom-nav.pressed .bottom-nav-pill { scale: 1.1 1.12; background: rgba(255,255,255,.2); }
+  .bottom-nav.scrubbing .bottom-nav-pill { transition-duration: .2s, .2s, .15s, .3s, .2s; }
+  /* While sliding, the tab under the thumb reads as the chosen one. */
+  .bottom-nav.scrubbing .bottom-nav-item.active { color: var(--ink-2); font-weight: 500; }
+  .bottom-nav.scrubbing .bottom-nav-item.active svg { color: inherit; }
+  .bottom-nav.scrubbing .bottom-nav-item.under-thumb { color: #fff; font-weight: 600; }
+  .bottom-nav.scrubbing .bottom-nav-item.under-thumb svg { color: var(--accent); }
+  /* A tab's name is never underlined. On a phone a tap leaves the link
+     "hovered", and links underline on hover, so the last tab tapped kept a line
+     under its name. */
+  .bottom-nav-item:hover, .bottom-nav-item:active, .bottom-nav-item:focus { text-decoration: none; }
+
+  /* Top band: always there, frosted, fading out at its lower edge. The page
+     scrolls underneath it, so nothing readable ever sits behind the clock.
+     It replaces the solid fill the bar used to switch to once scrolled. */
+  body.tab-root .app-header,
+  body.inner-screen .app-header,
+  body.tab-root.scrolled .app-header,
+  body.inner-screen.scrolled .app-header {
+    background: transparent; border-bottom-color: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  body.tab-root .app-header::before,
+  body.inner-screen .app-header::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(10,12,16,.90) 0%, rgba(10,12,16,.62) 55%, rgba(10,12,16,0) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  }
+
+  /* Workout day: the day name, count and progress bar stay under the top band
+     for the whole page, in the same glass. With that strip directly below,
+     the top band does not fade out, so the two read as one header. */
+  .workout-sticky {
+    background: rgba(12,14,19,.86);
+    -webkit-backdrop-filter: blur(28px) saturate(175%); backdrop-filter: blur(28px) saturate(175%);
+    box-shadow: 0 10px 24px rgba(0,0,0,.28);
+  }
+  body:has(.workout-sticky) .app-header::before {
+    background: rgba(12,14,19,.86);
+    -webkit-backdrop-filter: blur(28px) saturate(175%); backdrop-filter: blur(28px) saturate(175%);
+    -webkit-mask-image: none; mask-image: none;
+  }
+
+  /* Floating buttons: the back capsule and the account button. */
+  .back-btn, .app-header .account-btn {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: 0 4px 14px rgba(0,0,0,.32), var(--glass-shine);
+  }
+  .back-btn:hover  { background: rgba(52,56,66,.56); }
+  .back-btn:active { background: rgba(70,74,86,.60); }
+}
+@media (max-width: 768px) and (prefers-reduced-transparency: reduce) {
+  .bottom-nav, .back-btn, .app-header .account-btn, .workout-sticky { background: rgba(20,23,29,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.tab-root .app-header::before, body.inner-screen .app-header::before { background: rgba(10,12,16,.97); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ── First-run tips (Dec 5 2026) ─────────────────────────────────────────
+   A guided walk, one step at a time: the thing being explained is ringed
+   and everything else is dimmed. */
+.tip-overlay { position: fixed; inset: 0; z-index: 2147482000; touch-action: none; -webkit-tap-highlight-color: transparent; }
+/* A step with nothing to ring: dim the whole screen. */
+.tip-overlay.plain { background: rgba(6, 8, 12, .72); }
+/* A "tap" step: only the ringed thing responds. The panels around it swallow every other tap. */
+.tip-overlay.tap { pointer-events: none; touch-action: auto; }
+.tip-overlay.tap .tip-block, .tip-overlay.tap .tip-bubble { pointer-events: auto; }
+.tip-block { position: fixed; touch-action: none; }
+.tip-overlay.tap .tip-actions { justify-content: flex-start; }
+.tip-ring {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(6, 8, 12, .72);
+}
+.tip-bubble {
+  position: fixed; box-sizing: border-box; padding: 14px 14px 10px; border-radius: 14px;
+  background: rgba(32, 35, 42, .92); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  color: #fff; font-family: var(--font);
+}
+.tip-text { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 500; }
+.tip-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.tip-ok {
+  height: 36px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink, #fff); font-size: 15px; font-weight: 700; font-family: inherit;
+}
+.tip-skip { background: none; border: 0; padding: 8px 0; cursor: pointer; color: rgba(255, 255, 255, .62); font-size: 13px; font-family: inherit; }
+
+/* Short on time? (Dec 5 2026): a quiet link beside the time estimate, and an Undo on the "Shortened" note. */
+.shorten-link, .shorten-undo {
+  background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit;
+  font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px;
+}
+.adjust-note .shorten-undo { display: block; margin-top: 6px; }
+/* Load suggestion (Dec 8, 2026): its choices sit on one line, wrapping when they must. */
+.adjust-note .load-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
+.adjust-note .load-actions .shorten-undo { display: inline; margin-top: 0; }
+
+/* "Worth having at home" (Dec 5 2026). */
+.home-eq-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.home-eq-list li { display: flex; flex-direction: column; gap: 1px; }
+.home-eq-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.home-eq-why { font-size: 13px; color: var(--ink-2); }
+
+/* Reps done beside the weight on a rep range (Dec 5 2026). */
+.wt-pair-row { display: flex; gap: 10px; align-items: stretch; }
+.wt-pair-row .wt-field { flex: 2; min-width: 0; }
+.wt-pair-row .wt-field .wt-input { width: 100%; max-width: none; font-size: 48px; }
+.wt-pair-row .wt-reps-field { flex: 1; }
+.wt-set-input.wt-set-reps { flex: 0 0 72px; font-size: 24px; }
+
+/* Reps left in the tank (Dec 5 2026): four boxes on the end-of-workout screen. */
+.wrapup-rir { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.wrapup-rir-chip { height: 40px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+  font: 700 15px/1 var(--font); cursor: pointer; }
+.wrapup-rir-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* The welcome before the first tip (Dec 5 2026). */
+.tip-welcome-wrap { display: flex; align-items: center; justify-content: center; padding: 24px; }
+.tip-welcome {
+  width: 100%; max-width: 340px; box-sizing: border-box; padding: 24px 20px 14px; border-radius: 20px; text-align: center;
+  background: rgba(32, 35, 42, .94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 12px 32px rgba(0, 0, 0, .45); color: #fff; font-family: var(--font);
+}
+.tip-welcome-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.15; }
+.tip-welcome-text { margin: 8px 0 18px; font-size: 15px; line-height: 1.4; color: var(--ink-3); }
+.tip-welcome-go { width: 100%; height: 48px; font-size: 15px; font-weight: 700; }
+.tip-welcome-skip { margin-top: 8px; width: 100%; height: 40px; background: none; border: 0; color: var(--ink-2); font: 600 15px/1 var(--font); cursor: pointer; }
+.tip-welcome-later { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ── One main button (Dec 9, 2026 design audit, step 2) ─────────────────────
+   The red main button was drawn eight ways: 48 to 60 tall, text from 15 to 24,
+   corners 14, 16 or 18, and a darker red on "Start movement screen". It is now
+   one button everywhere: Champion Red, 52 tall, 17/600, 14 corners. Its selectors
+   outrank each screen's own version above. Small red buttons inside a
+   row (.small) keep their size. */
+.btn:not(.secondary):not(.ghost):not(.danger):not(.small),
+.ex-next-bar .ex-next-btn,
+.today-start:not(.locked) {
+  min-height: 52px; height: auto;
+  font-family: var(--font); font-size: 17px; font-weight: 600; line-height: 1.3;
+  letter-spacing: 0; text-transform: none;
+  border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.btn.start-screen:hover { background: var(--accent); }
+
+/* ── Tap sizes (Dec 10, 2026 design audit, step 4) ──────────────────────────
+   Anything you tap is at least 44 tall. Controls with room grow to 44. Small
+   controls that sit in a tight row (Watch video, an exercise name, lb / kg, a
+   switch, a text link) keep their look and get an invisible 44-tall tap area
+   centred on them instead, so rows do not get taller. */
+.seg button, .onb-chip, .btn.small, .regen-btn { min-height: 44px; }
+.rcal-nav { min-width: 44px; }
+.progress-earlier summary, .finding-name { min-height: 44px; }
+.tap-44, .watch-pill, .exercise-name, .seg.small button, .rest-toggle, .shorten-link, .shorten-undo, .ios-switch { position: relative; }
+.seg.small button { min-height: 28px; }
+.tap-44::after, .watch-pill::after, .exercise-name::after, .seg.small button::after,
+.rest-toggle::after, .shorten-link::after, .shorten-undo::after, .ios-switch::before {
+  content: ''; position: absolute; left: 0; right: 0;
+  top: calc(50% - 22px); bottom: calc(50% - 22px);
+}
+.tap-44::after, .shorten-link::after, .shorten-undo::after { left: -6px; right: -6px; }
+
+/* ── One button on a timed exercise (Dec 10, 2026) ──────────────────────────
+   The bar's button is "Start timer", then "Stop" (gray) while it runs, then
+   "Next". "Skip timer" is a small text link above it. */
+.ex-next-bar .btn.ex-next-btn.is-stop:not(.secondary):not(.ghost):not(.danger):not(.small) { background: var(--surface-3); color: var(--ink); box-shadow: none; }
+.ex-next-bar .ex-skip-timer { display: block; margin: 0 auto 8px; padding: 0 12px; background: none; border: 0;
+  font: 600 13px/1.3 var(--font); color: var(--ink-2); cursor: pointer; }
+
+/* ── Polish pass (Dec 6, 2026) ──────────────────────────────────────────────
+   Anthony's audit, items 1–5: "we need the user interface to be elegant and
+   flawless. very crisp and satisfying to look at". Measured on every tab, the
+   workout day and the exercise page before writing this. It wins over the
+   rules above because it comes last; each part says what it replaces. */
+
+/* One type scale. Six sizes do all the work:
+   34 page title · 22 section title · 17 headline · 15 body · 13 secondary · 11 labels.
+   (Measured before: 10, 11, 12, 12.5, 13, 14, 15, 16, 17, 18, 20, 22 for text.) */
+:root {
+  --fs-headline: 17px;
+  --fs-subhead:  15px;
+  --fs-footnote: 13px;
+  /* One rhythm for space: 16 between cards, 28 before a new section,
+     8 from a section's label to its card, 24 under a page's large title. */
+  --gap-card: 16px;
+  --gap-section: 28px;
+}
+
+/* 1. The top band. The page title sat half over the fading part of the band,
+   so once you scrolled it collided with whatever passed under it, and red
+   buttons glowed through. The band is now solid all the way down the title
+   line and only fades in the 20px below it. */
+@media (max-width: 768px) {
+  body.tab-root .app-header::before,
+  body.inner-screen .app-header::before {
+    inset: 0 0 -20px 0;
+    background: linear-gradient(to bottom, rgba(10,12,16,.94) 0%, rgba(10,12,16,.92) calc(100% - 20px), rgba(10,12,16,0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  }
+  body:has(.workout-sticky) .app-header::before {
+    inset: 0 0 -2px 0;
+    background: rgba(12,14,19,.97);
+    -webkit-mask-image: none; mask-image: none;
+  }
+  /* Same fill as the band, and its shadow falls only below it, so there is no
+     seam where the two meet. */
+  .workout-sticky { background: rgba(12,14,19,.97); box-shadow: 0 14px 22px -12px rgba(0,0,0,.55); }
+  /* Pinned, not sticky (Dec 6, 2026). Two sticky layers (the top band and this
+     strip) each catch up with the scroll separately on an iPhone, so the strip
+     fluttered away from the band while the page moved and only settled when it
+     stopped. Both are now fixed to the screen, which the phone keeps perfectly
+     still. The page makes room for them: padding for the band, and a spacer the
+     strip's height (athlete-workout-day.js). */
+  body:has(.workout-sticky) .app-header { position: fixed; top: 0; left: 0; right: 0; }
+  body:has(.workout-sticky) .content-wrap { padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); }
+  .workout-sticky {
+    position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top, 0px)); left: 0; right: 0;
+    margin: 0; padding: 8px 16px 0; z-index: 49;
+  }
+  .workout-sticky-spacer { display: block; margin: -8px -16px 0; }
+  /* The strip already names the day, pinned, the whole time: no small
+     "Workout" title fading in above it once you scroll. */
+  body:has(.workout-sticky) .app-header .page-title { display: none; }
+  /* On a tab's own page the band only exists once you scroll. At the top of
+     the page there is nothing under it to protect, and a solid band there cut
+     a dark slab across the top of the screen above the greeting (Dec 6, 2026). */
+  body.tab-root .app-header::before { opacity: 0; transition: opacity .2s ease; }
+  body.tab-root.scrolled .app-header::before { opacity: 1; }
+}
+
+/* 2. No cards inside cards. A row or tile that sits inside a card is a soft
+   fill or a divided row, never a second bordered box. */
+.past-program-row { background: transparent; border: 0; border-radius: 0; padding: 12px 2px; }
+.past-program-row + .past-program-row { border-top: 1px solid var(--hairline); }
+.past-program-row:hover { background: rgba(255,255,255,.025); }
+.rcal-stat { border: 0; background: var(--surface-2); }
+
+/* 3. Spacing. Cards in a column were 16 apart on most screens, 14 on Today,
+   and 28 on Program (an old ".card + .card" margin added to the gap). */
+.home-stack { gap: var(--gap-card); }
+.stack > .card + .card, .stack > .card + .list-group, .stack > .list-group + .card { margin-top: 0; }
+.page-hero { margin-bottom: 8px; }
+.stack > .section-label { margin: calc(var(--gap-section) - var(--gap-card)) 0 calc(8px - var(--gap-card)); }
+.stack > .section-label:first-child { margin-top: 0; }
+
+/* 4. Type: the odd sizes snapped onto the scale. */
+.list-row-sub, .past-program-sub, .ex-change-note, .ex-peer-name { font-size: var(--fs-footnote); }
+.page-hero-sub, .past-program-title, .ex-why-text, .ready-empty-text { font-size: var(--fs-subhead); }
+.rcal-month { font-size: var(--fs-title-2); }
+.wt-unit { font-size: var(--fs-headline); }
+/* Notes inside cards read as notes: the Wearables card's text was larger than
+   everything around it. */
+.hint { font-size: var(--fs-footnote); line-height: 1.45; color: var(--ink-2); }
+/* Short notes never leave one word alone on the last line. */
+.hint, .ex-change-note, .quiet-note, .list-row-sub, .page-hero-sub { text-wrap: pretty; }
+.ex-change-note { text-wrap: balance; }
+
+/* 5. One red per screen: the main action. Everything else steps back.
+   - Buttons no longer glow red (the glow also bled into the top band).
+   - Today: the check-in button is glass, so "Start / Continue" is the one red.
+   - Exercise page: "Change exercise" is a quiet button; the superset tile you
+     are on and the next set circle are marked in white, not red.
+   - The "different weight each set" switch is green like every other switch. */
+.btn:not(.secondary):not(.ghost):not(.danger) { box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.today-start { box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.ready-action.primary { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: #fff; }
+.btn.secondary.ex-change-btn { background: var(--surface-2); border: 1px solid rgba(255,255,255,.1); font-weight: 600; }
+.btn.secondary.ex-change-btn svg { color: var(--ink-2); }
+.btn.secondary.ex-change-btn:hover, .btn.secondary.ex-change-btn:active { background: var(--surface-3); }
+.ex-peer.current { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.08); }
+.ex-peer.current .ex-peer-tag { color: #fff; }
+.set-dot.next { border-color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+.set-dot.next::before { border-color: #fff; }
+.wt-toggle[aria-checked="true"] .wt-track { background: var(--success); }
+/* ── Screen tidy (Dec 6, 2026) ──────────────────────────────────────────────
+   Audit items 6–12: Today, Program, Assess and Progress. */
+
+/* 6. Today, no wearable: workouts this week as one row with a dot per session. */
+.week-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 18px; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  color: var(--ink); text-decoration: none;
+}
+.week-row:hover { text-decoration: none; background: #171c24; }
+.week-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.week-row-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.week-row-num { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.week-row-num small { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.week-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.week-dot { width: 10px; height: 10px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.28); }
+.week-dot.on { background: #fff; border-color: #fff; }
+
+/* 8. Program: "Whole phase" is a row with a turning chevron; "Regenerate" is a quiet text button. */
+.phase-details { margin: 0; }
+.phase-summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 0 16px; border-radius: 20px;
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  font-size: 15px; color: var(--ink);
+}
+.phase-summary::-webkit-details-marker { display: none; }
+.phase-summary > span:first-child { flex: 1; }
+.phase-summary-value { font-size: 13px; color: var(--ink-2); }
+.phase-chev { color: var(--dim); display: flex; transition: transform .25s var(--ease-ios, ease); }
+.phase-details[open] .phase-chev { transform: rotate(90deg); }
+.regen-btn { background: none; border: 0; padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.regen-btn:active { color: var(--ink); }
+
+/* 9. Program: the other days this week are compact rows: the day's name in
+   plain type, what it trains under it, status on the right. */
+.program-day-card .card-header { padding: 12px 16px; border-bottom: 0; }
+.program-day-card .card-header .card-title { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.day-row-sub { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+
+/* 10. No underlined text links: a link reads as an app button, not a web page. */
+.quiet-note button, .quiet-note a { text-decoration: none; font-weight: 600; color: var(--ink); }
+
+/* 11. Assess: the latest screen is a card like everything under it. */
+.today-card.assess-card {
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius-lg); overflow: hidden; gap: 0;
+}
+
+/* 12. Progress: each headline is a card; with one result it says when the trend line starts. */
+.progress-card {
+  display: flex; flex-direction: column; gap: 14px; padding: 18px;
+  background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: var(--radius-lg);
+}
+.progress-single { display: flex; align-items: flex-start; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--ink-2); }
+.progress-single-dot { width: 8px; height: 8px; border-radius: 999px; background: #fff; flex-shrink: 0; margin-top: 5px; }
+/* Assess: a power result that wraps stays right-aligned under itself. */
+.assess-power .bar-row-head { gap: 12px; }
+.assess-power .bar-row-head b { text-align: right; }
+
+/* 13. Progress layout (Anthony's mock-up, Dec 8 2026): condensed capital
+   titles, the number in a sentence, what it is based on, the change, then the
+   chart. Layout only: every colour is the app's own, none from the mock-up. */
+.progress-page .page-hero-title { text-transform: uppercase; }
+.progress-page .seg.progress-areas button { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.progress-text { display: flex; flex-direction: column; gap: 2px; }
+.progress-title, .progress-page .card-title {
+  margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.05;
+  letter-spacing: .02em; text-transform: uppercase; color: var(--ink);
+}
+.progress-value { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.progress-value + .progress-value { margin-top: 0; }
+.progress-basis { font-size: 13px; color: var(--ink-2); }
+.progress-change { font-size: 11px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress-change.up { color: var(--success); }
+.progress-page .card-header { border-bottom: 0; padding-bottom: 2px; }
+.seg.small.progress-range { width: 100%; }
+/* One result so far: the number big and where it sits, no chart yet. */
+.progress-baseline { display: flex; flex-direction: column; gap: 6px; }
+.progress-baseline .progress-big { font-size: 36px; }
+.rating-scale { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.rating-scale-track { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.rating-scale-step { height: 6px; border-radius: 999px; background: var(--surface-2); }
+.rating-scale-step.fill { background: var(--success); opacity: .35; }
+.rating-scale-step.on { background: var(--success); }
+.rating-scale-label { display: flex; justify-content: center; min-width: 0; min-height: 16px; font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.rating-scale-label.first { justify-content: flex-start; } .rating-scale-label.last { justify-content: flex-end; }
+.progress-retest { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--ink-2); }
+/* Strength: the pattern's other variations, closed until tapped. */
+.progress-earlier { padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--ink-2); }
+.progress-earlier summary, .finding-name { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.progress-earlier summary::-webkit-details-marker, .finding-name::-webkit-details-marker { display: none; }
+.progress-earlier summary { justify-content: space-between; font-weight: 600; color: var(--ink-3); }
+.progress-earlier summary::after, .finding-name::after {
+  content: ''; width: 7px; height: 7px; margin: 0 4px 3px; flex-shrink: 0;
+  border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg);
+  transition: transform .2s var(--ease-ios, ease);
+}
+.progress-earlier[open] summary::after, .finding[open] .finding-name::after { transform: rotate(-135deg); margin-bottom: -3px; }
+.progress-earlier-row { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; }
+.progress-earlier-name { color: var(--ink); }
+.progress-earlier-best { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Movement: "In progress", then one row per finding that opens to its explanation. */
+.finding-stack { display: flex; flex-direction: column; gap: 8px; }
+.finding-head .card-header { padding-bottom: 16px; }
+.finding { padding: 14px 16px; background: var(--surface); border: 1px solid rgba(255,255,255,.07); border-radius: var(--radius); }
+.finding-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.finding-name > span:first-child { flex: 1; min-width: 0; }
+.finding-name .work-row-side { font-family: var(--font); letter-spacing: 0; text-transform: none; }
+.finding-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+/* Health: a tile per measure on top, the chosen measure's chart in a card under the period. */
+.trend-tiles { gap: 8px; border: 0; }
+.trend-tile, .trend-tile + .trend-tile { border: 1px solid rgba(255,255,255,.07); border-radius: var(--radius); background: var(--surface); }
+.trend-tile[aria-selected="true"] { background: var(--surface-2); border-color: var(--ink-2); }
+.trend-tile-label { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.trend .trend-chart .chart-dot.last { stroke: var(--surface); }
+.trend-line { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .progress-earlier summary::after, .finding-name::after { transition: none; } }
+
+/* Program page: every open day has its own Start (Dec 9, 2026). The suggested day keeps the big red button. */
+.pill.day-start { color: var(--ink); border-color: rgba(255,255,255,.28); font-weight: 700; }
