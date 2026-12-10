@@ -181,4 +181,12 @@ create policy "community media delete" on storage.objects for delete to authenti
 
 -- Account deletion also removes community content and messages (cascades from profiles).
 
+-- Table access for signed-in users (newer Supabase projects don't grant this automatically).
+-- Row-level security above still limits which rows each person can see or change.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.expert_messages, public.community_posts, public.community_comments,
+  public.community_likes, public.community_reports to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_coach() to authenticated;
+
 notify pgrst, 'reload schema';

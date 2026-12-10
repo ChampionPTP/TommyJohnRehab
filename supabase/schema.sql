@@ -97,4 +97,11 @@ end $$;
 revoke all on function public.delete_own_account() from public;
 grant execute on function public.delete_own_account() to authenticated;
 
+-- Table access for signed-in users (newer Supabase projects don't grant this automatically).
+-- Row-level security above still limits which rows each person can see or change.
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update on public.tj_state to authenticated;
+grant execute on function public.is_coach() to authenticated;
+
 notify pgrst, 'reload schema';
