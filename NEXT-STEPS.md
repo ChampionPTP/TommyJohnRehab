@@ -50,7 +50,7 @@ Roughly an afternoon, most of it waiting on Apple.
 3. External testers (patients, by email or public link) need a short Beta App Review first, usually about a day. Fill in Test Information (what to test, a contact email) and the privacy policy URL.
 
 ## Notes
-- The icon is the same Champion arcs as Champion Training. Swap `resources/icon.png` (1024x1024, no transparency) and run `npm run assets` if you want the TJ app to look different on the home screen.
+- The icon is the Champion arcs with baseball stitching along the inner red arc (TJ version of the Champion Training icon). To change it, swap `resources/icon.png` (1024x1024, no transparency) and run `npm run assets` if you want the TJ app to look different on the home screen.
 - The Profile screen has an Account card (sign in, sign out, delete account). It appears once `js/config.js` is filled in. The sign-in sheet also opens on first launch.
 - `index.html` is never edited by the build. To update the app, replace that file only.
 
