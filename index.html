@@ -2290,7 +2290,7 @@ function surgSide(){return(S.profile||{}).side||''}
 function renderMeasure(){stopMeasure();const side=surgSide(),op=romLast('op'),ot=romLast('oth');
  $('#msbody').innerHTML=`<p class="muted" style="margin-top:0">Your phone's camera estimates how far your elbow bends and straightens. Your PT's measurement is the one that counts.</p>
  ${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
- <div class="card mssetup"><h3 style="margin-top:0">Set up</h3><ol class="msol"><li>Prop your phone up at chest height, about 6 feet away, with the screen facing you.</li><li>Stand sideways so the arm you're measuring is closest to the phone.</li><li>Let that arm hang by your side, palm facing forward. Keep your upper arm still.</li><li>Bend and straighten only as far as is comfortable. Never force it.${braceNow()?' Follow your surgeon\'s instructions about the brace.':''}</li></ol>
+ <div class="card mssetup"><h3 style="margin-top:0">Set up</h3><ol class="msol"><li>Prop your phone up at chest height, about 6 feet away, with the screen facing you.</li><li>Stand with your surgery side facing the phone. To measure your other arm, turn so that side faces the phone.</li><li>Let that arm hang by your side with your thumb pointing forward, like a handshake. Keep your upper arm still.</li><li>Bend your elbow all the way and hold, then straighten all the way and hold. Do this 3 times.</li><li>Bend and straighten only as far as is comfortable. Never force it.${braceNow()?' Follow your surgeon\'s instructions about the brace.':''}</li></ol>
  <div class="btnrow msgo"><button type="button" class="pri" data-mgo="op"${side?'':' disabled'}>Measure surgery arm</button><button type="button" class="sec" data-mgo="oth"${side?'':' disabled'}>Measure other arm</button></div></div>
  ${op||ot?`<h3>Latest</h3>${romCompare(op,ot)}`:''}${romTrend()}`}
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
@@ -2312,7 +2312,7 @@ async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='
  if(MX!==mx){mx.stream.getTracks().forEach(t=>t.stop());return}
  const v=$('#msv');v.srcObject=mx.stream;try{await v.play()}catch(e){}
  msStep('Loading the motion model…');let lm;try{lm=await poseModel()}catch(err){if(MX!==mx)return;return msFail('The motion model didn\'t load. Check your internet connection and try again.')}
- if(MX!==mx)return;mx.lm=lm;msStep(`Stand sideways with your ${side==='L'?'left':'right'} arm toward the phone`);msLoop()}
+ if(MX!==mx)return;mx.lm=lm;msStep(`Stand with your ${side==='L'?'left':'right'} side facing the phone, thumb pointing forward`);msLoop()}
 function msFail(t){stopMeasure();$('#msbody').innerHTML=`<div class="alert"><b>Couldn't measure</b><p>${esc(t)}</p></div><button type="button" class="pri wide" data-retry>Back</button>`;$('#msbody [data-retry]').addEventListener('click',renderMeasure)}
 function stopMeasure(){if(!MX)return;cancelAnimationFrame(MX.raf);if(MX.stream)MX.stream.getTracks().forEach(t=>t.stop());MX=null}
 const msStep=t=>{const e=$('#msstep');if(e&&e.textContent!==t)e.textContent=t};
@@ -2331,7 +2331,7 @@ function msLoop(){const mx=MX;if(!mx)return;const v=$('#msv'),c=$('#msc');if(!v|
  const L=res&&res.landmarks&&res.landmarks[0],vw=v.videoWidth||1280,vh=v.videoHeight||720,asp=vw/vh;c.width=c.clientWidth*2;c.height=c.clientHeight*2;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
  if(!L){msStep('Step into view so the phone can see your whole arm');$('#msang').hidden=true;mx.buf=[];return}
  const f=msFrame(L,asp,mx.side),sd=mx.side==='L'?'left':'right';
- if(f.err){msStep({arm:`Show your whole ${sd} arm: shoulder, elbow and wrist`,frame:'Step back a little so your whole arm is in view',turn:`Turn around so your ${sd} arm faces the phone`,side:'Turn more sideways to the phone'}[f.err]);$('#msang').hidden=true;mx.buf=[];return}
+ if(f.err){msStep({arm:`Show your whole ${sd} arm: shoulder, elbow and wrist`,frame:'Step back a little so your whole arm is in view',turn:`Turn around so your ${sd} arm faces the phone`,side:`Turn so your ${sd} side faces the phone`}[f.err]);$('#msang').hidden=true;mx.buf=[];return}
  // draw (canvas is mirrored with the video via CSS); map video coords to the cover-fitted canvas
  const sc=Math.max(c.width/vw,c.height/vh),ox=(c.width-vw*sc)/2,oy=(c.height-vh*sc)/2,P=p=>[ox+p.x*vw*sc,oy+p.y*vh*sc];
  g.lineWidth=8;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(...P(f.s));g.lineTo(...P(f.e));g.lineTo(...P(f.w));g.stroke();
