@@ -222,6 +222,7 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .seg{display:flex;gap:var(--s2)}.seg button{flex:1}
 .mscam{position:relative;width:100%;aspect-ratio:3/4;max-height:68vh;border-radius:var(--r-lg);overflow:hidden;background:#000;margin-bottom:var(--s3)}
 .mscam video,.mscam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.msbar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:var(--s2) auto 0;max-width:180px;overflow:hidden}.msbar i{display:block;height:100%;width:0;background:var(--success);transition:width .1s linear}
 .mshud{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);background:rgba(10,12,16,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:var(--r-md);padding:var(--s3) var(--s4);text-align:center}
 .msstep{margin:0;font:600 17px/1.3 var(--font)}.msreps{display:flex;justify-content:center;gap:8px;margin-top:var(--s2)}.msreps span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}.msreps .half{background:linear-gradient(90deg,var(--action) 50%,rgba(255,255,255,.2) 50%)}.msreps .on{background:var(--action)}
 .msang{position:absolute;transform:translate(16px,-50%);font:800 34px/1 var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
@@ -2301,63 +2302,138 @@ function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)re
  const ln=k=>D.map((r,i)=>`${X(i).toFixed(1)},${Y(k==='ext'?r.ext:r.flex).toFixed(1)}`).join(' ');
  return `<h3>Surgery arm over time</h3><div class="card"><svg viewBox="0 0 ${w} ${h}" class="romch" aria-hidden="true"><line x1="${pad}" x2="${w-pad}" y1="${Y(140)}" y2="${Y(140)}" class="gl"/><text x="${w-pad}" y="${Y(140)-4}" text-anchor="end">140° bend</text><line x1="${pad}" x2="${w-pad}" y1="${Y(0)}" y2="${Y(0)}" class="gl"/><text x="${w-pad}" y="${Y(0)-4}" text-anchor="end">straight</text><polyline points="${ln('flex')}" class="fl"/><polyline points="${ln('ext')}" class="ex"/></svg><p class="small muted" style="margin:var(--s2) 0 0"><span class="dotk fl"></span> Bend <span class="dotk ex"></span> Straighten (lower is better) · ${esc(fmtD(D[0].d))} to ${esc(fmtD(D[D.length-1].d))}</p></div>`}
 $('#msbody').addEventListener('click',e=>{const s=e.target.closest('[data-side]');if(s){S.profile.side=s.dataset.side;save();renderMeasure();return}const g=e.target.closest('[data-mgo]');if(g)startMeasure(g.dataset.mgo)});
-// --- live camera run ---
-async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',box=$('#msbody');
+// --- live camera run: ported from the Champion Training app's movement capture ---
+// Same pieces as its secondary (range of motion) tests:
+//  · framing on a VIDEO/GPU tracker, then recording on a fresh IMAGE/CPU detector every 80 ms (no tracking lock);
+//  · ready gate: checks must pass for 1.5 s, with a 400 ms grace for dropped frames (pose/gate-grace.js);
+//  · near-side picker so the drawn arm never hops to the far arm (pose/confidence-view.js);
+//  · display-only adaptive smoother on the drawn skeleton (pose/draw.js makeDisplaySmoother 0.3 / 3%);
+//  · the "Champion" skeleton drawing (pose/draw.js drawPose, near side only);
+//  · rep detector like analyzers/hamstring-90-90.js (baseline, EMA, return band) and end range measured from the
+//    saved frames: forward-backward smoothing, spike rejection, median of frames within 3° of the end, ±300 ms.
+// Raw landmarks are what get measured; smoothing is for drawing only, as in the Training app.
+const TP={
+ READY_HOLD_MS:1500,GATE_GRACE_MS:400,REC_INTERVAL_MS:80,REP_VIS:.3,LOCK_VIS:.5,SIDE_SEP:.4,
+ BASE_FRAMES:4,BASE_SPREAD:4,MIN_ADVANCE:12,MIN_PEAK:30,RETURN_MIN:10,RETURN_FRAC:.2,MIN_ACTIVE:2,SMOOTH:.45,MAX_SH_SHIFT:.08,
+ PEAK_SMOOTH:.4,SPIKE:6,PEAK_WIN:500,BAND:3,HOLD_MS:1000,HOLD_RANGE:4,REPS:3,MAX_MS:60000,START_MAX_FLEX:40};
+const tpConf=p=>p?(p.visibility??p.v??1):0,tpFin=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y),tpVis=(p,t=.5)=>tpFin(p)&&tpConf(p)>=t;
+const tpMed=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const ARMJ={L:{sh:11,el:13,wr:15,hip:23},R:{sh:12,el:14,wr:16,hip:24}};
+// pose/draw.js makeDisplaySmoother
+function tpSmoother({alpha=.3,resetMs=500,adaptiveDist=.03}={}){let prev=null,pt=0;return{smooth(lm,t){if(!lm||lm.length<33){prev=null;return lm}
+ if(!prev||t-pt>resetMs){prev=lm.map(p=>({...p}));pt=t;return prev}const out=lm.map((p,i)=>{const q=prev[i];let a=alpha;if(adaptiveDist>0)a=Math.min(1,alpha+(1-alpha)*Math.hypot(p.x-q.x,p.y-q.y)/adaptiveDist);return{...p,x:a*p.x+(1-a)*q.x,y:a*p.y+(1-a)*q.y}});prev=out;pt=t;return out},reset(){prev=null}}}
+// pose/confidence-view.js makeNearSidePicker (arm joints)
+function tpNearSide({follow=.1,switchMargin=.15}={}){let score=0,side=null;const v=(lm,s)=>Math.min(...[ARMJ[s].sh,ARMJ[s].el,ARMJ[s].wr].map(i=>tpConf(lm[i])));
+ return{pick(lm){const d=v(lm,'L')-v(lm,'R');score=side===null?d:score+follow*(d-score);if(side===null)side=score>=0?'L':'R';else if(side==='L'&&score<-switchMargin)side='R';else if(side==='R'&&score>switchMargin)side='L';return side},reset(){score=0;side=null}}}
+// pose/draw.js drawPose, near side only (onlySide): head, shoulder-hip line, near arm and leg, white-ringed red joints
+function tpDraw(ctx,lm,w,h,side){if(!lm||lm.length<33)return;const S2=side==='L'?{sh:11,el:13,wr:15,hip:23,kn:25,an:27}:{sh:12,el:14,wr:16,hip:24,kn:26,an:28};
+ const alphaFor=c=>Math.min(1,Math.max(.25,(c-.4)/.5)),px=i=>[lm[i].x*w,lm[i].y*h],u=Math.max(.5,Math.min(w,h)/390),segs=[];
+ [[S2.sh,S2.hip],[S2.sh,S2.el],[S2.el,S2.wr],[S2.hip,S2.kn],[S2.kn,S2.an]].forEach(([a,b])=>{if(tpVis(lm[a])&&tpVis(lm[b]))segs.push([a,b])});
+ let head=null;const no=lm[0],le=lm[7],re=lm[8];if(tpVis(no)&&(tpVis(le)||tpVis(re))){const a=px(0),ears=[le,re].filter(p=>tpVis(p)).map(p=>[p.x*w,p.y*h]),em=ears.length===2?[(ears[0][0]+ears[1][0])/2,(ears[0][1]+ears[1][1])/2]:ears[0],es=ears.length===2?Math.hypot(ears[0][0]-ears[1][0],ears[0][1]-ears[1][1]):0;
+  head={c:[(a[0]+em[0])/2,(a[1]+em[1])/2],r:Math.max(es*.75,Math.hypot(a[0]-em[0],a[1]-em[1])*1.3,12*u),al:alphaFor(tpConf(no))}}
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [lw,col] of [[7*u,'rgba(10,12,16,.55)'],[3.2*u,'#ffffff']]){ctx.lineWidth=lw;ctx.strokeStyle=col;for(const [a,b] of segs){ctx.globalAlpha=alphaFor(Math.min(tpConf(lm[a]),tpConf(lm[b])));const pa=px(a),pb=px(b);ctx.beginPath();ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);ctx.stroke()}
+  if(head){ctx.globalAlpha=head.al;ctx.beginPath();ctx.arc(head.c[0],head.c[1],head.r,0,Math.PI*2);ctx.stroke()}}
+ for(const i of [S2.sh,S2.el,S2.wr,S2.hip,S2.kn,S2.an]){const p=lm[i];if(!tpVis(p))continue;ctx.globalAlpha=alphaFor(tpConf(p));const [x,y]=px(i);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,(i===S2.el?7.5:5.5)*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(x,y,(i===S2.el?5:3.4)*u,0,Math.PI*2);ctx.fill()}
+ ctx.restore()}
+// elbow angle for one frame. flexion = 180 - inside angle; past straight (cross sign flipped vs the bent reference) is negative.
+function tpElbow(lm,side,asp,ref,vis){const J=ARMJ[side],s=lm&&lm[J.sh],e=lm&&lm[J.el],w=lm&&lm[J.wr];if(![s,e,w].every(p=>tpVis(p,vis)))return null;
+ const ax=(s.x-e.x)*asp,ay=s.y-e.y,bx=(w.x-e.x)*asp,by=w.y-e.y,m1=Math.hypot(ax,ay),m2=Math.hypot(bx,by);if(m1<.04||m2<.04)return null;
+ const inside=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(m1*m2))))*180/Math.PI,cr=ax*by-ay*bx;let flex=180-inside;
+ if(ref&&inside>=160&&Math.abs(cr)>1e-4&&Math.sign(cr)!==ref)flex=-flex;return{flex,inside,cr,shX:s.x,shY:s.y}}
+// side view check (analyzers/hamstring-90-90.js sideViewSeparation)
+function tpSideSep(lm,asp){const lh=lm[23],rh=lm[24],ls=lm[11],rs=lm[12];if(![lh,rh,ls,rs].every(p=>tpVis(p,.2)))return null;
+ const mh={x:(lh.x+rh.x)/2,y:(lh.y+rh.y)/2},ms={x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2},tr=Math.hypot((ms.x-mh.x)*asp,ms.y-mh.y);if(tr<.05)return null;
+ const sep=(a,b)=>Math.hypot((a.x-b.x)*asp,a.y-b.y)/tr;return Math.max(sep(lh,rh),sep(ls,rs))}
+// framing + orientation + start position, with the message to show
+function tpGate(lm,side,asp,picker){const sd=side==='L'?'left':'right',J=ARMJ[side];if(!lm)return{ok:false,msg:'Step into view so the phone can see you'};
+ if(![J.sh,J.el,J.wr,J.hip].every(i=>tpVis(lm[i],TP.LOCK_VIS)))return{ok:false,msg:`Show your whole ${sd} arm and hip to the camera`};
+ if([J.sh,J.el,J.wr].some(i=>lm[i].x<.03||lm[i].x>.97||lm[i].y<.03||lm[i].y>.97))return{ok:false,msg:'Step back a little so your whole arm is in view'};
+ if(picker.pick(lm)!==side)return{ok:false,msg:`Turn so your ${sd} side faces the phone`};
+ const sep=tpSideSep(lm,asp);if(Number.isFinite(sep)&&sep>TP.SIDE_SEP)return{ok:false,msg:`Turn so your ${sd} side faces the phone straight on`};
+ const f=tpElbow(lm,side,asp,0,TP.LOCK_VIS);if(!f||f.flex>TP.START_MAX_FLEX)return{ok:false,msg:'Let your arm hang straight by your side, thumb forward'};
+ return{ok:true,msg:'Hold still…'}}
+// rep detector (analyzers/hamstring-90-90.js createRepDetector, for elbow flexion)
+function tpReps(side,asp){let samples=[],base=null,bx=null,by=null,ema=0,state='idle',act=0,peak=-Infinity,peakT=null,startT=null,ref=0;const reps=[];
+ const relearn=()=>{samples=[];base=null;ema=0;state='idle';act=0;peak=-Infinity};
+ return{tick(lm,t){const p=tpElbow(lm,side,asp,ref,TP.REP_VIS);if(!p)return;if(p.flex>40&&Math.abs(p.cr)>1e-4)ref=Math.sign(p.cr);
+  if(base==null){samples.push(p);if(samples.length>=TP.BASE_FRAMES){const sp=k=>Math.max(...samples.map(s=>s[k]))-Math.min(...samples.map(s=>s[k]));if(sp('flex')<=TP.BASE_SPREAD&&sp('shX')<=.025&&sp('shY')<=.025){base=tpMed(samples.map(s=>s.flex));bx=tpMed(samples.map(s=>s.shX));by=tpMed(samples.map(s=>s.shY));samples=[]}else samples.shift()}return}
+  if(Math.abs(p.shX-bx)>TP.MAX_SH_SHIFT||Math.abs(p.shY-by)>TP.MAX_SH_SHIFT){relearn();return}
+  const ex=p.flex-base;ema=TP.SMOOTH*ex+(1-TP.SMOOTH)*ema;
+  if(state==='idle'){if(ema>=TP.MIN_ADVANCE){state='active';act=1;startT=t;peak=ex;peakT=t}}
+  else{if(ema>=TP.MIN_ADVANCE)act++;if(ex>peak){peak=ex;peakT=t}const band=Math.max(TP.RETURN_MIN,TP.RETURN_FRAC*peak);
+   if(ema<=band){if(act>=TP.MIN_ACTIVE&&peak>=TP.MIN_PEAK)reps.push({startT,peakT,retT:t});state='idle';act=0;peak=-Infinity}}},
+  get reps(){return reps},get state(){return state},get ready(){return base!=null},get ema(){return ema},get base(){return base},get ref(){return ref}}}
+function tpSmoothFB(v,a=TP.PEAK_SMOOTH){if(v.length<3)return v.slice();const f=[];let e=null;for(const x of v){e=e===null?x:a*x+(1-a)*e;f.push(e)}const o=new Array(v.length);e=null;for(let i=f.length-1;i>=0;i--){e=e===null?f[i]:a*f[i]+(1-a)*e;o[i]=e}return o}
+// end range of one rep from saved frames: dir +1 = most bent, -1 = most straight.
+// Training app method (spike rejection against a forward-backward smoothed path), then the held end range is the
+// median of the clean frames within ±500 ms of where the smoothed path peaks. Using the smoothed peak (not the single
+// most extreme raw frame) keeps tracker noise from pulling the number past the real end range.
+function tpEnd(frames,t0,t1,side,asp,ref,dir){const c=frames.filter(f=>f.t>=t0&&f.t<=t1).map(f=>({t:f.t,m:tpElbow(f.lm,side,asp,ref,TP.REP_VIS)})).filter(s=>s.m);if(c.length<3)return null;
+ const raw=c.map(s=>s.m.flex*dir),sm=tpSmoothFB(raw),st=c.map((s,i)=>({t:s.t,a:raw[i],s:sm[i],spike:Math.abs(raw[i]-sm[i])>TP.SPIKE})),pool=st.some(s=>!s.spike)?st.filter(s=>!s.spike):st;
+ let pk=pool[0];for(const s of pool)if(s.s>pk.s)pk=s;const near=pool.filter(s=>Math.abs(s.t-pk.t)<=TP.PEAK_WIN&&s.s>=pk.s-TP.BAND);return tpMed((near.length?near:[pk]).map(s=>s.a))*dir}
+async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',sd=side==='L'?'left':'right',box=$('#msbody');
  box.innerHTML=`<div class="mscam"><video id="msv" playsinline muted autoplay></video><canvas id="msc"></canvas><div class="msang" id="msang" hidden></div>
- <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="small muted" style="text-align:center">Measuring your ${side==='L'?'left':'right'} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
- box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());
- MX={arm,side,phase:'pos',reps:[],buf:[],sign:0,raf:0,stream:null,t0:performance.now(),msg:''};const mx=MX;
+ <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msbar" id="msbar" hidden><i></i></div><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
+ box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());$('#msv').muted=true;
+ MX={arm,side,phase:'setup',raf:0,stream:null,frames:[],smoother:tpSmoother(),picker:tpNearSide(),readySince:0,missSince:0,lastSeen:0,lastRec:0,valEma:null,held:{},recLM:null};const mx=MX;
  try{mx.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}catch(err){if(MX!==mx)return;return msFail('The camera didn\'t start. Allow camera access for this app in Settings, then try again.')}
  if(MX!==mx){mx.stream.getTracks().forEach(t=>t.stop());return}
+ try{const [tr]=mx.stream.getVideoTracks(),caps=tr&&tr.getCapabilities?tr.getCapabilities():{},adv=[];['focusMode','exposureMode','whiteBalanceMode'].forEach(k=>{if(Array.isArray(caps[k])&&caps[k].includes('continuous'))adv.push({[k]:'continuous'})});if(adv.length)await tr.applyConstraints({advanced:adv})}catch(e){}
  const v=$('#msv');v.srcObject=mx.stream;try{await v.play()}catch(e){}
- msStep('Loading the motion model…');let lm;try{lm=await poseModel()}catch(err){if(MX!==mx)return;return msFail('The motion model didn\'t load. Check your internet connection and try again.')}
- if(MX!==mx)return;mx.lm=lm;msStep(`Stand with your ${side==='L'?'left':'right'} side facing the phone, thumb pointing forward`);msLoop()}
+ msStep('Loading the motion model…');try{mx.lm=await poseModel()}catch(err){if(MX!==mx)return;return msFail('The motion model didn\'t load. Check your internet connection and try again.')}
+ if(MX!==mx)return;msStep(`Stand with your ${sd} side facing the phone, thumb pointing forward`);msLoop()}
 function msFail(t){stopMeasure();$('#msbody').innerHTML=`<div class="alert"><b>Couldn't measure</b><p>${esc(t)}</p></div><button type="button" class="pri wide" data-retry>Back</button>`;$('#msbody [data-retry]').addEventListener('click',renderMeasure)}
-function stopMeasure(){if(!MX)return;cancelAnimationFrame(MX.raf);if(MX.stream)MX.stream.getTracks().forEach(t=>t.stop());MX=null}
+function stopMeasure(){if(!MX)return;cancelAnimationFrame(MX.raf);if(MX.stream)MX.stream.getTracks().forEach(t=>t.stop());if(MX.recLM&&MX.recLM.close&&!window.TJ_POSE_MOCK)try{MX.recLM.close()}catch(e){}MX=null}
 const msStep=t=>{const e=$('#msstep');if(e&&e.textContent!==t)e.textContent=t};
-function msReps(){const e=$('#msreps');if(!e||!MX)return;e.innerHTML=[...Array(MS.REPS)].map((_,i)=>{const r=MX.reps[i];return `<span class="${r&&r.ext!=null?'on':r?'half':''}"></span>`}).join('')}
-// one frame: angle + checks
-function msFrame(L,asp,side){const I=side==='L'?[11,13,15,23]:[12,14,16,24],O=side==='L'?[12,14,16]:[11,13,15],[s,e,w,h]=I.map(i=>L[i]);
- if(![s,e,w].every(p=>p&&(p.visibility??1)>=MS.VIS))return{err:'arm'};
- if([s,e,w].some(p=>p.x<.02||p.x>.98||p.y<.02||p.y>.98))return{err:'frame'};
- const oe=L[O[1]];if(oe&&(oe.visibility??0)>(e.visibility??1)+.15)return{err:'turn'};
- const os=L[O[0]],tl=h?Math.hypot((s.x-h.x)*asp,s.y-h.y):0;if(tl>0&&os&&Math.abs((s.x-os.x)*asp)>tl*MS.SIDE_SEP)return{err:'side'};
- const ax=(s.x-e.x)*asp,ay=s.y-e.y,bx=(w.x-e.x)*asp,by=w.y-e.y,m=Math.hypot(ax,ay)*Math.hypot(bx,by);if(!m)return{err:'arm'};
- const inside=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/m)))*180/Math.PI,cr=ax*by-ay*bx;return{flex:180-inside,cr,s,e,w}}
-function msLoop(){const mx=MX;if(!mx)return;const v=$('#msv'),c=$('#msc');if(!v||!c){stopMeasure();return}
- mx.raf=requestAnimationFrame(msLoop);if(!v.videoWidth&&!window.TJ_POSE_MOCK)return;const now=performance.now();if(mx.last&&now-mx.last<45)return;mx.last=now;
- let res;try{res=mx.lm.detectForVideo(v,now)}catch(e){return}
- const L=res&&res.landmarks&&res.landmarks[0],vw=v.videoWidth||1280,vh=v.videoHeight||720,asp=vw/vh;c.width=c.clientWidth*2;c.height=c.clientHeight*2;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
- if(!L){msStep('Step into view so the phone can see your whole arm');$('#msang').hidden=true;mx.buf=[];return}
- const f=msFrame(L,asp,mx.side),sd=mx.side==='L'?'left':'right';
- if(f.err){msStep({arm:`Show your whole ${sd} arm: shoulder, elbow and wrist`,frame:'Step back a little so your whole arm is in view',turn:`Turn around so your ${sd} arm faces the phone`,side:`Turn so your ${sd} side faces the phone`}[f.err]);$('#msang').hidden=true;mx.buf=[];return}
- // draw (canvas is mirrored with the video via CSS); map video coords to the cover-fitted canvas
- const sc=Math.max(c.width/vw,c.height/vh),ox=(c.width-vw*sc)/2,oy=(c.height-vh*sc)/2,P=p=>[ox+p.x*vw*sc,oy+p.y*vh*sc];
- g.lineWidth=8;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(...P(f.s));g.lineTo(...P(f.e));g.lineTo(...P(f.w));g.stroke();
- [f.s,f.e,f.w].forEach((p,i)=>{g.fillStyle=i===1?'#dc2626':'#fff';g.beginPath();g.arc(...P(p),i===1?14:10,0,7);g.fill()});
- // signed value: once we know which way "bent" is, a flipped cross product near straight = hyperextension
- let val=f.flex;if(mx.sign&&Math.sign(f.cr)!==mx.sign&&f.flex<25)val=-f.flex;
- const a=$('#msang'),[px,py]=P(f.e);a.hidden=false;a.style.left=(100-px/c.width*100)+'%';a.style.top=(py/c.height*100)+'%';a.textContent=Math.round(val)+'°';
- mx.buf.push([now,val,f.cr]);while(mx.buf.length&&now-mx.buf[0][0]>MS.HOLD_MS)mx.buf.shift();
- const r=mx.reps[mx.reps.length-1],want=!r||r.ext!=null?'flex':'ext',okF=x=>x>=MS.FLEX_MIN&&(!r||x>=r.ext+MS.GAP),okE=x=>x<=MS.EXT_MAX&&x<=r.flex-MS.GAP;
- if(want==='flex')msStep(mx.reps.length?`Rep ${mx.reps.length+1}: bend all the way up and hold`:'Bend your elbow all the way up and hold');else msStep('Now straighten all the way and hold');
- const span=mx.buf.length>4&&now-mx.buf[0][0]>MS.HOLD_MS*.9,vals=mx.buf.map(b=>b[1]),rg=Math.max(...vals)-Math.min(...vals);
- if(!span||rg>MS.HOLD_RANGE){if(mx.buf.length>4&&rg<=MS.HOLD_RANGE*1.5&&((want==='flex'&&okF(val))||(want==='ext'&&okE(val))))msStep('Hold still…');return}
- const md=vals.slice().sort((x,y)=>x-y)[vals.length>>1];
- if(want==='flex'&&okF(md)){if(!mx.sign)mx.sign=Math.sign(mx.buf[mx.buf.length-1][2])||1;mx.reps.push({flex:md,ext:null});mx.buf=[];msPing();msReps()}
- else if(want==='ext'&&okE(md)){r.ext=md;mx.buf=[];msPing();msReps();if(mx.reps.length>=MS.REPS&&mx.reps.every(x=>x.ext!=null))msDone()}}
+function msReps(n,half){const e=$('#msreps');if(e)e.innerHTML=[...Array(TP.REPS)].map((_,i)=>`<span class="${i<n?'on':i===n&&half?'half':''}"></span>`).join('')}
 function msPing(){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}const a=$('#msang');if(a){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}}
-function msDone(){const mx=MX;if(!mx)return;const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],flex=med(mx.reps.map(r=>r.flex)),ext=med(mx.reps.map(r=>r.ext)),
- sp=Math.max(...mx.reps.map(r=>r.flex))-Math.min(...mx.reps.map(r=>r.flex));stopMeasure();
- const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:mx.reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
+async function msStartRec(mx){mx.phase='calib';msStep('Get ready…');
+ // fresh IMAGE/CPU detector for the recording (pose/loader.js createRecordingLandmarker); fall back to the tracker
+ if(!window.TJ_POSE_MOCK)try{const{PoseLandmarker,FilesetResolver}=await import(MPU),vs=await FilesetResolver.forVisionTasks(MPW);mx.recLM=await PoseLandmarker.createFromOptions(vs,{baseOptions:{modelAssetPath:MPM,delegate:'CPU'},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5})}catch(e){mx.recLM=null}
+ if(MX!==mx)return;const v=$('#msv');mx.asp=(v.videoWidth||1280)/(v.videoHeight||720);mx.det=tpReps(mx.side,mx.asp);// prime with the verified still start (test-runner preRecordBuffer)
+ (mx.pre||[]).forEach((l,i)=>mx.det.tick(l,performance.now()-1000+i));mx.phase='rec';mx.recT0=performance.now();mx.stage='bend';msReps(0)}
+function msLoop(){const mx=MX;if(!mx)return;mx.raf=requestAnimationFrame(msLoop);const v=$('#msv'),c=$('#msc');if(!v||!c)return stopMeasure();
+ const vw=v.videoWidth||(window.TJ_POSE_MOCK?1280:0),vh=v.videoHeight||(window.TJ_POSE_MOCK?720:0);if(!vw||!vh||(v.readyState<2&&!window.TJ_POSE_MOCK))return;
+ if(c.width!==vw)c.width=vw;if(c.height!==vh)c.height=vh;const t=performance.now(),asp=vw/vh,rec=mx.phase==='rec';
+ if(mx.phase==='calib')return;
+ if(rec&&t-mx.lastRec<TP.REC_INTERVAL_MS)return;
+ if(!rec){const vt=v.currentTime;if(mx.lastVT===vt&&!window.TJ_POSE_MOCK)return;mx.lastVT=vt}
+ let res;try{res=rec&&mx.recLM?mx.recLM.detect(v):mx.lm.detectForVideo(v,t)}catch(e){return}finally{if(rec)mx.lastRec=performance.now()}
+ const lm=res&&res.landmarks&&res.landmarks[0],g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ if(lm){const d=rec?mx.smoother.smooth(lm,t):lm;if(!rec)mx.smoother.reset();tpDraw(g,d,c.width,c.height,mx.side)}
+ const ang=$('#msang');
+ if(!rec){// ready gate with grace (pose/gate-grace.js)
+  const gt=tpGate(lm,mx.side,asp,mx.picker);
+  if(gt.ok){mx.missSince=0;(mx.pre=mx.pre||[]).push(lm);if(mx.pre.length>30)mx.pre.shift();if(!mx.readySince)mx.readySince=t;mx.lastSeen=t;const k=Math.min(1,(t-mx.readySince)/TP.READY_HOLD_MS);msBar(k);msStep(k<1?'Hold still…':'Go');if(k>=1){msBar(null);msStartRec(mx)}}
+  else{if(mx.readySince&&mx.lastSeen){if(!mx.missSince)mx.missSince=t;if(t-mx.missSince<=TP.GATE_GRACE_MS)return}mx.readySince=0;mx.pre=[];msBar(null);msStep(gt.msg)}
+  if(lm){const f=tpElbow(lm,mx.side,asp,0,TP.LOCK_VIS);msAng(f&&f.flex,lm,c,vw,vh)}else ang.hidden=true;return}
+ // recording
+ if(lm){mx.frames.push({t,lm});mx.det.tick(lm,t)}
+ const f=lm&&tpElbow(lm,mx.side,mx.asp,mx.det.ref,TP.REP_VIS);msAng(f&&f.flex,lm,c,vw,vh);
+ const R=mx.det.reps,n=R.length;mx.hist=(mx.hist||[]).concat(f&&mx.det.ready?[[t,mx.det.ema]]:[]).filter(h=>t-h[0]<=TP.HOLD_MS);// steadiness judged on the detector's smoothed angle, as the Training app does
+ const span=mx.hist.length>3&&t-mx.hist[0][0]>=TP.HOLD_MS*.85,vals=mx.hist.map(h=>h[1]),still=span&&Math.max(...vals)-Math.min(...vals)<=TP.HOLD_RANGE;
+ if(mx.stage==='bend'){msStep(n?`Rep ${n+1} of ${TP.REPS}: bend all the way and hold`:'Bend your elbow all the way and hold');if(mx.det.state==='active'&&still&&mx.det.ema>=TP.MIN_PEAK){mx.stage='straighten';msPing();msReps(n,1)}}
+ else if(mx.stage==='straighten'){msStep('Now straighten all the way and hold');if(n>(mx.nDone||0)&&still){mx.nDone=n;msPing();msReps(n);if(n>=TP.REPS){mx.stage='done';return msFinish()}mx.stage='bend'}}
+ if(t-mx.recT0>TP.MAX_MS){if(n>=2)return msFinish();return msFail('The camera couldn\'t follow 3 full bends and straightens. Make sure your whole arm stays in view, then try again.')}}
+function msBar(k){const b=$('#msbar');if(!b)return;if(k==null){b.hidden=true;return}b.hidden=false;b.firstElementChild.style.width=(k*100)+'%'}
+function msAng(val,lm,c,vw,vh){const a=$('#msang'),mx=MX;if(!a||val==null||!lm){if(a)a.hidden=true;return}mx.valEma=mx.valEma==null?val:.25*val+.75*mx.valEma;
+ const e=lm[ARMJ[mx.side].el],cw=c.clientWidth,ch=c.clientHeight,sc=Math.max(cw/vw,ch/vh),x=(cw-vw*sc)/2+e.x*vw*sc,y=(ch-vh*sc)/2+e.y*vh*sc;
+ a.hidden=false;a.style.left=(cw-x)+'px';a.style.top=y+'px';a.textContent=Math.round(mx.valEma)+'°'}
+function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REPS),F=mx.frames,ref=mx.det.ref,asp=mx.asp,end=F.length?F[F.length-1].t:0;
+ const reps=R.map((r,i)=>{const nx=R[i+1],flex=tpEnd(F,r.startT,r.retT,mx.side,asp,ref,1),ext=tpEnd(F,r.retT,nx?nx.startT:end,mx.side,asp,ref,-1);return{flex,ext}}).filter(r=>r.flex!=null&&r.ext!=null);
+ if(reps.length<2)return msFail('The camera couldn\'t follow your arm clearly enough. Make sure your whole arm stays in view, then try again.');
+ const flex=tpMed(reps.map(r=>r.flex)),ext=tpMed(reps.map(r=>r.ext)),sp=Math.max(...reps.map(r=>r.flex))-Math.min(...reps.map(r=>r.flex));stopMeasure();
+ const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
  S.rom=S.rom||[];S.rom=S.rom.filter(r=>!(r.d===rec.d&&r.arm===rec.arm));S.rom.push(rec);S.rom=S.rom.slice(-120);save();
  const op=romLast('op'),ot=romLast('oth');
  $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgery arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
- ${sp>8?`<p class="small cau">Your 3 bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
+ <p class="small muted" style="margin:var(--s2) 0 0">Each rep, bend / straighten: ${rec.reps.map(r=>`${r[0]}° / ${r[1]}°`).join(' · ')}</p>${sp>8?`<p class="small cau">Your bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
  ${op&&ot?romCompare(op,ot):''}<div class="btnrow" style="margin-top:var(--s4)">${mx.arm==='op'&&!ot?`<button type="button" class="sec" data-mgo="oth">Measure other arm</button>`:`<button type="button" class="sec" data-again>Measure again</button>`}<button type="button" class="pri" data-mdone>Done</button></div>`;
  $('#msbody').querySelector('[data-mdone]').addEventListener('click',()=>goBack());const ag=$('#msbody [data-again]');if(ag)ag.addEventListener('click',renderMeasure);
  burst($('.msres'),16);setTimeout(gameCheck,600)}
+
 
 const VIEWS=['measure','progress','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
 const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow'};
