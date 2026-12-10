@@ -55,15 +55,16 @@
   }
 
   // ---- account sheet -----------------------------------------------------------
-  var css = '#tjacc{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);font-family:Inter,-apple-system,sans-serif}' +
-    '#tjacc.on{display:flex}#tjacc .s{width:100%;max-width:440px;background:#14181f;color:#e8e9ec;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.5)}' +
-    '@media(min-width:700px){#tjacc{align-items:center}#tjacc .s{border-radius:18px}}' +
-    '#tjacc h2{font:800 26px/1.1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;margin:0 0 6px}#tjacc p{margin:0 0 14px;color:#a3a8b3;font-size:14px;line-height:1.45}' +
-    '#tjacc input{width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:10px;border:1px solid #2a303b;background:#0a0c10;color:#e8e9ec;font-size:16px}' +
-    '#tjacc button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;font-size:15px;margin:0 0 8px;cursor:pointer}' +
-    '#tjacc .p{background:#dc2626;color:#fff}#tjacc .g{background:#1f242d;color:#e8e9ec}#tjacc .l{background:none;color:#a3a8b3;font-weight:500}#tjacc .d{background:none;color:#f87171;font-weight:600}' +
-    '#tjacc .e{color:#f87171;font-size:13px;min-height:18px;margin:0 0 8px}' +
-    '#tjpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:60;display:none;padding:9px 16px;border-radius:999px;border:1px solid #2a303b;background:rgba(20,24,31,.92);color:#e8e9ec;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}';
+  // Uses the app's design tokens (index.html :root) with fallbacks, so the sheet matches the style guide.
+  var css = '#tjacc{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);font-family:var(--font,Inter,-apple-system,sans-serif)}' +
+    '#tjacc.on{display:flex}#tjacc .s{width:100%;max-width:440px;background:var(--card,#14181f);color:var(--ink,#f0f2f5);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:20px 20px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.5)}' +
+    '@media(min-width:700px){#tjacc{align-items:center}#tjacc .s{border-radius:20px}}' +
+    '#tjacc h2{font:700 22px/1.15 "Barlow Condensed",Inter,sans-serif;letter-spacing:.01em;margin:0 0 8px}#tjacc p{margin:0 0 16px;color:var(--mute,#9aa3b2);font-size:14px;line-height:1.45}#tjacc p b{color:var(--ink,#f0f2f5)}' +
+    '#tjacc input{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.08));background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5);font-size:16px}' +
+    '#tjacc button{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;font:600 16px/1.2 var(--font,Inter,sans-serif);margin:0 0 8px;cursor:pointer}' +
+    '#tjacc .p{background:var(--action,#dc2626);color:#fff}#tjacc .g{background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5)}#tjacc .l{background:none;color:var(--mute,#9aa3b2)}#tjacc .d{background:none;color:var(--danger,#f87171);margin-top:8px}' +
+    '#tjacc .e{color:var(--danger,#f87171);font-size:14px;min-height:20px;margin:0 0 8px}' +
+'#tjpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:60;display:none;padding:9px 16px;border-radius:999px;border:1px solid #2a303b;background:rgba(20,24,31,.92);color:#e8e9ec;font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}';
   var el, pill;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function mount() {
@@ -123,15 +124,27 @@
       return sb.auth.resetPasswordForEmail(c.email).then(function (r) { render(r.error ? r.error.message : 'If that email has an account, a reset link is on its way.'); });
     }
     if (a === 'out') {
-      return push().then(function () { return sb.auth.signOut(); }).then(function () { wipeLocal(); location.reload(); });
-    }
-    if (a === 'del') {
-      if (!confirm('Delete your account and all saved progress? This cannot be undone.')) return;
-      return sb.rpc('delete_own_account').then(function (r) {
-        if (r.error) return render('Could not delete: ' + r.error.message);
-        return sb.auth.signOut().then(function () { wipeLocal(); location.reload(); });
+      return ask('Sign out?', 'Your progress is saved to your account. Sign in again to get it back on this phone.', 'Sign out', false, 'Sign out of your account? Your progress is saved to your account.').then(function (yes) {
+        if (!yes) return;
+        return push().then(function () { return sb.auth.signOut(); }).then(function () { wipeLocal(); location.reload(); });
       });
     }
+    if (a === 'del') {
+      return ask('Delete your account?', 'This deletes your account and all saved progress, on every device. It can\'t be undone.', 'Delete account', true, 'Delete your account and all saved progress? This cannot be undone.').then(function (yes) {
+        if (!yes) return;
+        return sb.rpc('delete_own_account').then(function (r) {
+          if (r.error) { open(); return render('Could not delete: ' + r.error.message); }
+          return sb.auth.signOut().then(function () { wipeLocal(); location.reload(); });
+        });
+      });
+    }
+  }
+  // "Are you sure?" in the app's own dialog when it's there (index.html window.tjAsk), else the system one.
+  // Cancel brings the account sheet back.
+  function ask(title, body, ok, danger, fallback) {
+    close();
+    var p = window.tjAsk ? window.tjAsk({ title: title, body: body, ok: ok, danger: danger }) : Promise.resolve(confirm(fallback));
+    return p.then(function (yes) { if (!yes) open(); return yes; });
   }
   function wipeLocal() { localStorage.removeItem(KEY); localStorage.removeItem(TS); localStorage.removeItem(SKIP); }
 

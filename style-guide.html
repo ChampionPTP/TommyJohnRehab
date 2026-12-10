@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Style guide · Champion Tommy John</title>
+<!-- This page has no styles of its own for the components it shows. It loads the app's real
+     stylesheet from index.html (the block between "@design-tokens: start" and "@components: end"),
+     so what you see here is exactly what the app uses. Open it from the website, not as a local file. -->
+<style>
+body{opacity:0}
+.sg{max-width:1000px;margin:0 auto;padding:var(--s6) var(--s5) var(--s7)}
+.sg section{margin:0 0 var(--s7)}
+.sg>header{margin-bottom:var(--s7)}
+.sg h2{border-bottom:1px solid var(--line);padding-bottom:var(--s3);margin-bottom:var(--s5)}
+.sg .rule{font:var(--t-small);color:var(--mute);max-width:70ch}
+.row{display:grid;grid-template-columns:200px 1fr;gap:var(--s5);padding:var(--s4) 0;border-bottom:1px solid var(--hair);align-items:center}
+.row .spec{font:var(--t-small);color:var(--mute)}.row .spec b{display:block;color:var(--ink);font:600 14px/1.4 var(--font)}
+@media(max-width:700px){.row{grid-template-columns:1fr;gap:var(--s2)}}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s3)}
+.sw div{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--card)}
+.sw i{display:block;height:56px}.sw p{margin:0;padding:var(--s3);font:var(--t-small)}.sw p b{display:block;color:var(--ink)}.sw p span{color:var(--mute)}
+.sp-row{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) 0}.sp-row i{display:block;height:16px;background:var(--action);border-radius:2px}.sp-row span{font:var(--t-small);color:var(--mute);width:120px}
+.demo{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:var(--s3);text-align:left;border-bottom:1px solid var(--hair);font:var(--t-small)}.cmp th{color:var(--mute);font:var(--t-caption);text-transform:uppercase;letter-spacing:.08em}.cmp td b{color:var(--success)}
+.fake-toast{position:static;transform:none;width:100%;max-width:420px}
+.dialog{max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.review li{margin-bottom:var(--s3)}.review b{color:var(--ink)}
+.loaderr{max-width:640px;margin:64px auto;padding:24px;font:16px/1.5 sans-serif;color:#eee;background:#222;border-radius:12px}
+</style>
+<script>
+// Pull the app's real design tokens and component styles (and its embedded fonts) out of index.html.
+fetch('index.html').then(r=>r.text()).then(h=>{
+  const css=(h.match(/<style>([\s\S]*?)<\/style>/)||[])[1];
+  if(!css)throw new Error('no style block');
+  const st=document.createElement('style');st.textContent=css;document.head.prepend(st);
+  document.body.style.opacity=1;
+}).catch(()=>{document.body.style.opacity=1;document.body.innerHTML='<div class="loaderr"><b>Open this page from the website.</b><br>The style guide reads the app\'s own stylesheet from index.html, which browsers block for local files. Use https://tommyjohnrehab.netlify.app/style-guide.html, or run a local server in this folder.</div>'});
+</script>
+</head>
+<body>
+<div class="sg">
+<header>
+  <p class="eyebrow">Champion Tommy John</p>
+  <h2 style="border:0;padding:0;font-size:44px">Style guide</h2>
+  <p class="lede">Every font size, space, color, button and message the app uses, in one place. The values live as tokens at the top of the stylesheet in <code>index.html</code>. Change a token there and every screen, and this page, follows.</p>
+</header>
+
+<section>
+  <h2>What the audit found</h2>
+  <table class="cmp">
+    <thead><tr><th>Measure</th><th>Before</th><th>Now</th></tr></thead>
+    <tbody>
+      <tr><td>Font sizes</td><td>15 (11 to 64px), plus 6 more in the account sheet</td><td><b>6 roles</b>, smallest 12px</td></tr>
+      <tr><td>Spacing values</td><td>20 different (1 to 40px)</td><td><b>7 steps</b> on a 4px grid</td></tr>
+      <tr><td>Corner sizes</td><td>10 (3 to 20px)</td><td><b>3</b> plus round</td></tr>
+      <tr><td>Button styles</td><td>9, at 5 heights (34 to 48px)</td><td><b>6 types</b>, 2 heights (48 and 40)</td></tr>
+      <tr><td>What red meant</td><td>12 things: main button, links, section labels, tags, likes, badges, progress, chat bubbles, warnings…</td><td><b>3 things</b>: main action, where you are, new messages</td></tr>
+      <tr><td>Greens and yellows</td><td>2 greens, 3 yellows</td><td><b>1 each</b></td></tr>
+      <tr><td>"Are you sure?"</td><td>Delete post and comment used "tap again"; account delete used a system pop-up</td><td><b>One dialog</b> for every delete, report, discard and account delete</td></tr>
+      <tr><td>Back and undo</td><td>Back link on 2 of 5 inner screens. No undo.</td><td><b>Back button</b> on every inner screen, <b>Undo</b> after check-ins and throwing logs</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Type</h2>
+  <p class="rule">Six roles. Use the role, never a raw size. Nothing is smaller than 12px. Barlow Condensed is for titles and the one big number; Inter is for everything you read.</p>
+  <div class="row"><div class="spec"><b>Display</b>Barlow 800 · 44–56px<br>The one big number on a screen</div><div class="t-display">Week 6, day 3</div></div>
+  <div class="row"><div class="spec"><b>Title</b>Barlow 800 · 32px · h2<br>Screen titles</div><div class="t-title">Today's plan</div></div>
+  <div class="row"><div class="spec"><b>Heading</b>Barlow 700 · 22px · h3<br>Cards, sections, dialogs</div><div class="t-heading">Daily check-in</div></div>
+  <div class="row"><div class="spec"><b>Body</b>Inter 400 · 16px<br>Reading text, buttons, inputs. 600 weight for names and labels.</div><div class="t-body">Get your elbow motion back, within the brace limits. <b>Standing full can (45°, thumb up)</b></div></div>
+  <div class="row"><div class="spec"><b>Small</b>Inter 400 · 14px<br>Doses, help text, timestamps</div><div class="t-small muted">2×10, slow, 10 sec rest · Your operative report or surgeon will know.</div></div>
+  <div class="row"><div class="spec"><b>Caption</b>Inter 600 · 12px<br>Labels, tags, tab names, chart ticks. Uppercase only for section labels.</div><div><p class="eyebrow">Home program: phase 2</p><span class="pill">weeks 2–6</span></div></div>
+</section>
+
+<section>
+  <h2>Color roles</h2>
+  <p class="rule">Each color means one thing, so people learn it once. Red is only for the main action, where you are now, and new messages. Warnings use their own red text so they never look like a button.</p>
+  <div class="sw">
+    <div><i style="background:var(--action)"></i><p><b>Action red</b><span>Main button, "you are here", new-message badge · #dc2626</span></p></div>
+    <div><i style="background:var(--selected);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></i><p><b>Selected</b><span>The option you picked, current tab: white text on #2f3642</span></p></div>
+    <div><i style="background:var(--link)"></i><p><b>Link blue</b><span>Links and notes ("Our estimate") · #7cb4ff</span></p></div>
+    <div><i style="background:var(--success)"></i><p><b>Done green</b><span>Exercise done, all clear · #4ade80 (solid #16a34a)</span></p></div>
+    <div><i style="background:var(--caution)"></i><p><b>Caution yellow</b><span>Slow down, tell your PT · #fbbf24</span></p></div>
+    <div><i style="background:var(--danger)"></i><p><b>Danger red text</b><span>Call your surgeon or 911, delete · #f87171</span></p></div>
+    <div><i style="background:var(--ink)"></i><p><b>Ink</b><span>Main text · #f0f2f5</span></p></div>
+    <div><i style="background:var(--mute)"></i><p><b>Muted</b><span>Supporting text · #9aa3b2</span></p></div>
+    <div><i style="background:var(--card);box-shadow:inset 0 0 0 1px var(--line)"></i><p><b>Card</b><span>Surfaces on the #0a0c10 background · #14181f</span></p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Spacing and corners</h2>
+  <p class="rule">Every gap is one of seven steps on a 4px grid. Inside a card: 16. Between cards: 16. Between sections: 24. Screen edges: 16 on phones, 24 on desktop.</p>
+  <div class="sp-row"><span>s1 · 4px</span><i style="width:4px"></i></div>
+  <div class="sp-row"><span>s2 · 8px</span><i style="width:8px"></i></div>
+  <div class="sp-row"><span>s3 · 12px</span><i style="width:12px"></i></div>
+  <div class="sp-row"><span>s4 · 16px</span><i style="width:16px"></i></div>
+  <div class="sp-row"><span>s5 · 24px</span><i style="width:24px"></i></div>
+  <div class="sp-row"><span>s6 · 32px</span><i style="width:32px"></i></div>
+  <div class="sp-row"><span>s7 · 48px</span><i style="width:48px"></i></div>
+  <div class="demo" style="margin-top:var(--s4)">
+    <div class="card" style="border-radius:var(--r-sm);padding:var(--s3)"><span class="small">8 · segments</span></div>
+    <div class="card" style="border-radius:var(--r-md);padding:var(--s3)"><span class="small">12 · buttons, inputs</span></div>
+    <div class="card" style="padding:var(--s3)"><span class="small">20 · cards, alerts, sheets</span></div>
+    <span class="pill">round · tags</span>
+  </div>
+</section>
+
+<section>
+  <h2>Buttons</h2>
+  <p class="rule">One primary button per screen. Full-size buttons are 48px tall; compact ones (chips, quiet, icon) are 40px. Both are easy to tap.</p>
+  <div class="row"><div class="spec"><b>Primary</b>The one main action</div><div class="demo"><button class="pri">Save check-in</button></div></div>
+  <div class="row"><div class="spec"><b>Secondary</b>Other actions, Cancel</div><div class="demo"><button>Cancel</button><button>Account</button></div></div>
+  <div class="row"><div class="spec"><b>Quiet</b>Small actions in a row</div><div class="demo"><button class="quiet">Like · 5</button><button class="quiet">Comments · 2</button><button class="quiet">‹ Go back one session</button></div></div>
+  <div class="row"><div class="spec"><b>Danger</b>Only inside an "Are you sure?" dialog</div><div class="demo"><button class="danger">Delete post</button></div></div>
+  <div class="row"><div class="spec"><b>Chip</b>Pick one option</div><div class="demo seg"><button aria-pressed="true">Reconstruction</button><button aria-pressed="false">Internal brace</button><button aria-pressed="false">Hybrid</button></div></div>
+  <div class="row"><div class="spec"><b>Icon</b>Back, menu, more</div><div class="demo"><button class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="iconbtn" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button class="iconbtn" aria-label="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>
+  <div class="row"><div class="spec"><b>Link</b>Go somewhere</div><div><a href="#">See the full roadmap ›</a></div></div>
+</section>
+
+<section>
+  <h2>Messages</h2>
+  <p class="rule">Four kinds, always the same shape: colored edge, heading, then what to do. Danger and caution are for the patient's safety only, never for app errors.</p>
+  <div class="alert red"><h3>Call your surgeon's office today</h3><p>You reported: fever or chills. Hold exercises that hurt until you've spoken to them.</p></div>
+  <div class="alert amb"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div>
+  <div class="alert ok"><h3>All clear</h3><p>Check-in saved for today. No warning signs reported.</p></div>
+  <div class="alert info"><h3>Note</h3><p>Items tagged <span class="g">Our estimate</span> are not taken directly from the sources.</p></div>
+  <div class="row"><div class="spec"><b>Undo bar</b>After any change that can be taken back. Stays 7 seconds.</div><div class="toast fake-toast" role="status"><span>Check-in saved.</span><button type="button">Undo</button></div></div>
+  <div class="row"><div class="spec"><b>"Are you sure?"</b>Before anything that can't be undone. Cancel is on the left and gets focus.</div><div class="dialog"><div class="vmh"><b>Delete this post?</b></div><div style="padding:var(--s4)"><p>It will be removed for everyone, along with its comments and likes. This can't be undone.</p><div class="btnrow"><button>Cancel</button><button class="danger">Delete post</button></div></div></div></div>
+</section>
+
+<section>
+  <h2>Cards, lists and tags</h2>
+  <div class="grid">
+    <div class="card"><h3>Card</h3><p class="small muted">16px padding, 20px corners, heading then content.</p><button class="pri wide">Main action</button></div>
+    <ul class="mlist">
+      <li><a href="#"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></span><span class="mt"><b>Today's plan</b><span>4 of 23 exercises done</span></span><span class="chev">›</span></a></li>
+      <li><a href="#"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span><span class="mt"><b>Warning signs</b><span>When to call your surgeon or 911.</span></span><span class="chev">›</span></a></li>
+    </ul>
+  </div>
+  <ol class="exl" style="margin-top:var(--s5)">
+    <li class="exi done"><button type="button" class="exc" aria-pressed="true">✓</button><button type="button" class="exb"><span class="exn">Outward and inward rotation with a band</span><span class="exs">2×10, slow, 10 sec rest</span></button><span class="chev">›</span></li>
+    <li class="exi"><button type="button" class="exc" aria-pressed="false">2</button><button type="button" class="exb"><span class="exn">Standing full can (45°, thumb up)</span><span class="exs">2×10, slow, 10 sec rest</span></button><span class="chev">›</span></li>
+  </ol>
+  <div class="demo" style="margin-top:var(--s4)"><span class="pill">weeks 2–6</span><span class="pill now">You are here</span><span class="kb" style="margin:0">First throws</span><span class="g" style="margin:0">Our estimate</span><span class="un">2</span></div>
+</section>
+
+<section>
+  <h2>Screen rules</h2>
+  <ul class="review">
+    <li><b>Back.</b> Every screen that isn't a tab has a back arrow at top left. It returns to the tab you came from.</li>
+    <li><b>Undo.</b> Saving a check-in, logging a throwing session and stepping back a session show an Undo bar.</li>
+    <li><b>Are you sure?</b> Deleting a post or comment, reporting, discarding a draft post, signing out and deleting the account all ask first.</li>
+    <li><b>Menus.</b> If someone needs it every visit, it stays on screen. If not, it goes in a menu: post actions in "•••", the feed filter in a drop-down, Profile, Account, Warning signs and Sources behind the profile button, throwing reference material in fold-outs.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Review: hierarchy fixes</h2>
+  <p class="rule">After building the guide, each screen was checked against it. These small changes made the biggest difference, and are all in this version.</p>
+  <ol class="review">
+    <li><b>One red.</b> Section labels on the Plan screen, post tags, likes and links were all red, so nothing stood out. Now red means "press this" or "you are here", and labels are quiet gray.</li>
+    <li><b>Today reads top to bottom.</b> The disclaimer moved from under the title to the bottom of the screen, so the week number is the first thing you see. The four link cards became one grouped list with icons.</li>
+    <li><b>Pain score is visible.</b> The slider's value was a tiny "0" under the bar. It is now a large "0 /10" beside the question.</li>
+    <li><b>Plan shows progress.</b> One long run-on sentence became a short label, the phase goal, and a progress bar that fills (and turns green) as you tick exercises.</li>
+    <li><b>Throwing focuses on the next session.</b> Soreness rules, how-to notes and the whole program moved into fold-outs, so the next session and the log buttons come first.</li>
+    <li><b>Estimates don't look like warnings.</b> "Our estimate" and "General guidance" tags were yellow, the caution color. They are now blue notes.</li>
+    <li><b>Community is calmer.</b> Filter chips that wrapped onto two lines became one drop-down. Delete, Report and Hide moved into a "•••" menu on each post.</li>
+  </ol>
+  <p class="rule" style="margin-top:var(--s4)"><b style="color:var(--ink)">Worth doing next:</b> real exercise thumbnails in the plan list; a short first-run tour; and a light theme for outdoor use.</p>
+</section>
+</div>
+</body>
+</html>

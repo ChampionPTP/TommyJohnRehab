@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'www');
-const INCLUDE = ['index.html', 'privacy.html', 'assets', 'js'];
+const INCLUDE = ['index.html', 'privacy.html', 'style-guide.html', 'assets', 'js'];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
