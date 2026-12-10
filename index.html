@@ -612,7 +612,8 @@ const tm=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'nu
 const SURG={rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid (TJ3)'};
 const tagLine=()=>S.profile?`${SURG[PK]} · week ${weekOf(daysPost())}`:'';
 const ctxLine=()=>S.profile?`${SURG[PK]} · week ${weekOf(daysPost())} · ${PH[phaseIdx(weekOf(daysPost()))].n}`:'';
-const sbErr=(r,box,msg)=>{if(r&&r.error){console.warn(r.error);if(box)box.innerHTML=`<div class="alert amb">${esc(msg||'Something went wrong. Check your connection and try again.')}</div>`;return true}return false};
+const errMsg=e=>{const c=(e&&e.code)||'',m=String((e&&e.message)||e||'');if(c==='PGRST205'||c==='42P01'||/could not find the table|does not exist|schema cache/i.test(m))return 'This feature isn\'t set up yet. The database setup (social.sql) hasn\'t been run, or didn\'t finish.';if(c==='42501'||/row-level security|permission denied/i.test(m))return 'Your account doesn\'t have permission for this. Try signing out and back in.';if(/bucket not found/i.test(m))return 'Photo and video storage isn\'t set up yet (social.sql).';if(/jwt|not authenticated/i.test(m))return 'Your sign-in expired. Sign out and back in.';if(/failed to fetch|network|load failed/i.test(m))return 'Can\'t reach the server. Check your connection and try again.';return 'Something went wrong.'};
+const sbErr=(r,box,msg)=>{if(r&&r.error){console.warn(r.error);if(box)box.innerHTML=`<div class="alert amb">${esc(msg||errMsg(r.error))}<br><span class="small muted">Details: ${esc((r.error.code?r.error.code+' ':'')+(r.error.message||''))}</span></div>`;return true}return false};
 async function renderExpert(){const box=$('#xbox');clearInterval(XPOLL);if(!SB()||!ME())return needAcct(box,'message an expert');
  const r=await role();if(r==='coach'&&!XPAT)return xInbox(box);const pid=XPAT||ME().id,coach=r==='coach';
  box.innerHTML=(coach?`<p class="small"><button type="button" class="linkish" data-xback="1">‹ Inbox</button> <span class="muted" id="xwho"></span></p>`:`<p class="muted" style="max-width:70ch">Ask a Champion physical therapist about your rehab. For new pain, swelling, numbness or anything urgent, call your surgeon. In an emergency, call 911.</p>`)+
@@ -629,7 +630,7 @@ async function xInbox(box){box.innerHTML='<p class="muted small">Loading…</p>'
  box.innerHTML=`<p class="muted">Coach inbox. Patients' questions land here.</p>`+(ids.length?`<ul class="list inbox">${ids.map(id=>{const t=T.get(id);return `<li data-pid="${id}"><div style="flex:1;min-width:0"><b>${esc(em[id]||'Patient')}</b> ${t.un?`<span class="un">${t.un}</span>`:''}<br><span class="small muted">${esc(tm(t.last.created_at))} · ${esc(t.last.body.slice(0,90))}</span></div><span class="chev">›</span></li>`}).join('')}</ul>`:'<p class="muted small">No messages yet.</p>')}
 async function xSend(e){e.preventDefault();const t=$('#xin'),body=t.value.trim();if(!body)return;const r0=await role(),coach=r0==='coach',pid=XPAT||ME().id;
  const b=e.target.querySelector('button');b.disabled=true;const r=await SB().from('expert_messages').insert({patient_id:pid,sender_id:ME().id,body,context:coach?null:ctxLine()});b.disabled=false;
- if(r.error){alertBox('Message not sent. Check your connection and try again.');return}t.value='';xLoad(pid,coach)}
+ if(r.error){alertBox('Message not sent. '+errMsg(r.error));return}t.value='';xLoad(pid,coach)}
 function alertBox(m){openModal('Something went wrong',`<p>${esc(m)}</p><button type="button" class="pri" data-close="1">OK</button>`)}
 async function xBadge(){const el=$('#xsum');if(!el||!SB()||!ME())return;const r0=await role();let q=SB().from('expert_messages').select('id',{count:'exact',head:true});
  q=r0==='coach'?q.eq('read_by_coach',false).filter('sender_id','eq','patient_id'):q.eq('patient_id',ME().id).neq('sender_id',ME().id).eq('read_by_patient',false);
@@ -666,7 +667,7 @@ async function cPost(e){e.preventDefault();const f=e.target,b=f.querySelector('b
  S.dname=name;save();b.disabled=true;b.textContent='Posting…';let media_path=null,media_type=null;
  try{if(file){const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);media_path=`${ME().id}/${Date.now()}.${ext}`;media_type=file.type.startsWith('video')?'video':'image';const up=await SB().storage.from('community').upload(media_path,file,{contentType:file.type||undefined});if(up.error)throw up.error}
   const r=await SB().from('community_posts').insert({user_id:ME().id,author_name:name,tag:tagLine(),kind,body,velo,media_path,media_type});if(r.error)throw r.error;renderCommunity()}
- catch(err){console.warn(err);b.disabled=false;b.textContent='Post';alertBox('Your post didn\'t go through. Check your connection and try again.')}}
+ catch(err){console.warn(err);b.disabled=false;b.textContent='Post';alertBox('Your post didn\'t go through. '+errMsg(err))}}
 async function cClick(e){const t=e.target,me=ME()&&ME().id;let b;
  if(b=t.closest('[data-newpost]')){b.hidden=true;$('#cform').hidden=false;$('#cname').value?$('#cbody').focus():$('#cname').focus();return}
  if(b=t.closest('[data-cf]')){CF=b.dataset.cf;document.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x===b));return loadFeed()}
@@ -679,7 +680,7 @@ async function cClick(e){const t=e.target,me=ME()&&ME().id;let b;
  if(b=t.closest('[data-crep]'))return twoTap(b,'Tap again to report',async()=>{const r=await SB().from('community_reports').insert({comment_id:+b.dataset.crep,reporter_id:me});b.textContent=r.error&&r.error.code!=='23505'?'Try again':'Reported';b.disabled=true})}
 async function cSubmit(e){if(e.target.id==='cform')return cPost(e);const f=e.target.closest('.cmf');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),body=inp.value.trim();if(!body)return;
  const name=S.dname||($('#cname')&&$('#cname').value.trim());if(!name)return alertBox('Add a display name in the post box first.');S.dname=name;save();
- const r=await SB().from('community_comments').insert({post_id:+f.dataset.cpost,user_id:ME().id,author_name:name,body});if(r.error)return alertBox('Comment not sent. Try again.');loadComments(f.closest('.post'))}
+ const r=await SB().from('community_comments').insert({post_id:+f.dataset.cpost,user_id:ME().id,author_name:name,body});if(r.error)return alertBox('Comment not sent. '+errMsg(r.error));loadComments(f.closest('.post'))}
 
 // ---------- events ----------
 $('#plblocks').addEventListener('click',e=>{const c=e.target.closest('.exc');if(c){const id=c.dataset.ex,t=today();S.checks[t]=S.checks[t]||{};const v=!S.checks[t][id];S.checks[t][id]=v;
