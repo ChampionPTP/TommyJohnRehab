@@ -4,6 +4,6 @@
 // The anon key is meant to be public; row-level security in supabase/schema.sql protects the data.
 // NEVER put the service_role / secret key here.
 window.TJ_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://rkrngiamjbynogzxjyge.supabase.co',
+  anonKey: 'sb_publishable_z4vOY7IcSIXfma2NN4FMJg_6l_HNGqQ'
 };
