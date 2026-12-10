@@ -435,7 +435,7 @@ button.hurts:hover{background:none}
 .ttip .tbtns{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4)}.ttip .tbtns .sp{flex:1}
 .ttip .tbtns button{min-height:40px}
 @media(prefers-reduced-motion:reduce){.tspot,.ttip{transition:none}}
-.ribh{min-height:100px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
+.ribh{min-height:72px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
 /* daily home-program counter, exercise timer, greeting */
 .greet{margin:0}.tdate{margin:0 0 var(--s1)}
 .hepc{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
@@ -1608,7 +1608,8 @@ const PNM=n=>n==='Throwing program'?(posP()?'Throwing and hitting':'Long toss'):
 let RIBK=null;
 function tlSegs(home){const ph=!home&&RIBK&&RIBK!==PK?buildPH(RIBK,0):PH;return ph.map(p=>({k:p.k,n:p.n,s:p.s,w:p.w,c:p.c}))}
 // Timeline: one equal block per phase so every phase can be read, week numbers on the block edges, names under the blocks.
-function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+function drawRibbon(home){if(home)return drawRibbonHome();return drawRibbonFull()}
+function drawRibbonFull(){const home=0;const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
  const G=tlSegs(home),max=G[G.length-1].w[1],wk=Math.min(max,daysPost()/7),fs=12,miss=[];let o='';
  // Block widths follow the weeks, but no block is narrower than MIN, so the short early phases and the last one stay readable.
  const MIN=Math.min(40,W/G.length*.8),len=G.map(g=>g.w[1]-g.w[0]),wid=len.map(()=>0);let fixed=new Set();
@@ -1625,6 +1626,25 @@ function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySele
  if(S.profile&&(home||!RIBK||RIBK===PK))o+=`<g class="ribdot" style="transform:translateX(${mx}px)"><line x1="0" x2="0" y1="22" y2="74" stroke="var(--red)" stroke-width="3"/><circle cx="0" cy="18" r="7" fill="var(--red)"/><text y="10" font-size="12" font-weight="600" fill="var(--red)" text-anchor="${mx<40?'start':mx>W-40?'end':'middle'}">You</text></g>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
  if(!home)$('#riblg').innerHTML=miss.map(g=>`<span><i style="background:var(${g.c})"></i>${esc(g.n)}</span>`).join('')}
+// Home timeline (Anthony picked option C, Dec 10): the phase you're in is the wide block, named, filling as its weeks pass;
+// finished phases shrink to a tick; the ones ahead are narrow and dimmer, named when the name fits. One small line underneath.
+function drawRibbonHome(){const box=$('#ribbonh'),s=box.querySelector('svg'),W=box.clientWidth;if(!W||!S.profile)return;
+ const G=tlSegs(1),n=G.length,wk=daysPost()/7,ci=G.findIndex(g=>wk<g.w[1]),cur=ci<0?n-1:ci,g0=G[cur],gap=4,fs=11;
+ const f=Math.max(0,Math.min(1,(wk-g0.w[0])/(g0.w[1]-g0.w[0]))),DONE=30,curW=Math.max(136,W*.44);
+ const rest=n-1-cur,left=W-cur*DONE-curW-gap*(n-1),upW=rest?Math.max(26,left/rest):0;
+ const wid=G.map((g,i)=>i<cur?DONE:i===cur?(rest?curW:W-cur*(DONE+gap)):upW);if(!rest)wid[cur]=W-cur*(DONE+gap);
+ const tot=wid.reduce((a,b)=>a+b,0)+gap*(n-1),k=W/tot;for(let i=0;i<n;i++)wid[i]*=k;
+ const st=wid.map((_,i)=>wid.slice(0,i).reduce((a,b)=>a+b+gap,0)),by=6,bh=40;let o='';
+ G.forEach((g,i)=>{const a=st[i],bw=wid[i],done=i<cur,on=i===cur;
+  if(on){o+=`<clipPath id="rhc"><rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="8"/></clipPath><rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(${g.c})" opacity=".38"/><rect clip-path="url(#rhc)" x="${a}" y="${by}" width="${(f*bw).toFixed(1)}" height="${bh}" fill="var(${g.c})"/><rect x="${a-1.5}" y="${by-1.5}" width="${bw+3}" height="${bh+3}" rx="9.5" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+   const nm=bw-20>=g.n.length*7.2?g.n:g.s||g.n,w1=Math.floor(wk-g.w[0])+1,wt=Math.round(g.w[1]-g.w[0]),sub=g.m?'':`wk ${Math.min(w1,wt)} of ${wt}`;
+   o+=`<text x="${a+10}" y="${by+(sub&&bw>=130?18:25)}" font-size="13" font-weight="700" fill="#fff">${esc(nm)}</text>`;if(sub&&bw>=130)o+=`<text x="${a+10}" y="${by+33}" font-size="${fs}" fill="rgba(255,255,255,.75)">${sub}</text>`}
+  else{o+=`<rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="7" fill="var(${g.c})" opacity="${done?1:.42}"/>`;
+   const lab=done?'✓':bw-8>=(g.s||g.n).length*fs*.58?g.s||g.n:String(i+1);o+=`<text x="${a+bw/2}" y="${by+bh/2+4}" font-size="${done?13:fs}" font-weight="700" fill="#fff" text-anchor="middle" opacity="${done?1:.85}">${esc(lab)}</text>`}});
+ const thr=G.find(g=>g.k==='rtt'),toThr=thr?Math.ceil(thr.w[0]-wk):0,nx=G[cur+1];
+ const line=toThr>0?`Throwing starts in ${toThr} week${toThr>1?'s':''}`:nx?`Next: ${nx.n}`:'Last phase: return to sport';
+ o+=`<text x="0" y="${by+bh+20}" font-size="${fs}" fill="var(--mute)">${esc(line)}</text>`;const H=by+bh+26;
+ box.style.minHeight=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion should be back to normal by about week 8.</span>';
 function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=new Date();cut.setDate(cut.getDate()-7);const c=S.ci.find(x=>parseD(x.date)>=cut&&(x.pain>=3||x.f.includes('pinch')||x.f.includes('fall')));return c?'pain':''}
 function showDial(){const on=!!romWhy(),c=$('#dial').parentElement;c.hidden=!on;c.closest('.hero').classList.toggle('solo',!on)}
