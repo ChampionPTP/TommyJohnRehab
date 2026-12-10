@@ -44,7 +44,7 @@
 --caution:#fbbf24;--ambbg:rgba(245,158,11,.12);                         /* yellow: slow down */
 --danger:#f87171;--redbg:rgba(239,68,68,.12);                           /* red text: call someone, delete */
 /* Timeline phase shades (chart only) */
---p1:#3d4454;--p2:#2c5b8c;--p3:#21786a;--p4:#8a6519;--p5:#9a3412;--p6:#b91c1c;--p7:#dc2626;
+--p1:#3d4454;--p2:#2c5b8c;--p3:#21786a;--p4:#8a6519;--p5:#7f1d1d;--p6:#a61b1b;--p7:#dc2626;
 /* Old names kept so nothing breaks */
 --red:var(--action);--red-text:var(--danger);--amb:var(--caution);--ok:var(--success);--ink-3:var(--ink-2);
 --side:256px;--nav-h:62px;--nav-gap:12px;--ease:cubic-bezier(.32,.72,0,1)}
@@ -435,7 +435,7 @@ button.hurts:hover{background:none}
 .ttip .tbtns{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4)}.ttip .tbtns .sp{flex:1}
 .ttip .tbtns button{min-height:40px}
 @media(prefers-reduced-motion:reduce){.tspot,.ttip{transition:none}}
-.ribh{min-height:96px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
+.ribh{min-height:100px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
 /* daily home-program counter, exercise timer, greeting */
 .greet{margin:0}.tdate{margin:0 0 var(--s1)}
 .hepc{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
@@ -1608,21 +1608,16 @@ const PNM=n=>n==='Throwing program'?(posP()?'Throwing and hitting':'Long toss'):
 let RIBK=null;
 function tlSegs(home){const ph=!home&&RIBK&&RIBK!==PK?buildPH(RIBK,0):PH;return ph.map(p=>({n:p.n,s:p.s,w:p.w,c:p.c}))}
 // Timeline: one equal block per phase so every phase can be read, week numbers on the block edges, names under the blocks.
-function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth;if(!W)return;
- const G=tlSegs(home),n=G.length,gap=3,sw=(W-gap*(n-1))/n,X=i=>i*(sw+gap),wk=daysPost()/7,fs=12,cw=fs*.56;
- const fitsOne=G.every(g=>g.n.length*cw<=sw-6),shortOne=G.every(g=>(g.s||g.n).length*cw<=sw-4),lab=g=>fitsOne?g.n:g.s||g.n,two=!fitsOne&&!shortOne;
- const by=24,bh=26,ty=by+bh+16,ly=ty+20,H=(two?ly+16:ly)+5;let o='';
- const ci=S.profile&&(home||!RIBK||RIBK===PK)?G.findIndex(g=>wk>=g.w[0]&&wk<g.w[1]):-1,cur=ci<0&&S.profile&&(home||!RIBK||RIBK===PK)&&wk>=G[n-1].w[0]?n-1:ci;
- G.forEach((g,i)=>{const a=X(i);o+=`<rect x="${a.toFixed(1)}" y="${by}" width="${sw.toFixed(1)}" height="${bh}" rx="6" fill="var(${g.c})"${cur>=0&&i>cur?' opacity=".7"':''}/>`;
-  if(i===cur)o+=`<rect x="${(a-1.5).toFixed(1)}" y="${by-1.5}" width="${(sw+3).toFixed(1)}" height="${bh+3}" rx="7.5" fill="none" stroke="#fff" stroke-width="1.5"/>`;
-  const y=two&&i%2?ly+16:ly;o+=`<text x="${(a+sw/2).toFixed(1)}" y="${y}" font-size="${fs}" font-weight="${i===cur?700:500}" fill="${i===cur?'var(--ink)':'var(--ink-2)'}" text-anchor="middle">${esc(lab(g))}</text>`});
- // week numbers at each edge between blocks; the first says when it starts
- G.forEach((g,i)=>{const x=i?X(i)-gap/2:0;o+=`<text x="${x.toFixed(1)}" y="${ty}" font-size="11" fill="var(--mute)" text-anchor="${i?'middle':'start'}">${i?g.w[0]:'Wk 0'}</text>`});
- o+=`<text x="${W}" y="${ty}" font-size="11" fill="var(--mute)" text-anchor="end">${G[n-1].w[1]}+</text>`;
- if(cur>=0){const g=G[cur],f=Math.max(0,Math.min(1,(wk-g.w[0])/(g.w[1]-g.w[0]))),mx=Math.max(6,Math.min(W-6,X(cur)+f*sw));
-  o+=`<g class="ribdot" style="transform:translateX(${mx.toFixed(1)}px)"><line x1="0" x2="0" y1="12" y2="${by+bh+3}" stroke="var(--red)" stroke-width="2.5"/><circle cx="0" cy="10" r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/></g>`;
-  const right=mx<W-40;o+=`<text x="${(right?mx+10:mx-10).toFixed(1)}" y="14" font-size="12" font-weight="700" fill="var(--red)" text-anchor="${right?'start':'end'}">You</text>`}
- box.style.minHeight=H+4+'px';s.setAttribute('viewBox',`0 -2 ${W} ${H+2}`);s.style.height=H+4+'px';s.innerHTML=o;if(!home)$('#riblg').innerHTML=''}
+function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
+ const G=tlSegs(home),max=G[G.length-1].w[1],x=w=>w/max*W,wk=Math.min(max,daysPost()/7),narrow=W<520,fs=12,miss=[];let o='';
+ G.forEach(g=>{const a=x(g.w[0]),b=x(g.w[1]),bw=Math.max(0,b-a-2);o+=`<rect x="${a}" y="34" width="${bw}" height="34" rx="3" fill="var(${g.c})"/>`;
+  const lab=bw-10>=g.n.length*fs*.54?g.n:bw-6>=(g.s||'').length*fs*.54?g.s:'';if(lab)o+=`<text x="${a+5}" y="56" font-size="${fs}" font-weight="600" fill="#fff">${esc(lab)}</text>`;else miss.push(g)});
+ const step=[2,4,6,8,10,12,16,20,24,32].find(t=>t*W/max>=48)||40,tk=[0];for(let t=step;t<max;t+=step)if(x(t)>=70&&x(max)-x(t)>=58)tk.push(t);tk.push(max);
+ tk.forEach(w=>o+=`<text x="${w===max?W-2:x(w)}" y="88" font-size="12" fill="var(--mute)" text-anchor="${w===0?'start':w===max?'end':'middle'}">${w===0?'Surgery':'Wk '+w}</text>`);
+ const mx=Math.max(4,Math.min(W-4,x(wk)));
+ if(S.profile&&(home||!RIBK||RIBK===PK))o+=`<g class="ribdot" style="transform:translateX(${mx}px)"><line x1="0" x2="0" y1="22" y2="74" stroke="var(--red)" stroke-width="3"/><circle cx="0" cy="18" r="7" fill="var(--red)"/><text y="10" font-size="12" font-weight="600" fill="var(--red)" text-anchor="${mx<40?'start':mx>W-40?'end':'middle'}">You</text></g>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
+ if(!home)$('#riblg').innerHTML=miss.map(g=>`<span><i style="background:var(${g.c})"></i>${esc(g.n)}</span>`).join('')}
 const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion should be back to normal by about week 8.</span>';
 function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=new Date();cut.setDate(cut.getDate()-7);const c=S.ci.find(x=>parseD(x.date)>=cut&&(x.pain>=3||x.f.includes('pinch')||x.f.includes('fall')));return c?'pain':''}
 function showDial(){const on=!!romWhy(),c=$('#dial').parentElement;c.hidden=!on;c.closest('.hero').classList.toggle('solo',!on)}
