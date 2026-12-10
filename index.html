@@ -396,8 +396,6 @@ button.hurts:hover{background:none}
 .exnext p{margin:0 0 var(--s2)}
 .exgo{min-height:56px;font:800 24px/1 var(--font-display);letter-spacing:.02em}
 /* workout order explainer, weight log, first-run tour */
-.plchips{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
-.plchips button{flex:1 1 0;min-width:0}
 .exflow{display:flex;align-items:flex-start;gap:var(--s2);margin:calc(-1 * var(--s2)) 0 var(--s4);color:var(--ink-2)}
 .exflow svg{flex:0 0 18px;width:18px;height:18px;margin-top:1px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .flowdemo{display:grid;gap:var(--s3);margin:var(--s4) 0;padding:var(--s4);border-radius:var(--r-md);background:var(--surface-2)}
@@ -437,7 +435,8 @@ button.hurts:hover{background:none}
 @media(prefers-reduced-motion:reduce){.tspot,.ttip{transition:none}}
 .ribh{min-height:72px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
 /* daily home-program counter, exercise timer, greeting */
-.greet{margin:0}.tdate{margin:0 0 var(--s1)}
+.greet{margin:0 0 var(--s5)}.tdate{margin:0 0 var(--s1)}
+.hero .big{font-size:40px;line-height:1.05}
 .hepc{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
 .hepring{position:relative;flex:0 0 64px;width:64px;height:64px}
 .hepring svg{width:64px;height:64px;transform:rotate(-90deg)}
@@ -557,7 +556,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 
 <section id="v-plan" class="band" hidden><div class="wrap" style="max-width:760px">
   <h2>Today's plan</h2>
-  <div class="plhead"><p class="eyebrow" id="pleye"></p><p class="t-body" id="plgoal" style="margin:var(--s1) 0 0"></p><div class="bar" id="plbar"><i></i></div><p class="small muted" id="plsub" style="max-width:70ch;margin:0"></p><button type="button" class="pri wide" id="plstart" style="margin-top:var(--s4)">Start workout</button><div id="hepc"></div><div class="plchips"><button type="button" class="chip" id="plhow">How it works</button></div></div>
+  <div class="plhead"><p class="eyebrow" id="pleye"></p><p class="t-body" id="plgoal" style="margin:var(--s1) 0 0"></p><div class="bar" id="plbar"><i></i></div><button type="button" class="pri wide" id="plstart" style="margin-top:var(--s4)">Start workout</button><div id="hepc"></div></div>
   <div id="plblocks"></div>
   <div id="thlock"></div>
   <details class="card fold"><summary><h3>Avoid in this phase</h3></summary><ul id="prec"></ul></details>
@@ -1098,7 +1097,9 @@ const dur = (s) => (s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s}s`);
  * rounds already done.
  */
 // TJ app change: `unit` names what each run is ("Set" by default; "Hold" for a 5-second hold done 5 times).
-function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, setsDone = 0, dose = '', interval = null, onRound = null, name = '', unit = 'Set' }) {
+// TJ app change: `words` renames an interval's parts, so 5 × 5-second holds read "Rep 2 of 5 · Hold" / "Rest".
+function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, setsDone = 0, dose = '', interval = null, onRound = null, name = '', unit = 'Set', words = null }) {
+  const W = { round: 'Round', hard: 'Hard', easy: 'Easy', ...(words || {}) };
   let plan = interval ? null : timerPlan({ seconds, perSide });
   let startedAt = 0, tick = null, playing = null, wakeLock = null, lastPhase = null;
   let round = Math.min(sets, Math.max(1, setsDone + 1));   // which set the next run is
@@ -1125,15 +1126,15 @@ function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, s
     clearInterval(tick); tick = null; lastPhase = null;
     release();
     card.dataset.state = finished ? 'done' : 'idle';
-    kicker.textContent = interval ? (round > sets ? 'Done' : `Round ${round} of ${sets}`)
+    kicker.textContent = interval ? (round > sets ? 'Done' : `${W.round} ${round} of ${sets}`)
       : finished ? 'Done' : `${unit} ${round} of ${sets}`;
     clock.textContent = fmt(seconds);
     fill.style.width = finished ? '100%' : '0%';
-    btn.textContent = interval ? (round > sets ? 'Go again' : round > 1 ? `Start from round ${round}` : 'Start timer')
+    btn.textContent = interval ? (round > sets ? 'Go again' : round > 1 ? `Start from ${W.round.toLowerCase()} ${round}` : 'Start timer')
       : finished ? (round <= sets ? `Start ${unit.toLowerCase()} ${round}` : 'Go again') : 'Start timer';
     btn.className = 'btn primary ex-timer-btn';
     hint.textContent = interval ? [
-      `${dur(interval.work)} hard, ${dur(interval.easy)} easy. One tap runs every round.`,
+      words ? `${sets} × ${dur(interval.work)} ${W.hard.toLowerCase()}, ${dur(interval.easy)} ${W.easy.toLowerCase()} between. One tap runs them all.` : `${dur(interval.work)} hard, ${dur(interval.easy)} easy. One tap runs every round.`,
       timerSoundOn() ? null : 'Sound is off.',
     ].filter(Boolean).join(' ') : [
       `3 second countdown, then ${fmt(seconds)}${seconds >= 60 ? '' : ' seconds'}${perSide ? ' each side' : ''}.`,
@@ -1170,7 +1171,7 @@ function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, s
       card.dataset.state = p.kind;
       kicker.textContent = p.kind === 'ready' ? 'Get ready'
         : p.kind === 'switch' ? 'Switch sides'
-        : interval ? `Round ${p.round} of ${sets} · ${p.kind === 'easy' ? 'Easy' : 'Hard'}`
+        : interval ? `${W.round} ${p.round} of ${sets} · ${p.kind === 'easy' ? W.easy : W.hard}`
         : p.side ? `Go · side ${p.side} of 2` : 'Go';
     }
     clock.textContent = fmt(now.shown);
@@ -1193,8 +1194,8 @@ function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, s
     if (interval) {
       showIntervalOnLockScreen(plan.phases.map(p => ({
         startsAt: startedAt + p.start * 1000, endsAt: startedAt + p.end * 1000, next: name || dose,
-        title: p.kind === 'ready' ? 'GET READY' : `${p.kind === 'easy' ? 'EASY' : 'HARD'} · ROUND ${p.round} OF ${sets}`,
-        short: p.kind === 'ready' ? 'Ready' : p.kind === 'easy' ? 'Easy' : 'Hard',
+        title: p.kind === 'ready' ? 'GET READY' : `${(p.kind === 'easy' ? W.easy : W.hard).toUpperCase()} · ${W.round.toUpperCase()} ${p.round} OF ${sets}`,
+        short: p.kind === 'ready' ? 'Ready' : p.kind === 'easy' ? W.easy : W.hard,
       })));
     }
     haptic('light');
@@ -1629,14 +1630,14 @@ function drawRibbonFull(){const home=0;const box=$(home?'#ribbonh':'#ribbon'),s=
 // finished phases shrink to a tick; the ones ahead are narrow and dimmer, named when the name fits. One small line underneath.
 function drawRibbonHome(){const box=$('#ribbonh'),s=box.querySelector('svg'),W=box.clientWidth;if(!W||!S.profile)return;
  const G=tlSegs(1),n=G.length,wk=daysPost()/7,ci=G.findIndex(g=>wk<g.w[1]),cur=ci<0?n-1:ci,g0=G[cur],gap=4,fs=11;
- const f=Math.max(0,Math.min(1,(wk-g0.w[0])/(g0.w[1]-g0.w[0]))),DONE=30,curW=Math.max(136,W*.44);
+ const f=Math.max(0,Math.min(1,(daysPost()+1-g0.w[0]*7)/((g0.w[1]-g0.w[0])*7))),DONE=30,curW=Math.max(136,W*.44);
  const rest=n-1-cur,left=W-cur*DONE-curW-gap*(n-1),upW=rest?Math.max(26,left/rest):0;
  const wid=G.map((g,i)=>i<cur?DONE:i===cur?(rest?curW:W-cur*(DONE+gap)):upW);if(!rest)wid[cur]=W-cur*(DONE+gap);
  const tot=wid.reduce((a,b)=>a+b,0)+gap*(n-1),k=W/tot;for(let i=0;i<n;i++)wid[i]*=k;
  const st=wid.map((_,i)=>wid.slice(0,i).reduce((a,b)=>a+b+gap,0)),by=6,bh=40;let o='';
  G.forEach((g,i)=>{const a=st[i],bw=wid[i],done=i<cur,on=i===cur;
   if(on){o+=`<clipPath id="rhc"><rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="8"/></clipPath><rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(${g.c})" opacity=".38"/><rect clip-path="url(#rhc)" x="${a}" y="${by}" width="${(f*bw).toFixed(1)}" height="${bh}" fill="var(${g.c})"/><rect x="${a-1.5}" y="${by-1.5}" width="${bw+3}" height="${bh+3}" rx="9.5" fill="none" stroke="#fff" stroke-width="1.5"/>`;
-   const nm=bw-20>=g.n.length*7.2?g.n:g.s||g.n,w1=Math.floor(wk-g.w[0])+1,wt=Math.round(g.w[1]-g.w[0]),sub=g.m?'':`wk ${Math.min(w1,wt)} of ${wt}`;
+   const nm=bw-20>=g.n.length*7.2?g.n:g.s||g.n,dl=Math.max(0,Math.round(g.w[1]*7-daysPost())),sub=cur===n-1?'':dl<=14?`${dl} day${dl===1?'':'s'} left`:`${Math.round(dl/7)} weeks left`;
    o+=`<text x="${a+10}" y="${by+(sub&&bw>=130?18:25)}" font-size="13" font-weight="700" fill="#fff">${esc(nm)}</text>`;if(sub&&bw>=130)o+=`<text x="${a+10}" y="${by+33}" font-size="${fs}" fill="rgba(255,255,255,.75)">${sub}</text>`}
   else{o+=`<rect x="${a}" y="${by}" width="${bw}" height="${bh}" rx="7" fill="var(${g.c})" opacity="${done?1:.42}"/>`;
    const lab=done?'✓':bw-8>=(g.s||g.n).length*fs*.58?g.s||g.n:String(i+1);o+=`<text x="${a+bw/2}" y="${by+bh/2+4}" font-size="${done?13:fs}" font-weight="700" fill="#fff" text-anchor="middle" opacity="${done?1:.85}">${esc(lab)}</text>`}});
@@ -1755,7 +1756,6 @@ function thTile(){const keys=progKeys(),k=keys.join('+'),F=flatS(keys);S.tp=S.tp
  return `<section class="blk"><h3 class="blkh">Throwing</h3><ul class="mlist" style="margin-top:var(--s3)"><li><a href="#throwing"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2 2 2.8 4.2 2.8 6.5s-.8 4.5-2.8 6.5M17.5 5.5c-2 2-2.8 4.2-2.8 6.5s.8 4.5 2.8 6.5"/></svg></span><span class="mt"><b>Next session: ${esc(c.ph)}${c.wk?' · '+esc(c.wk):''}</b><span>Throwing days only, never two days in a row</span></span><span class="chev" aria-hidden="true">›</span></a></li></ul></section>`}
 function renderPlan(){if(!S.profile)return;const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=today(),done=S.checks[t]||{},st=stage();EXR={};
  $('#pleye').textContent=`Week ${w} · Phase ${pi+1}: ${p.n}`;$('#plgoal').textContent=p.goal;
- $('#plsub').textContent=`${PROTO[PK].dose||'Doses are typical starting points; your PT may change them.'} Tap an exercise for how to do it and its video.`;
  $('#plblocks').innerHTML=buildBlocks().map(b=>b.tile?thTile():`<section class="blk"><h3 class="blkh">${esc(b.h)}</h3>${b.note?`<p class="blkn">${esc(b.note)}</p>`:''}<ol class="exl">${b.it.map((e,i)=>{EXR[e[0]]=e;const dn=!!done[e[0]],lab=exLabel(b,e[0])||String(i+1),g=b.grp&&b.grp.find(g=>g.some(x=>x[0]===e[0])),ss=g&&g.length>1;return `<li class="exi${dn?' done':''}${ss?' ss'+(g[0][0]===e[0]?' ssfirst':'')+(g[g.length-1][0]===e[0]?' sslast':''):''}"><button type="button" class="exc" data-ex="${e[0]}" data-lab="${lab}" aria-pressed="${dn}" aria-label="Done: ${esc(e[1])}">${dn?'✓':lab}</button><button type="button" class="exb" data-v="${e[0]}"><span class="exn">${esc(e[1])}</span><span class="exs">${esc(e[2])}</span></button><span class="chev" aria-hidden="true">›</span></li>`}).join('')}</ol></section>`).join('');
  $('#thlock').innerHTML=st==='throw'?'':`<section class="blk"><h3 class="blkh">Throwing</h3><button type="button" class="card lockcard" id="lockbtn">${LOCK}<span><b>Unlocks after week ${itStart()}</b><span class="small muted" style="display:block;font-weight:400">${esc(lockMsg())}</span></span></button></section>`;
  plProg();plStart();$('#prec').innerHTML=p.prec.filter(x=>gr()==='gr'||gr()==='un'||!/Gracilis/.test(x)).map(x=>`<li>${esc(x)}</li>`).join('');
@@ -1831,7 +1831,7 @@ function tParse(e){const d=String(e[2]),o={work:0,low:0,hold:0,rest:0,reps:0};le
 const tMin=e=>{const t=tParse(e);return t.work||t.hold};
 let XTIMER=null;
 function tMount(x){if(XTIMER){XTIMER.stop();XTIMER=null}const slot=$('#extimer');if(!slot||!window.ChampTimer)return;const T=tParse(x.e),hold=!T.work&&T.hold;
- XTIMER=ChampTimer.createExerciseTimer(hold?{seconds:T.hold,sets:T.reps||1,setsDone:0,dose:x.e[2],name:x.e[1],unit:'Hold'}
+ XTIMER=ChampTimer.createExerciseTimer(hold?{seconds:T.hold,sets:T.reps||1,setsDone:0,dose:x.e[2],name:x.e[1],interval:{work:T.hold,easy:2},words:{round:'Rep',hard:'Hold',easy:'Rest'}}
   :{seconds:T.work,low:T.low||null,sets:x.sets,setsDone:x.set-1,dose:x.e[2],name:x.e[1]});slot.replaceWith(XTIMER.el)}
 function restGo(sec,nx){if(!sec||!window.ChampTimer||!ChampTimer.restTimerOn())return;ChampTimer.primeRestAudio();
  const st={mode:'resting',total:sec,until:Date.now()+sec*1000,nextLabel:nx?nx.e[1]+(nx.sets>1?` · set ${nx.set}`:''):'',
@@ -1882,7 +1882,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const visEl=s=>[...document.querySelectorAll(s)].find(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0});
 const TABSEL=h=>`.bottomnav a[href="#${h}"],.sidebar a[href="#${h}"]`;
 const TOUR=[
- {v:'today',t:'Welcome to Champion TJ',b:'Here is a one-minute tour of the app. You can take it again any time from the profile button at the top right.'},
+ {v:'today',t:'Welcome to Champion TJ',b:'Here is a one-minute tour of the app. You can restart it any time from the profile button at the top right.'},
  {v:'today',s:'.hero>div:first-child',t:'Where you are',b:'How many weeks since surgery and which phase you are in. Tap the timeline to see every phase on the way back to throwing.'},
  {v:'today',s:'#dialcard',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
  {v:'today',s:'#ci .field',t:'Daily check-in',b:'Rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
@@ -1958,7 +1958,7 @@ function showLock(){openModal('Throwing is locked',`<h3>Unlocks after week ${itS
 // ---------- Ask an expert + Community (Supabase, through js/sync.js) ----------
 const SB=()=>window.tjAccount&&window.tjAccount.client,ME=()=>window.tjAccount&&window.tjAccount.user&&window.tjAccount.user();
 let ROLE=null,ROLEU=null,XPOLL=null,XPAT=null,CF='all';
-async function role(){const u=ME();if(!u)return null;if(ROLEU===u.id&&ROLE)return ROLE;const r=await SB().from('profiles').select('role').eq('id',u.id).maybeSingle();ROLE=(r.data&&r.data.role)||'patient';ROLEU=u.id;return ROLE}
+async function role(){const u=ME();if(!u)return null;if(ROLEU===u.id&&ROLE)return ROLE;let r={};try{r=await SB().from('profiles').select('role').eq('id',u.id).maybeSingle()}catch(e){console.warn(e)}ROLE=(r.data&&r.data.role)||'patient';ROLEU=u.id;return ROLE}
 function needAcct(box,what){box.innerHTML=window.tjAccount?`<div class="card"><h3>Sign in to ${what}</h3><p class="small muted">It's free, and it backs up your progress too.</p><button type="button" class="pri wide" data-acct="1">Sign in or create an account</button></div>`:`<div class="card"><h3>Available in the Champion app</h3><p class="small muted">This needs a Champion account. Use the Champion Tommy John app or website.</p></div>`}
 const tm=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const SURG={rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid (TJ3)'};
@@ -1966,9 +1966,10 @@ const tagLine=()=>S.profile?`${SURG[PK]} · week ${weekOf(daysPost())}`:'';
 const ctxLine=()=>S.profile?`${SURG[PK]} · week ${weekOf(daysPost())} · ${PH[phaseIdx(weekOf(daysPost()))].n}`:'';
 const errMsg=e=>{const c=(e&&e.code)||'',m=String((e&&e.message)||e||'');if(c==='PGRST205'||c==='42P01'||/could not find the table|does not exist|schema cache/i.test(m))return 'This feature isn\'t set up yet. The database setup (social.sql) hasn\'t been run, or didn\'t finish.';if(c==='42501'||/row-level security|permission denied/i.test(m))return 'Your account doesn\'t have permission for this. Try signing out and back in.';if(/bucket not found/i.test(m))return 'Photo and video storage isn\'t set up yet (social.sql).';if(/jwt|not authenticated/i.test(m))return 'Your sign-in expired. Sign out and back in.';if(/failed to fetch|network|load failed/i.test(m))return 'Can\'t reach the server. Check your connection and try again.';return 'Something went wrong.'};
 const sbErr=(r,box,msg)=>{if(r&&r.error){console.warn(r.error);if(box)box.innerHTML=`<div class="alert amb">${esc(msg||errMsg(r.error))}<br><span class="small muted">Details: ${esc((r.error.code?r.error.code+' ':'')+(r.error.message||''))}</span></div>`;return true}return false};
-async function renderExpert(){const box=$('#xbox');clearInterval(XPOLL);if(!SB()||!ME())return needAcct(box,'message an expert');
- const r=await role();if(r==='coach'&&!XPAT)return xInbox(box);const pid=XPAT||ME().id,coach=r==='coach';
- box.innerHTML=(coach?`<p class="small"><button type="button" class="linkish" data-xback="1">‹ Inbox</button> <span class="muted" id="xwho"></span></p>`:`<p class="lede">Ask a Champion physical therapist about your rehab. For new pain, swelling, numbness or anything urgent, call your surgeon. In an emergency, call 911.</p>`)+
+async function renderExpert(){const box=$('#xbox');try{await renderExpert0(box)}catch(e){console.warn(e);box.innerHTML=`<div class="alert amb" style="margin-top:0">Couldn't load messages. ${esc(e&&e.message||'')}</div><button type="button" class="pri wide" data-xretry="1">Try again</button>`}}
+async function renderExpert0(box){clearInterval(XPOLL);if(!SB()||!ME())return needAcct(box,'message an expert');
+ const r=await role();if(r==='coach'&&!XPAT)return xInbox(box);const self=XPAT===ME().id,pid=XPAT||ME().id,coach=r==='coach'&&!self;
+ box.innerHTML=(coach||self?`<p class="small"><button type="button" class="linkish" data-xback="1">‹ Inbox</button> <span class="muted" id="xwho">${self?'Test: what a patient sees':''}</span></p>`:'')+(coach?'':`<p class="lede">Ask a Champion physical therapist about your rehab. For new pain, swelling, numbness or anything urgent, call your surgeon. In an emergency, call 911.</p>`)+
  `<div class="xmsgs" id="xmsgs"><p class="muted small">Loading…</p></div><form class="xform" id="xform"><label for="xin" class="small muted">${coach?'Reply':'Your message'}</label><textarea id="xin" rows="3" maxlength="4000" required placeholder="${coach?'Write a reply':'What would you like to ask?'}"></textarea><button class="pri" type="submit">Send</button></form>`;
  if(coach){const p=await SB().from('profiles').select('email').eq('id',pid).maybeSingle();if(p.data)$('#xwho').textContent=p.data.email}
  await xLoad(pid,coach);XPOLL=setInterval(()=>{if(location.hash==='#expert'&&$('#xmsgs'))xLoad(pid,coach);else clearInterval(XPOLL)},20000)}
@@ -1979,8 +1980,8 @@ async function xLoad(pid,coach){const me=ME().id,r=await SB().from('expert_messa
 async function xInbox(box){box.innerHTML='<p class="muted small">Loading…</p>';const r=await SB().from('expert_messages').select('patient_id,sender_id,body,created_at,read_by_coach').order('created_at',{ascending:false}).limit(1000);if(sbErr(r,box))return;
  const T=new Map();r.data.forEach(m=>{const t=T.get(m.patient_id)||{last:m,un:0};if(m.sender_id===m.patient_id&&!m.read_by_coach)t.un++;T.set(m.patient_id,t)});
  const ids=[...T.keys()],P=ids.length?await SB().from('profiles').select('id,email').in('id',ids):{data:[]},em=Object.fromEntries((P.data||[]).map(p=>[p.id,p.email]));
- box.innerHTML=`<p class="muted">Coach inbox. Patients' questions land here.</p>`+(ids.length?`<ul class="list inbox">${ids.map(id=>{const t=T.get(id);return `<li data-pid="${id}"><div style="flex:1;min-width:0"><b>${esc(em[id]||'Patient')}</b> ${t.un?`<span class="un">${t.un}</span>`:''}<br><span class="small muted">${esc(tm(t.last.created_at))} · ${esc(t.last.body.slice(0,90))}</span></div><span class="chev">›</span></li>`}).join('')}</ul>`:'<p class="muted small">No messages yet.</p>')}
-async function xSend(e){e.preventDefault();const t=$('#xin'),body=t.value.trim();if(!body)return;const r0=await role(),coach=r0==='coach',pid=XPAT||ME().id;
+ box.innerHTML=`<div class="card" style="margin-bottom:var(--s4)"><h3>Coach inbox</h3><p class="small muted" style="margin:var(--s1) 0 var(--s3)">You're signed in with a Champion PT account, so you see every patient's questions here and reply to them. Patients get the message box.</p><button type="button" data-xself="1">Send a test message as a patient</button></div>`+(ids.length?`<ul class="list inbox">${ids.map(id=>{const t=T.get(id);return `<li data-pid="${id}"><div style="flex:1;min-width:0"><b>${esc(em[id]||'Patient')}</b> ${t.un?`<span class="un">${t.un}</span>`:''}<br><span class="small muted">${esc(tm(t.last.created_at))} · ${esc(t.last.body.slice(0,90))}</span></div><span class="chev">›</span></li>`}).join('')}</ul>`:'<p class="muted small">No messages yet.</p>')}
+async function xSend(e){e.preventDefault();const t=$('#xin'),body=t.value.trim();if(!body)return;const r0=await role(),pid=XPAT||ME().id,coach=r0==='coach'&&pid!==ME().id;
  const b=e.target.querySelector('button');b.disabled=true;const r=await SB().from('expert_messages').insert({patient_id:pid,sender_id:ME().id,body,context:coach?null:ctxLine()});b.disabled=false;
  if(r.error){alertBox('Message not sent. '+errMsg(r.error));return}t.value='';xLoad(pid,coach)}
 function alertBox(m){openModal('Something went wrong',`<p>${esc(m)}</p><button type="button" class="pri wide" data-close="1">OK</button>`,1)}
@@ -2044,10 +2045,10 @@ async function cSubmit(e){if(e.target.id==='cform')return cPost(e);const f=e.tar
 $('#plblocks').addEventListener('click',e=>{const c=e.target.closest('.exc');if(c){const id=c.dataset.ex,t=today();S.checks[t]=S.checks[t]||{};const v=!S.checks[t][id];S.checks[t][id]=v;
  const keys=Object.keys(S.checks).sort();while(keys.length>60)delete S.checks[keys.shift()];save();const li=c.closest('li');li.classList.toggle('done',v);c.setAttribute('aria-pressed',v);c.textContent=v?'✓':c.dataset.lab;S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};S.sets[t][id]=v?99:0;plProg();plStart();return}
  const b=e.target.closest('.exb');if(b)openEx(b.dataset.v)});
-$('#plstart').addEventListener('click',()=>{if(!S.exIntro){howModal(true);return}openEx()});$('#plhow').addEventListener('click',()=>howModal(false));
+$('#plstart').addEventListener('click',()=>{if(!S.exIntro){howModal(true);return}openEx()});
 $('#cbox').addEventListener('click',cClick);$('#cbox').addEventListener('submit',cSubmit);
 $('#xbox').addEventListener('submit',e=>{if(e.target.id==='xform')xSend(e)});
-$('#xbox').addEventListener('click',e=>{const li=e.target.closest('[data-pid]');if(li){XPAT=li.dataset.pid;renderExpert();return}if(e.target.closest('[data-xback]')){XPAT=null;renderExpert()}});
+$('#xbox').addEventListener('click',e=>{const li=e.target.closest('[data-pid]');if(li){XPAT=li.dataset.pid;renderExpert();return}if(e.target.closest('[data-xback]')){XPAT=null;renderExpert();return}if(e.target.closest('[data-xself]')){XPAT=ME().id;renderExpert();return}if(e.target.closest('[data-xretry]'))renderExpert()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-acct]')&&window.tjAccount)window.tjAccount.open()});
 addEventListener('tjauth',()=>{ROLE=null;XPAT=null;const v=location.hash.slice(1);if(v==='expert')renderExpert();if(v==='community')renderCommunity();xBadge()});
 $('#thlock').addEventListener('click',e=>{if(e.target.closest('#lockbtn'))showLock()});
@@ -2087,7 +2088,7 @@ function navTrack(v){const prev=STACK[STACK.length-2];
    setTimeout(()=>{main.classList.remove('swiping');el.style.transition='';el.style.transform='';el.style.opacity='';if(go){NAVANIM='none';goBack()}},go?260:280)});
   addEventListener('touchcancel',()=>{if(sec){sec.style.transform='';sec.style.opacity='';main.classList.remove('swiping')}on=false})}}
 $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic,t,d)=>`<li><a href="#${h}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b><span>${d}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`;
- openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Profile','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Account</b><span>Sign in, sign out or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Take the tour</b><span>A quick walk through the app's features</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
+ openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Profile','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Account</b><span>Sign in, sign out or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace','ex'].includes(v))v='setup';useProto();closeModal();if(v==='throwing'&&thLocked()){history.replaceState(null,'','#plan');v='plan';setTimeout(showLock,0)}
  if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
