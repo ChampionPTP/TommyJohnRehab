@@ -160,8 +160,8 @@ button#vmx{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;bo
     <div class="field"><label for="st">Type of surgery</label>
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select>
       <span class="small muted">Your surgeon or operative report will say which. Each has its own timeline.</span></div>
-    <div class="field"><label for="gr">Graft (tendon used)</label>
-      <select id="gr"><option value="pl">Palmaris longus (forearm/wrist)</option><option value="gr">Gracilis (hamstring, from the knee)</option><option value="al">Allograft (donor)</option><option value="un">Not sure</option><option value="none">No graft (repair only)</option></select>
+    <div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
+      <select id="gr" required><option value="" disabled>Choose one</option><option value="pl">Palmaris longus (forearm/wrist)</option><option value="gr">Gracilis (hamstring, from the knee)</option><option value="al">Allograft (donor)</option></select>
       <span class="small muted">Your operative report or surgeon will know. It changes leg and wrist precautions.</span></div>
     <div class="field"><label for="ps">Your sport role</label>
       <select id="ps"><option value="p">Pitcher</option><option value="c">Catcher</option><option value="if">Infielder</option><option value="of">Outfielder</option><option value="sb">Softball</option><option value="o">Other sport or non-thrower</option></select>
@@ -317,6 +317,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST='<span class="g" title="Typical dose. The protocols leave dosing to your PT.">Our estimate</span>';
 const SRC=[
+ ['ACL-HS','Hamstring-graft ACL reconstruction rehabilitation protocol, ANZCTR trial 371670. Used only as a guide to the order of hamstring exercises after week 6.','https://dev.anzctr.org.au/AnzctrAttachments/371670-ACLR%20protocol%20for%20both%20groups%20ANZCTR.pdf'],
  ['MGB','Mass General Brigham Sports Medicine. Rehabilitation Guidelines for UCL Reconstruction (Palmaris Longus and Gracilis Grafts). Revised 6/2021.','https://www.massgeneralbrigham.org/content/dam/unified-xwalk/pdf/patient-education/english/rehabilitation-protocol-for-ucl-reconstruction-gracilis-graft.pdf'],
  ['Andrews','Andrews protocol: Post-op rehab after UCL reconstruction (palmaris longus autograft), as published by UVA Hand Center.','https://med.virginia.edu/hand-center/wp-content/uploads/sites/307/2015/11/AndrewsUCLProtocol.pdf'],
  ['OSU','Hock G, et al. UCL Reconstruction Protocol. Ohio State Wexner Medical Center Sports Medicine, Nov 2020.','https://medicine.osu.edu/-/media/files/medicine/departments/sports-medicine/medical-professionals/rehabilitation-protocols/ulnar-collateral-ligament-reconstruction2020.pdf'],
@@ -347,8 +348,7 @@ const REC=[
 {n:'Strengthen',w:[6,12],c:'--p3',goal:'Build strength and endurance while keeping full elbow motion.',
  e:[
  ['ube','Arm bike, rows, lat pulldowns','10 min / 3×10','Light resistance.',6],
- ['run','Easy running on a safe surface','10–20 min','Most programs start around weeks 9–12. Gracilis graft: wait for your surgeon\'s OK.',9],
- ['ham','Hamstring strengthening (gracilis graft)','3×10','Slow progression, starting weeks 6–8 per your surgeon.',8,'gr']],
+ ['run','Easy running on a safe surface','10–20 min','Most programs start around weeks 9–12. Gracilis graft: wait for your surgeon\'s OK.',9],],
  prec:['No throwing','No sideways stress on the elbow','No push-ups, chest flys, or pec-deck'],
  ms:['Full, pain-free elbow motion','Strength at least 85% of your other arm','No elbow pain or swelling','Surgeon check (often around week 12)']},
 {n:'Plyometrics',w:[12,16],c:'--p4',goal:'Add power with medicine-ball drills, start hitting or other sports, and get ready to throw.',
@@ -611,7 +611,15 @@ const BW=[['bw1','Band outward rotation (ER) at 0°','2×10',''],['bw2','Band in
 const PRE=[['pt1','Standing turn throws with a pause','×5',''],['pt2','Step-behind throws','×5','']];
 // Champion exercise video library (exercise name -> YouTube), same exercise only
 const YT='https://www.youtube.com/watch?v=',PRO=YT+'oDVIGcaS4tc',SUP=YT+'__TSVq20QJk',ER0=YT+'mPtuBmihcYo',IR0=YT+'UKOCOpIioqU',FC=YT+'t1AgZI53wCg',LR=YT+'h_Scp2WT5_8',SLER=YT+'r2dSaAwBhK4',PT_=YT+'OJ0x1pqceog',PY=YT+'Ezax5o39heU';
-const VID={bw1:[ER0],bw2:[IR0],bw3:[YT+'ZHYQy1Qs2L8'],bw4:[YT+'0nxpw3K3Onc'],h1f:[PRO,SUP],h2a:[ER0,IR0],h2b:[FC],h2c:[LR],h2d:[YT+'OUhAo6vtwhY'],h2e:[SLER],h2f:[YT+'yWXmznEth6Q'],h2g:[PT_],h2h:[PY],h2i:[YT+'FMtEKmi2Q7A'],h2j:[YT+'JrRigCibA6Q'],h2k:[YT+'cP7vMtDEEF0'],h2l:[PRO,SUP],h2m:[YT+'9pyPPT-K9BE'],h2n:[YT+'FN-M5ONAxjE'],h3a:[ER0,IR0],h3b:[FC],h3c:[LR],h3d:[SLER],h3f:[PT_],h3g:[PY]};
+// Hamstring (gracilis) graft track: [id,name,dose,how,fromWeek,untilWeek]
+const HAM=[['hsi','Heel-dig hamstring isometrics at 30°, 60° and 90°','','Lie on your back with the knee bent to each angle. Dig your heel into the floor and hold 30 seconds. Light effort: stop if you feel cramping or pulling where the tendon was taken.',3,7],
+ ['hbr','Bridges, both legs','3×10','Lie on your back, knees bent, lift your hips. Stop if the back of the thigh pulls.',6,9],
+ ['hcs','Standing hamstring curls','3×10, no weight to start','Hold a counter and bend the knee to bring your heel up. Add a light ankle weight only if it stays pain-free.',6,9],
+ ['hst','Gentle hamstring stretch','3×30 sec','Slow and easy. No bouncing or sharp pulling.',6,99],
+ ['hcr','Stability ball hamstring curls, both legs','3×10','',9,99],
+ ['hsb','Single-leg bridges','3×8','',9,99],
+ ['rdl','Light Romanian deadlift','3×8','Start light and add weight slowly.',12,99]];
+const VID={hsb:[YT+'FLjg8q7_eNo'],hcr:[YT+'_Po5faFFgf4'],rdl:[YT+'XVebm1EI1Vo'],bw1:[ER0],bw2:[IR0],bw3:[YT+'ZHYQy1Qs2L8'],bw4:[YT+'0nxpw3K3Onc'],h1f:[PRO,SUP],h2a:[ER0,IR0],h2b:[FC],h2c:[LR],h2d:[YT+'OUhAo6vtwhY'],h2e:[SLER],h2f:[YT+'yWXmznEth6Q'],h2g:[PT_],h2h:[PY],h2i:[YT+'FMtEKmi2Q7A'],h2j:[YT+'JrRigCibA6Q'],h2k:[YT+'cP7vMtDEEF0'],h2l:[PRO,SUP],h2m:[YT+'9pyPPT-K9BE'],h2n:[YT+'FN-M5ONAxjE'],h3a:[ER0,IR0],h3b:[FC],h3c:[LR],h3d:[SLER],h3f:[PT_],h3g:[PY]};
 function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/7),p=PH[phaseIdx(weekOf(d))],st=stage(),B=[];
  const ex=p.e.filter(e=>e[4]<=c&&fits(e)),hi=hepIdx(d),H=st==='throw'?HEP[1]:hi>=0?HEP[hi]:st==='plyo'?HEP[2]:null;
  const hep=t=>{if(H)B.push({h:t+': '+H.n.toLowerCase(),note:H.freq+' '+H.goal,it:H.e})};
@@ -620,6 +628,7 @@ function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/
   if(st==='plyo')B.push({h:'Plyometrics',note:'',it:ex.filter(e=>PLY.includes(e[0]))});
   else{B.push({h:'Pre-throw plyos',note:'Right before you throw.',it:PRE});B.push({h:'Throwing',tile:1})}
   hep('Arm care')}
+ if(gr()==='gr'&&PK!=='ib'){const hm=HAM.filter(e=>c>=e[4]&&c<e[5]).map(e=>e[0]==='hsi'?[e[0],e[1],`${c-1} sets of 30 sec in each position`,e[3]]:e);if(hm.length)B.push({h:'Hamstring graft',note:'No hamstring strengthening with weights before week 6, to protect where the tendon was taken. Isometrics add one set each week.',it:hm})}
  const rest=ex.filter(e=>!PLY.includes(e[0])&&!THR.includes(e[0]));if(rest.length)B.push({h:'Also this phase',note:'',it:rest});
  return B.filter(b=>b.tile||b.it.length)}
 let EXR={};
@@ -662,12 +671,12 @@ $('#psel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#pain').addEventListener('input',e=>$('#painv').textContent=e.target.value);
 $('#ci').addEventListener('submit',e=>{e.preventDefault();const t=today(),f=CIQ.map(q=>q[0]).filter(k=>$('#ci [name='+k+']').checked);
  S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'})});
-function syncIbl(){$('#iblf').hidden=$('#st').value!=='ib'}$('#st').addEventListener('change',syncIbl);$('#f').addEventListener('submit',e=>{e.preventDefault();S.profile={sd:$('#sd').value,st:$('#st').value,tw:+$('#tw').value||0,ibl:$('#st').value==='ib'?$('#ibl').value:'',gr:$('#gr').value,ps:$('#ps').value};save();location.hash='today'});
+function syncIbl(){const ib=$('#st').value==='ib';$('#iblf').hidden=!ib;$('#grf').hidden=ib;$('#gr').required=!ib}$('#st').addEventListener('change',syncIbl);$('#f').addEventListener('submit',e=>{e.preventDefault();S.profile={sd:$('#sd').value,st:$('#st').value,tw:+$('#tw').value||0,ibl:$('#st').value==='ib'?$('#ibl').value:'',gr:$('#st').value==='ib'?'none':$('#gr').value,ps:$('#ps').value};save();location.hash='today'});
 
 const VIEWS=['today','plan','throwing','warnings','setup','sources','roadmap','brace'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace'].includes(v))v='setup';useProto();closeModal();if(v==='throwing'&&thLocked()){history.replaceState(null,'','#plan');v='plan';setTimeout(showLock,0)}
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);$('#tbt').textContent={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warnings',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion'}[v];scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
- useProto();if(S.profile){$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=S.profile.gr;$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps}else $('#sd').max=today();syncIbl();
+ useProto();if(S.profile){$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps}else $('#sd').max=today();syncIbl();
  if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace()}
 window.TJ_ACCOUNT_IN_APP=true;$('#acctbtn').addEventListener('click',()=>window.tjAccount&&window.tjAccount.open());{const sh=()=>{$('#acctcard').hidden=!window.tjAccount};sh();addEventListener('load',sh);setTimeout(sh,1500)}
 addEventListener('hashchange',route);route();
