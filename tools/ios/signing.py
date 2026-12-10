@@ -38,8 +38,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPO = "ChampionPTP/TommyJohnRehab"  # change if the repo lives elsewhere
 BUNDLE_ID = "pt.champ.tjrehab"  # keep in step with capacitor.config.json
 PROFILE_NAME = "Champion Tommy John App Store"
-# No app extensions (widgets) in this app.
-EXTENSIONS = []
+# The rest timer's lock screen / Dynamic Island widget (from Champion Training), built into the app.
+EXTENSIONS = [
+    ("pt.champ.tjrehab.RestTimerWidget", "Champion Tommy John Rest Timer",
+     "Champion Tommy John Rest Timer App Store", "profile-RestTimerWidget.mobileprovision"),
+]
 # No special capabilities (HealthKit etc.) needed.
 CAPABILITIES = []
 ASC = "https://api.appstoreconnect.apple.com/v1"

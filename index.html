@@ -44,7 +44,7 @@
 --caution:#fbbf24;--ambbg:rgba(245,158,11,.12);                         /* yellow: slow down */
 --danger:#f87171;--redbg:rgba(239,68,68,.12);                           /* red text: call someone, delete */
 /* Timeline phase shades (chart only) */
---p1:#3d4454;--p2:#2c5b8c;--p3:#21786a;--p4:#8a6519;--p5:#7f1d1d;--p6:#a61b1b;--p7:#dc2626;
+--p1:#3d4454;--p2:#2c5b8c;--p3:#21786a;--p4:#8a6519;--p5:#9a3412;--p6:#b91c1c;--p7:#dc2626;
 /* Old names kept so nothing breaks */
 --red:var(--action);--red-text:var(--danger);--amb:var(--caution);--ok:var(--success);--ink-3:var(--ink-2);
 --side:256px;--nav-h:62px;--nav-gap:12px;--ease:cubic-bezier(.32,.72,0,1)}
@@ -435,7 +435,7 @@ button.hurts:hover{background:none}
 .ttip .tbtns{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4)}.ttip .tbtns .sp{flex:1}
 .ttip .tbtns button{min-height:40px}
 @media(prefers-reduced-motion:reduce){.tspot,.ttip{transition:none}}
-.ribh{min-height:100px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
+.ribh{min-height:96px;margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--hair)}
 /* daily home-program counter, exercise timer, greeting */
 .greet{margin:0}.tdate{margin:0 0 var(--s1)}
 .hepc{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
@@ -451,19 +451,43 @@ button.hurts:hover{background:none}
 .heppips span.dn{background:var(--success-solid);color:#fff}
 .heppips span.dn.pop{animation:dotPop .5s var(--ease)}
 .hepc button.quiet{flex:0 0 auto}
-.extimer{margin:0 0 var(--s4);text-align:center}
-.tring{position:relative;width:172px;height:172px;margin:var(--s2) auto var(--s4)}
-.tring svg{width:172px;height:172px;transform:rotate(-90deg)}
-.tring circle{fill:none;stroke-width:10;stroke-linecap:round}
-.tring .bg{stroke:var(--surface-3)}.tring .fg{stroke:var(--link)}
-.tring.done .fg{stroke:var(--success-solid)}
-.tring b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font:var(--t-display);font-size:46px;font-variant-numeric:tabular-nums}
-.tring b small{display:block;font:var(--t-caption);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:var(--s1)}
-.extimer .btnrow{justify-content:center;flex-wrap:nowrap}.extimer .btnrow>button{flex:1 1 0;max-width:160px}
-.restbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3);padding:var(--s2) var(--s2) var(--s2) var(--s4);border-radius:var(--r-full);background:var(--surface-2);text-align:left}
-.restbar[hidden]{display:none}.restbar b{flex:1;font:var(--t-heading);font-variant-numeric:tabular-nums}
-.restbar i{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--link);transform-origin:left;pointer-events:none}
-.extimer.hold .tring{width:140px;height:140px}.extimer.hold .tring svg{width:140px;height:140px}
+/* Champion timer + rest bar (styles/timer.css from the Training app, mapped to this app's tokens) */
+.ex-timer{display:flex;flex-direction:column;gap:var(--s3);margin:0 0 var(--s4);padding:var(--s5);border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
+.ex-timer .wt-head .section-label{font:var(--t-caption);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.ex-timer .wt-sub{font:var(--t-small);color:var(--ink-2);margin-top:2px}
+.ex-timer-face{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ex-timer-kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.ex-timer-clock{font-family:var(--font-display);font-weight:800;font-size:84px;line-height:.95;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ex-timer-track{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.ex-timer-fill{height:100%;width:0;border-radius:3px;background:var(--ink);transition:width .1s linear}
+.ex-timer-btn{width:100%;min-height:50px;font-size:17px;font-weight:700}.ex-timer .btn.primary{background:var(--action);color:#fff;box-shadow:0 8px 24px rgba(220,38,38,.22)}.ex-timer .btn.secondary{background:var(--surface-2);color:var(--ink)}
+.ex-timer-hint{font-size:13px;line-height:1.45;color:var(--ink-2);text-align:center}
+.ex-timer[data-state="ready"] .ex-timer-clock,.ex-timer[data-state="switch"] .ex-timer-clock{color:var(--ink-2)}
+.ex-timer[data-state="work"] .ex-timer-kicker,.ex-timer[data-state="done"] .ex-timer-kicker{color:#fff}
+.ex-timer[data-state="done"] .ex-timer-fill{background:var(--success-solid)}
+.rest-bar{position:fixed;left:max(var(--s3),env(safe-area-inset-left,0px));right:max(var(--s3),env(safe-area-inset-right,0px));bottom:calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom,0px) + 10px);z-index:120;border-radius:22px}
+@media(min-width:769px){.rest-bar{left:calc(var(--side) + 24px);right:24px;bottom:24px;max-width:560px;margin:0 auto}}
+.rest-bar[hidden]{display:none}
+.rest-bar-card{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:22px;background:var(--card);border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.rest-bar-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rest-bar-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rest-bar-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--danger)}.rest-bar-kicker.rest{color:var(--link)}
+.rest-bar-sub{font-size:13px;color:var(--ink-2)}
+.rest-bar-next{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rest-bar-clock{flex:none;white-space:nowrap;font-family:var(--font-display);font-weight:800;font-size:56px;line-height:.9;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rest-bar-track{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.rest-bar-fill{height:100%;border-radius:3px;background:var(--link);transition:width .25s linear}
+.rest-bar-actions{display:flex;gap:8px}
+.rest-bar-btn{flex:1;min-height:44px;border-radius:var(--r-full);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;padding:0 var(--s3)}
+.rest-bar-btn.ghost{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--ink)}
+.rest-bar-btn.light{border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.rest-bar-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.has-rest-bar .exnext{visibility:hidden}
+.rest-bar-card.enter{animation:restUp .42s var(--ease) both}.rest-bar-card.swap{animation:restSwap .24s ease-out both}.rest-bar.leaving{pointer-events:none;animation:restDown .24s ease-in both}
+@keyframes restUp{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes restSwap{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes restDown{from{opacity:1;transform:none}to{opacity:0;transform:translateY(40px)}}
+.rest-digit{display:inline-block}
+@media(prefers-reduced-motion:reduce){.rest-bar-fill,.ex-timer-fill{transition:none}.rest-bar-card.enter,.rest-bar-card.swap,.rest-bar.leaving{animation:none}}
 /* ==== @components: end ==== */
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -534,7 +558,7 @@ button.hurts:hover{background:none}
 
 <section id="v-plan" class="band" hidden><div class="wrap" style="max-width:760px">
   <h2>Today's plan</h2>
-  <div class="plhead"><p class="eyebrow" id="pleye"></p><p class="t-body" id="plgoal" style="margin:var(--s1) 0 0"></p><div class="bar" id="plbar"><i></i></div><p class="small muted" id="plsub" style="max-width:70ch;margin:0"></p><button type="button" class="pri wide" id="plstart" style="margin-top:var(--s4)">Start workout</button><div id="hepc"></div><div class="plchips"><button type="button" class="chip" id="plhow">How it works</button><button type="button" class="chip" id="plwt">Weight log</button></div></div>
+  <div class="plhead"><p class="eyebrow" id="pleye"></p><p class="t-body" id="plgoal" style="margin:var(--s1) 0 0"></p><div class="bar" id="plbar"><i></i></div><p class="small muted" id="plsub" style="max-width:70ch;margin:0"></p><button type="button" class="pri wide" id="plstart" style="margin-top:var(--s4)">Start workout</button><div id="hepc"></div><div class="plchips"><button type="button" class="chip" id="plhow">How it works</button></div></div>
   <div id="plblocks"></div>
   <div id="thlock"></div>
   <details class="card fold"><summary><h3>Avoid in this phase</h3></summary><ul id="prec"></ul></details>
@@ -546,7 +570,7 @@ button.hurts:hover{background:none}
 
 <section id="v-ex" class="band" hidden><div class="wrap exv" style="max-width:640px">
   <div id="exbody"></div>
-  <div class="exnext"><div class="restbar" id="restbar" hidden><span class="small">Rest</span><b id="restclock">0:00</b><i aria-hidden="true"></i><button type="button" class="quiet" id="restskip">Skip</button></div><p class="small muted" id="exup"></p><button type="button" class="pri wide exgo" id="exgo">Next</button><button type="button" class="quiet" id="exprev">Previous</button></div>
+  <div class="exnext"><p class="small muted" id="exup"></p><button type="button" class="pri wide exgo" id="exgo">Next</button><button type="button" class="quiet" id="exprev">Previous</button></div>
 </div></section>
 
 <section id="v-roadmap" class="band" hidden><div class="wrap" style="max-width:900px">
@@ -639,6 +663,827 @@ button.hurts:hover{background:none}
 <footer class="band"><div class="wrap">Educational only, not medical advice. It doesn't replace your surgeon or PT: when their plan differs, follow theirs. In an emergency call 911 or your local emergency number.</div></footer>
 </div>
 
+<script id="champion-timer">
+// ===== Champion timer (from champion-training-app main @187165b, via champion-timer.zip) =====
+// Generated by tools/bundle-timer.py from js/champion-timer/. Edit those files, not this block.
+var ChampTimer=(function(){
+const util={el(tag,attrs={},...children){const node=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')node.className=v;else if(k==='dataset')Object.assign(node.dataset,v);else if(k.startsWith('on')&&typeof v==='function')node.addEventListener(k.slice(2).toLowerCase(),v);else if(k==='html')node.innerHTML=v;else node.setAttribute(k,v===true?'':v)}for(const c of children.flat()){if(c==null||c===false)continue;node.append(c instanceof Node?c:document.createTextNode(String(c)))}return node}};
+const native=(()=>{const cap=()=>(typeof window!=='undefined'&&window.Capacitor)||null;function isNative(){try{return!!cap()?.isNativePlatform?.()}catch{return false}}
+ function haptic(kind='light'){const H=cap()?.Plugins?.Haptics;if(!isNative()||!H)return;try{if(kind==='success'||kind==='warning')H.notification?.({type:kind.toUpperCase()});else H.impact?.({style:kind==='medium'?'MEDIUM':kind==='heavy'?'HEAVY':'LIGHT'})}catch{}}return{isNative,haptic}})();
+const tips={runTips(){}}; // the Training app's first-run tips; this app has its own tour
+const timedReps=(()=>{
+
+// Time-based prescriptions ("20s", "20s ea", "30–45s ea", "3 min") and the
+// timer that runs them (Anthony, Nov 29, 2026: "add a working timer to all
+// exercises that are to be done on a time based routine, i.e. 2x20s pogo
+// jumps").
+//
+// Pure logic only, so it can be tested: what counts as timed, and exactly
+// when each phase and each sound happens. The card and the sounds themselves
+// are in components/exercise-timer.js.
+
+const UNIT = '(s|sec|secs|second|seconds|min|mins|minute|minutes)';
+// "30s hard / 60s easy": a hard effort and an easy one, back and forth.
+const INTERVAL = new RegExp(`^\\s*(\\d+)\\s*${UNIT}\\s*(?:hard|on|work)\\s*/\\s*(\\d+)\\s*${UNIT}\\s*(?:easy|off|rest)\\b`, 'i');
+const TIMED = new RegExp(`^\\s*(\\d+)(?:\\s*[–—-]\\s*(\\d+))?\\s*${UNIT}\\b(.*)$`, 'i');
+
+/**
+ * Reads a reps prescription. Returns null unless it is a time.
+ *   "20s"        → { seconds: 20, perSide: false }
+ *   "20s ea"     → { seconds: 20, perSide: true }   (also "20s/ea", "20s each side", "20s per side")
+ *   "30–45s ea"  → { seconds: 45, low: 30, perSide: true }   a range runs to its top end
+ *   "3 min"      → { seconds: 180, perSide: false }
+ *   "10s ea angle" → { seconds: 10, perSide: false }  "each" of something other than a side: one run per tap
+ *   "5 breaths", "8ea", "10yd" → null
+ *   "30s hard / 60s easy" → { seconds: 30, perSide: false, interval: { work: 30, easy: 60 } }
+ *                          (also "on / off" and "work / rest"): see intervalPlan()
+ */
+function parseTimedReps(reps) {
+  const iv = INTERVAL.exec(String(reps ?? ''));
+  if (iv) {
+    const secs = (n, unit) => parseInt(n, 10) * (/^m/i.test(unit) ? 60 : 1);
+    const work = secs(iv[1], iv[2]), easy = secs(iv[3], iv[4]);
+    if (work > 0 && easy > 0 && work <= 3600 && easy <= 3600) return { seconds: work, perSide: false, interval: { work, easy } };
+  }
+  const m = TIMED.exec(String(reps ?? ''));
+  if (!m) return null;
+  const per = /^m/i.test(m[3]) ? 60 : 1;
+  const a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : null;
+  const seconds = (b != null && b > a ? b : a) * per;
+  if (!(seconds > 0) || seconds > 3600) return null;
+  const rest = m[4].trim().toLowerCase();
+  const perSide = /^(\/\s*)?(ea|each)(\s+(side|leg|arm))?\.?$/.test(rest) || /^per\s+(side|leg|arm)\.?$/.test(rest);
+  const out = { seconds, perSide };
+  if (b != null && b > a) out.low = a * per;
+  return out;
+}
+
+const TIMER_READY_SEC = 3;    // get into position
+// Change sides. Was 5; Mike (Program B feedback, Dec 4 2026): "in between
+// switching sides, it only gives you five seconds to switch. Maybe we should
+// bump that to 10?" Anthony, Dec 5: build it as 10.
+const TIMER_SWITCH_SEC = 10;
+const TIMER_WARN_SEC = 3;     // "almost done" beeps
+
+/**
+ * The whole run, in seconds from the tap on Start.
+ *   phases: [{ kind: 'ready' | 'work' | 'switch', start, end, side? }]
+ *   tones:  [{ at, kind: 'count' | 'go' | 'switch' | 'finish' }]
+ *
+ * As Anthony described it: a race-style 3, 2, 1 and a ding as the timer
+ * starts; a 3, 2, 1 as it is about to end; a finishing chime. A per-side
+ * exercise does that for one side, gives a short "switch sides" countdown,
+ * and repeats, with the finishing chime only at the very end.
+ */
+function timerPlan({ seconds, perSide = false }) {
+  const phases = [], tones = [];
+  let t = 0;
+  const countIn = (kind, dur) => {
+    phases.push({ kind, start: t, end: t + dur });
+    for (let k = Math.min(3, dur); k >= 1; k--) tones.push({ at: t + dur - k, kind: 'count' });
+    t += dur;
+    tones.push({ at: t, kind: 'go' });
+  };
+  const work = (side, last) => {
+    phases.push({ kind: 'work', start: t, end: t + seconds, ...(side ? { side } : {}) });
+    // Only when there is room after the start ding for them to mean "almost done".
+    if (seconds > TIMER_WARN_SEC + 1) for (let k = TIMER_WARN_SEC; k >= 1; k--) tones.push({ at: t + seconds - k, kind: 'count' });
+    t += seconds;
+    tones.push({ at: t, kind: last ? 'finish' : 'switch' });
+  };
+  countIn('ready', TIMER_READY_SEC);
+  if (perSide) { work(1, false); countIn('switch', TIMER_SWITCH_SEC); work(2, true); }
+  else work(null, true);
+  return { phases, tones, total: t };
+}
+
+/**
+ * A hard / easy interval block, run from one tap on Start (Mike, Dec 4 2026:
+ * "can we have the Easy/Rest set countdown begin immediately after the working
+ * set is finished? So a timer for both on and off, alternating").
+ *
+ *   rounds     how many rounds this run covers
+ *   firstRound the number of its first round (5 when rounds 1-4 are already
+ *              done), so a block stopped part-way picks up where it left off
+ *
+ * Get ready, then hard → easy → hard → easy … The last hard effort ends the
+ * block with the finishing chime; there is no easy period after it (the
+ * cool-down is next). Same sounds as the other timers: 3, 2, 1 before every
+ * change, the ding when a hard effort starts, two quick beeps when it turns
+ * easy.
+ *   phases: [{ kind: 'ready' | 'work' | 'easy', start, end, round? }]
+ */
+function intervalPlan({ work, easy, rounds = 1, firstRound = 1 }) {
+  const phases = [], tones = [];
+  let t = 0;
+  const warn = (dur) => { if (dur > TIMER_WARN_SEC + 1) for (let k = TIMER_WARN_SEC; k >= 1; k--) tones.push({ at: t + dur - k, kind: 'count' }); };
+  phases.push({ kind: 'ready', start: 0, end: TIMER_READY_SEC });
+  for (let k = TIMER_READY_SEC; k >= 1; k--) tones.push({ at: TIMER_READY_SEC - k, kind: 'count' });
+  t = TIMER_READY_SEC;
+  const n = Math.max(1, rounds);
+  for (let i = 0; i < n; i++) {
+    const round = firstRound + i, last = i === n - 1;
+    tones.push({ at: t, kind: 'go' });
+    phases.push({ kind: 'work', start: t, end: t + work, round });
+    warn(work);
+    t += work;
+    if (last) { tones.push({ at: t, kind: 'finish' }); break; }
+    tones.push({ at: t, kind: 'switch' });
+    phases.push({ kind: 'easy', start: t, end: t + easy, round });
+    warn(easy);
+    t += easy;
+  }
+  return { phases, tones, total: t };
+}
+
+/** Rounds whose hard effort is finished, `elapsed` seconds into an interval run. */
+function intervalRoundsDone(plan, elapsed) {
+  return plan.phases.filter(p => p.kind === 'work' && elapsed >= p.end).length;
+}
+
+/** Where a run is, `elapsed` seconds after Start. */
+function timerAt(plan, elapsed) {
+  if (elapsed >= plan.total) return { done: true };
+  const phase = plan.phases.find(p => elapsed >= p.start && elapsed < p.end) || plan.phases[0];
+  const left = phase.end - elapsed;
+  return { done: false, phase, left, shown: Math.max(1, Math.ceil(left - 1e-6)), fraction: 1 - left / (phase.end - phase.start) };
+}
+
+return {parseTimedReps,TIMER_READY_SEC,TIMER_SWITCH_SEC,TIMER_WARN_SEC,timerPlan,intervalPlan,intervalRoundsDone,timerAt};
+})();
+const timerSound=(()=>{
+const {isNative}=native;
+// Timer sounds: the rest timer's chime and the exercise timer's beeps.
+//
+// Anthony, Dec 3, 2026: "I used the timer this morning with headphones in and
+// couldn't hear the timer. I shouldn't have to do anything different, the
+// timer should automatically have sound." Sound is the natural state, with a
+// switch to turn it off.
+//
+// Why it could not be heard:
+//   - the chime was two soft tones, a third of a second in all, at the same
+//     level as the music;
+//   - it played in the web 'ambient' audio session, which is silent whenever
+//     the ringer switch is on silent. The web has no session that is both
+//     heard on silent and leaves the music playing ('playback' pauses it:
+//     "whenever I check off a set my music cuts out", Nov 19);
+//   - a locked phone pauses the page, so nothing played at all.
+//
+// So, in the iPhone app the sounds are played by the app itself
+// (TimerSoundPlugin in ios/App/App/SceneDelegate.swift): heard on silent,
+// over music, in headphones, and the music keeps playing. The end-of-rest
+// chime lowers the music for a moment. When the app is not on screen, a
+// notification with a sound is set for the moment the rest ends
+// (scheduleRestAlert). On the website the sounds still use Web Audio.
+
+
+// ── On / off ──────────────────────────────────────────────────────────────
+// Per device, default on. Off silences the sounds; the timers still run and
+// still buzz.
+const PREF_KEY = 'champ.timerSound.v1';
+function timerSoundOn() { try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch { return true; } }
+function setTimerSoundOn(on) { try { localStorage.setItem(PREF_KEY, on ? 'on' : 'off'); } catch {} }
+
+// ── The sounds ────────────────────────────────────────────────────────────
+// Each is a list of notes: f (Hz), at (seconds from the sound's start), len
+// (seconds), vol (0–1). One definition for both the app and the website.
+const n = (f, at, len, vol) => ({ f, at, len, vol });
+const TIMER_SOUNDS = {
+  // Exercise timer.
+  count:  [n(660, 0, 0.16, 0.7)],                                            // the 3, 2, 1
+  go:     [n(1320, 0, 0.9, 0.8), n(2640, 0, 0.5, 0.2)],                      // started
+  switch: [n(880, 0, 0.16, 0.7), n(880, 0.2, 0.16, 0.7)],                    // change sides
+  finish: [1047, 1319, 1568].flatMap((f, i) => [n(f, i * 0.2, 0.9, 0.7), n(f * 2, i * 0.2, 0.4, 0.18)]),
+  // Rest timer: a tick on each of the last three seconds, then a rising
+  // three-note chime played twice (it was two short tones).
+  restTick: [n(660, 0, 0.12, 0.55)],
+  restDone: [0, 0.75].flatMap(d => [880, 1175, 1568].flatMap((f, i) => [n(f, d + i * 0.16, 0.5, 0.85), n(f * 2, d + i * 0.16, 0.25, 0.2)])),
+};
+const lengthOf = notes => Math.max(...notes.map(x => x.at + x.len));
+/** Seconds a sound lasts. */
+function timerSoundLength(kind) { return lengthOf(TIMER_SOUNDS[kind] || [n(0, 0, 0, 0)]); }
+
+// ── Playing them ──────────────────────────────────────────────────────────
+let batch = 0;
+// True once the app has taken a run of sounds to play itself (app builds from
+// Dec 5 2026 on). The end-of-rest notification then stays silent: the app's
+// own chime plays, and the two would sound together.
+let scheduledByApp = false;
+/** True when the app plays the timer sounds itself, on screen or not. */
+function appPlaysTimerSounds() { return scheduledByApp; }
+function cap() { return (typeof window !== 'undefined' && window.Capacitor) || null; }
+let nativePlugin;
+/** The app's own sound player, or null on the website (and in an older build without it). */
+function nativePlayer() {
+  if (nativePlugin !== undefined) return nativePlugin;
+  nativePlugin = null;
+  try {
+    const c = cap();
+    if (isNative() && c && (c.isPluginAvailable?.('TimerSound') ?? !!c.Plugins?.TimerSound)) {
+      nativePlugin = c.Plugins?.TimerSound || c.registerPlugin?.('TimerSound') || null;
+    }
+  } catch { nativePlugin = null; }
+  return nativePlugin;
+}
+/** Test seam. */
+function _resetTimerSound() { nativePlugin = undefined; audio = null; scheduledByApp = false; }
+
+let audio = null;
+/** Call from a tap, so the website is allowed to play the sounds later. Mixes with music (see top). */
+function primeTimerSound() {
+  if (nativePlayer()) return;
+  webPrime();
+}
+function webPrime() {
+  try { const s = navigator.audioSession; if (s && s.type !== 'ambient') s.type = 'ambient'; } catch {}
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch { audio = null; }
+}
+
+/**
+ * Play cues: [{ kind, at, duck }] with `at` in seconds from now (default 0).
+ * `duck` lowers the athlete's music while the sound plays (app only); set it
+ * for all the cues in the options, or on one cue.
+ * Returns { stop() } to cut it short. Does nothing when sounds are off.
+ */
+function playTimerSounds(cues, { duck = false } = {}) {
+  const list = (cues || []).filter(c => TIMER_SOUNDS[c.kind]);
+  if (!timerSoundOn() || !list.length) return { stop() {} };
+  const player = nativePlayer();
+  if (player) {
+    // The whole run goes to the app at once, so it plays on time even when
+    // another app is in front or the phone is locked (Anthony, Dec 5 2026:
+    // "if im in another app, answering a text for example, having the audio
+    // cue may bring me back to the workout immediately"). Each cue is still a
+    // short sound of its own, so the music is not held down for a whole timer.
+    const id = `t${++batch}`;
+    let timers = [], stopped = false;
+    // An app build from before Dec 5 has no schedule(): one call per cue, at
+    // its moment, from the page (only while the app is on screen).
+    // If the app's player refuses a sound, the page plays it instead: quieter
+    // and silent on silent, but never nothing.
+    const perCue = () => list.map(c => setTimeout(() => {
+      const viaPage = () => { nativePlugin = null; playTimerSounds([{ kind: c.kind }]); };
+      try { Promise.resolve(player.play({ notes: TIMER_SOUNDS[c.kind], duck: c.duck ?? duck })).catch(viaPage); } catch { viaPage(); }
+    }, Math.max(0, (c.at || 0) * 1000)));
+    if (typeof player.schedule === 'function') {
+      Promise.resolve(player.schedule({ id, cues: list.map(c => ({ at: c.at || 0, notes: TIMER_SOUNDS[c.kind], duck: c.duck ?? duck })) }))
+        .then(() => { scheduledByApp = true; })
+        // A refusal comes back within milliseconds, so the cues are still on time.
+        .catch(() => { if (!stopped) timers = perCue(); });
+    } else timers = perCue();
+    return { stop() {
+      stopped = true;
+      timers.forEach(clearTimeout);
+      try { Promise.resolve(player.cancel?.({ id })).catch(() => {}); } catch {}
+      try { Promise.resolve(player.stop()).catch(() => {}); } catch {}
+    } };
+  }
+  webPrime();
+  if (!audio) return { stop() {} };
+  let master = null;
+  try {
+    master = audio.createGain();
+    master.connect(audio.destination);
+    const t0 = audio.currentTime + 0.05;
+    for (const c of list) {
+      for (const note of TIMER_SOUNDS[c.kind]) {
+        const at = t0 + (c.at || 0) + note.at;
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = note.f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(note.vol, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + note.len);
+        o.connect(g).connect(master);
+        o.start(at); o.stop(at + note.len + 0.03);
+      }
+    }
+  } catch { master = null; }
+  return { stop() { try { master?.gain?.cancelScheduledValues?.(0); master?.disconnect(); } catch {} master = null; } };
+}
+
+// ── When the app is not on screen: a notification at the end of the rest ───
+// The page is paused once the phone is locked or another app is in front, so
+// it cannot chime. A notification set for the moment the rest ends can. It is
+// not shown while the app is on screen (`foreground: false`): the chime above
+// covers that. iPhone rule: a notification makes no sound with the ringer on
+// silent or in a Focus; it buzzes and shows on the lock screen.
+const REST_ALERT_ID = 7301;
+let restAlertFor = 0, askedPermission = false;
+function notifications() { try { return isNative() ? (cap()?.Plugins?.LocalNotifications || null) : null; } catch { return null; } }
+
+/** What is sent to the notifications plugin for a rest ending at `until` (epoch ms). */
+function restAlert(until, nextLabel = '', soundOn = timerSoundOn() && !scheduledByApp) {
+  return {
+    id: REST_ALERT_ID,
+    title: 'Rest is up',
+    body: nextLabel ? `Next: ${nextLabel}` : 'Time for your next set.',
+    schedule: { at: new Date(until), allowWhileIdle: true },
+    foreground: false,
+    ...(soundOn ? { sound: 'default' } : {}),
+  };
+}
+
+/** Set (or move) the end-of-rest notification. Safe to call on every repaint. */
+async function scheduleRestAlert(until, nextLabel = '') {
+  const plugin = notifications();
+  if (!plugin || !(until > Date.now() + 1500) || restAlertFor === until) return false;
+  restAlertFor = until;
+  try {
+    let perm = await plugin.checkPermissions();
+    if (perm?.display !== 'granted' && !askedPermission && perm?.display !== 'denied') {
+      askedPermission = true;
+      perm = await plugin.requestPermissions();
+    }
+    if (perm?.display !== 'granted') return false;
+    if (restAlertFor !== until) return false;   // moved or cancelled while asking
+    await plugin.cancel({ notifications: [{ id: REST_ALERT_ID }] }).catch(() => {});
+    await plugin.schedule({ notifications: [restAlert(until, nextLabel)] });
+    return true;
+  } catch { return false; }
+}
+
+/** Take the end-of-rest notification away (rest skipped, finished on screen, or the bar closed). */
+async function cancelRestAlert() {
+  const plugin = notifications();
+  if (!restAlertFor && !plugin) return;
+  restAlertFor = 0;
+  try { await plugin?.cancel({ notifications: [{ id: REST_ALERT_ID }] }); } catch {}
+}
+
+// ── The rest timer on the lock screen (a Live Activity) ───────────────────
+// A beta tester (Dec 2, 2026): "Would be cool if I could see the rest timer
+// in between sets on my lock screen so I don't need the phone unlocked."
+// The app shows a countdown on the lock screen and in the Dynamic Island
+// (RestActivityPlugin + the RestTimerWidget extension). The system draws the
+// countdown itself, so it keeps counting with the phone locked and turns to
+// "Rest is up" at the end. Needs iOS 16.2; does nothing elsewhere.
+let lockScreenFor = 0;
+function restActivity() {
+  try {
+    const c = cap();
+    if (!isNative() || !c) return null;
+    if (c.isPluginAvailable && !c.isPluginAvailable('RestActivity')) return null;
+    return c.Plugins?.RestActivity || c.registerPlugin?.('RestActivity') || null;
+  } catch { return null; }
+}
+
+/** Show (or move) the lock screen countdown for a rest ending at `until` (epoch ms). Safe on every repaint. */
+async function showRestOnLockScreen(until, totalSeconds = 0, nextLabel = '') {
+  const plugin = restActivity();
+  if (!plugin || !(until > Date.now() + 1500) || lockScreenFor === until) return false;
+  lockScreenFor = until;
+  try { return !!(await plugin.start({ endsAt: until, total: Math.max(0, Number(totalSeconds) || 0), next: nextLabel || '' }))?.started; }
+  catch { return false; }
+}
+
+/**
+ * An interval timer on the lock screen and in the Dynamic Island (Anthony,
+ * Dec 5 2026). phases: [{ startsAt, endsAt, title, short, next }] in epoch ms.
+ * The app swaps each phase in at its start time, phone locked or not, and
+ * takes it off a little after the last one. Needs an app build from Dec 5 on.
+ */
+async function showIntervalOnLockScreen(phases, { doneTitle = 'DONE', doneShort = 'Done', endAfter = 20 } = {}) {
+  const plugin = restActivity();
+  if (!plugin || typeof plugin.schedule !== 'function' || !phases?.length) return false;
+  lockScreenFor = phases[phases.length - 1].endsAt;
+  try { return !!(await plugin.schedule({ phases, doneTitle, doneShort, endAfter }))?.started; }
+  catch { return false; }
+}
+
+/** Take the countdown off the lock screen (rest skipped, over, or the session finished). */
+async function clearRestOnLockScreen() {
+  if (!lockScreenFor) return;
+  lockScreenFor = 0;
+  try { await restActivity()?.end(); } catch {}
+}
+
+
+return {timerSoundOn,setTimerSoundOn,TIMER_SOUNDS,timerSoundLength,appPlaysTimerSounds,_resetTimerSound,primeTimerSound,playTimerSounds,restAlert,scheduleRestAlert,cancelRestAlert,showRestOnLockScreen,showIntervalOnLockScreen,clearRestOnLockScreen};
+})();
+const exerciseTimer=(()=>{
+const {el}=util;
+const {haptic}=native;
+const {timerPlan, timerAt, intervalPlan, intervalRoundsDone}=timedReps;
+const {primeTimerSound, playTimerSounds, timerSoundOn, showIntervalOnLockScreen, clearRestOnLockScreen}=timerSound;
+// Timer card for time-based exercises ("2 × 20s"). Logic and timings are in
+// programs/timed-reps.js; this file is the card and the sounds.
+//
+// Sound. Every beep for the whole run is set up at the moment Start is
+// tapped, so the beeps stay on time even if the page is busy or the athlete
+// has walked away from the phone. The sounds themselves, and how they are
+// heard on silent and over music in the app, are in timer-sound.js:
+//   count  — short low beep (the 3, 2, 1)
+//   go     — one higher, ringing ding: the timer has started
+//   switch — two quick beeps: change sides
+//   finish — rising three-note chime: done (lowers the music for a moment)
+
+
+
+
+
+const fmt = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s));
+// A length in words, the way the program writes it: "30s", "75s", "2 min".
+const dur = (s) => (s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s}s`);
+
+/**
+ * createExerciseTimer({ seconds, perSide, low, sets, setsDone, dose, interval, onRound })
+ * → { el, stop() }. Call stop() when the page is left.
+ *
+ * interval { work, easy }: a hard / easy block ("8 × 30s hard / 60s easy").
+ * One tap on Start runs every round that is left, hard then easy, back and
+ * forth (Mike, Dec 4 2026). onRound(n) is called as each round's hard effort
+ * finishes, so the page can check that set off; stopping part-way keeps the
+ * rounds already done.
+ */
+// TJ app change: `unit` names what each run is ("Set" by default; "Hold" for a 5-second hold done 5 times).
+function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, setsDone = 0, dose = '', interval = null, onRound = null, name = '', unit = 'Set' }) {
+  let plan = interval ? null : timerPlan({ seconds, perSide });
+  let startedAt = 0, tick = null, playing = null, wakeLock = null, lastPhase = null;
+  let round = Math.min(sets, Math.max(1, setsDone + 1));   // which set the next run is
+  if (interval && setsDone >= sets) round = sets + 1;       // every round already done
+  let runFirst = round, counted = 0;                        // interval run: its first round, rounds reported so far
+
+  const kicker = el('div', { class: 'ex-timer-kicker' });
+  const clock = el('div', { class: 'ex-timer-clock', role: 'timer', 'aria-live': 'off' });
+  const fill = el('div', { class: 'ex-timer-fill' });
+  const hint = el('div', { class: 'ex-timer-hint' });
+  const btn = el('button', { type: 'button', class: 'btn primary ex-timer-btn' });
+  const card = el('div', { class: 'wt-card ex-timer' },
+    el('div', { class: 'wt-head' },
+      el('div', {}, el('div', { class: 'section-label', style: 'padding:0;' }, 'Timer'), el('div', { class: 'wt-sub' }, dose))),
+    el('div', { class: 'ex-timer-face' }, kicker, clock),
+    el('div', { class: 'ex-timer-track' }, fill),
+    btn, hint);
+
+  const silence = () => { playing?.stop(); playing = null; };
+  const release = () => { try { wakeLock?.release(); } catch {} wakeLock = null; };
+  const running = () => tick != null;
+
+  function idle(finished) {
+    clearInterval(tick); tick = null; lastPhase = null;
+    release();
+    card.dataset.state = finished ? 'done' : 'idle';
+    kicker.textContent = interval ? (round > sets ? 'Done' : `Round ${round} of ${sets}`)
+      : finished ? 'Done' : `${unit} ${round} of ${sets}`;
+    clock.textContent = fmt(seconds);
+    fill.style.width = finished ? '100%' : '0%';
+    btn.textContent = interval ? (round > sets ? 'Go again' : round > 1 ? `Start from round ${round}` : 'Start timer')
+      : finished ? (round <= sets ? `Start ${unit.toLowerCase()} ${round}` : 'Go again') : 'Start timer';
+    btn.className = 'btn primary ex-timer-btn';
+    hint.textContent = interval ? [
+      `${dur(interval.work)} hard, ${dur(interval.easy)} easy. One tap runs every round.`,
+      timerSoundOn() ? null : 'Sound is off.',
+    ].filter(Boolean).join(' ') : [
+      `3 second countdown, then ${fmt(seconds)}${seconds >= 60 ? '' : ' seconds'}${perSide ? ' each side' : ''}.`,
+      low ? `Prescribed ${fmt(low)} to ${fmt(seconds)}: stop any time after ${fmt(low)}.` : null,
+      timerSoundOn() ? null : 'Sound is off.',
+    ].filter(Boolean).join(' ');
+  }
+
+  // Interval run: tell the page about each round as its hard effort finishes.
+  function reportRounds(elapsed) {
+    const doneNow = intervalRoundsDone(plan, elapsed);
+    while (counted < doneNow) {
+      counted += 1;
+      round = runFirst + counted;
+      try { onRound?.(round - 1); } catch (err) { console.warn('interval round not saved', err); }
+    }
+  }
+
+  function paint() {
+    const elapsed = (Date.now() - startedAt) / 1000;
+    const now = timerAt(plan, elapsed);
+    if (interval) reportRounds(elapsed);
+    if (now.done) {
+      haptic('success');
+      try { navigator.vibrate?.([200, 100, 200]); } catch {}
+      if (!interval) round = round >= sets ? sets + 1 : round + 1;
+      idle(true);
+      return;
+    }
+    const p = now.phase;
+    if (p !== lastPhase) {
+      if (lastPhase && (p.kind === 'work' || p.kind === 'easy')) haptic('medium');
+      lastPhase = p;
+      card.dataset.state = p.kind;
+      kicker.textContent = p.kind === 'ready' ? 'Get ready'
+        : p.kind === 'switch' ? 'Switch sides'
+        : interval ? `Round ${p.round} of ${sets} · ${p.kind === 'easy' ? 'Easy' : 'Hard'}`
+        : p.side ? `Go · side ${p.side} of 2` : 'Go';
+    }
+    clock.textContent = fmt(now.shown);
+    fill.style.width = `${p.kind === 'work' || p.kind === 'easy' ? Math.min(100, now.fraction * 100) : 0}%`;
+  }
+
+  function start() {
+    primeTimerSound();
+    silence();
+    if (interval) {
+      if (round > sets) round = 1;   // "Go again"
+      runFirst = round; counted = 0;
+      plan = intervalPlan({ work: interval.work, easy: interval.easy, rounds: sets - round + 1, firstRound: round });
+    }
+    // The finishing chime lowers the music; the beeps play over it.
+    playing = playTimerSounds(plan.tones.map(t => ({ kind: t.kind, at: t.at, duck: t.kind === 'finish' })));
+    startedAt = Date.now() + 50;
+    // An interval block also counts down on the lock screen and in the
+    // Dynamic Island, hard and easy in turn (Anthony, Dec 5 2026).
+    if (interval) {
+      showIntervalOnLockScreen(plan.phases.map(p => ({
+        startsAt: startedAt + p.start * 1000, endsAt: startedAt + p.end * 1000, next: name || dose,
+        title: p.kind === 'ready' ? 'GET READY' : `${p.kind === 'easy' ? 'EASY' : 'HARD'} · ROUND ${p.round} OF ${sets}`,
+        short: p.kind === 'ready' ? 'Ready' : p.kind === 'easy' ? 'Easy' : 'Hard',
+      })));
+    }
+    haptic('light');
+    try { navigator.wakeLock?.request('screen').then(w => { if (running()) wakeLock = w; else w.release(); }).catch(() => {}); } catch {}
+    btn.textContent = 'Stop';
+    btn.className = 'btn secondary ex-timer-btn';
+    if (!interval && round > sets) round = sets;
+    clearInterval(tick);
+    tick = setInterval(paint, 100);
+    paint();
+  }
+
+  function stop() {
+    silence();
+    if (interval) clearRestOnLockScreen();
+    if (running()) idle(false);
+    else release();
+  }
+
+  btn.addEventListener('click', () => (running() ? stop() : start()));
+  idle(false);
+  return { el: card, stop };
+}
+
+return {createExerciseTimer};
+})();
+const restBar=(()=>{
+const {el}=util;
+const {haptic}=native;
+const {runTips}=tips;
+const {primeTimerSound, playTimerSounds, scheduleRestAlert, cancelRestAlert, showRestOnLockScreen, clearRestOnLockScreen}=timerSound;
+// Rest timer bar for the workout day (mockup: "Rest Timer Mockup" canvas).
+// Fixed above the bottom nav in the start-bar's slot (the start bar hides
+// inside a workout). Three faces:
+//   now     — "Now · Set 2 of 3" + exercise + [Set done]
+//   resting — countdown, draining bar, −15s / +15s / Skip rest
+//   finished— all sets logged → [Finish & log weights]
+// A finished rest turns the "now" face green ("Rest's up — go"), chimes,
+// and vibrates where the browser allows (not iPhone Safari). The last three
+// seconds tick. The sounds, and the notification that covers a locked phone,
+// are in timer-sound.js.
+//
+// The countdown lives on the workout record (rest.until, epoch ms) so it
+// survives re-renders, navigating away and back, and a locked screen.
+// The screen is kept awake while the bar is up (Wake Lock, where supported).
+
+
+
+
+
+// The rest is over, skipped, or switched off: no notification, nothing on the lock screen.
+function restOver() { cancelRestAlert(); clearRestOnLockScreen(); }
+// Skipped or moved: the sounds still to come are dropped.
+function dropRestSounds() { restSounds?.stop(); restSounds = null; soundsFor = 0; }
+
+// The rest's sounds, all set when the rest starts (Dec 5 2026): the app plays
+// them at their moment even with another app in front or the phone locked.
+let restSounds = null, soundsFor = 0;
+function scheduleRestSounds(state) {
+  if (soundsFor === state.until) return;
+  dropRestSounds();
+  const left = (state.until - Date.now()) / 1000;
+  if (!(left > 0.5)) return;
+  soundsFor = state.until;
+  const cues = [];
+  // A tick on each of the last three seconds (not on a rest too short to need it).
+  if (state.total >= 10) for (let k = 3; k >= 1; k--) if (left - k > 0.3) cues.push({ kind: 'restTick', at: left - k });
+  cues.push({ kind: 'restDone', at: left, duck: true });
+  restSounds = playTimerSounds(cues);
+}
+
+let barEl = null;
+// Motion (Dec 5, 2026): the bar slides up when it appears and down when it
+// goes; a change of face (now → resting → go) dissolves; the clock's digits
+// roll. `faceUp` is the face on show, `leaving` the copy sliding away.
+let faceUp = null;
+let leaving = null;
+function settle(bar, face) {
+  try {
+    // Hidden and shown again in the same breath (moving between the workout
+    // and an exercise page): the bar never left, so it does not slide back in.
+    const stayed = Boolean(leaving);
+    if (leaving) { leaving.node.remove(); faceUp = leaving.face; leaving = null; }
+    const card = bar.firstChild;
+    if (card?.classList) {
+      if (faceUp == null && !stayed) card.classList.add('enter');
+      else if (faceUp !== face) card.classList.add('swap');
+    }
+  } catch { /* the bar is drawn either way */ }
+  faceUp = face;
+}
+// The clock as one box per character, so a digit that changes can roll in.
+function paintClock(clock, text) {
+  if (clock._text === text) return;
+  const old = clock._text || '';
+  clock._text = text;
+  if (!clock._cells || old.length !== text.length) {
+    clock.innerHTML = '';
+    clock._cells = [...text].map(ch => el('span', { class: 'rest-digit' }, ch));
+    clock.append(...clock._cells);
+    return;
+  }
+  [...text].forEach((ch, i) => {
+    if (old[i] === ch) return;
+    const cell = clock._cells[i];
+    cell.textContent = ch;
+    try { cell.animate?.([{ transform: 'translateY(-38%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.32,.72,0,1)' }); } catch { /* noop */ }
+  });
+}
+let tick = null;
+let wakeLock = null;
+let lastUntil = 0;
+
+// Rest timer on/off: a per-device choice the athlete makes on the workout
+// screen (some people find a countdown overwhelming). Default on. Read by the
+// workout screen and the exercise page, so both follow the same switch.
+const REST_PREF_KEY = 'champ.restTimer.v1';
+function restTimerOn() { try { return localStorage.getItem(REST_PREF_KEY) !== 'off'; } catch { return true; } }
+function setRestTimerOn(on) { try { localStorage.setItem(REST_PREF_KEY, on ? 'on' : 'off'); } catch {} if (!on) { dropRestSounds(); restOver(); } }
+
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function ensureEl() {
+  if (barEl && document.body.contains(barEl)) return barEl;
+  barEl = el('div', { id: 'rest-bar', class: 'rest-bar', role: 'region', 'aria-label': 'Rest timer' });
+  document.body.appendChild(barEl);
+  return barEl;
+}
+
+/** Call from a user gesture (a tap) so the browser lets us play the chime later. */
+function primeRestAudio() { primeTimerSound(); }
+
+// The end-of-rest chime is set with the rest (scheduleRestSounds, above): in
+// the app it is heard on silent and over music, and lowers the music for the
+// moment it plays (timer-sound.js). At the end the phone also buzzes.
+function buzz() {
+  try { navigator.vibrate?.([200, 100, 200]); } catch {}
+}
+
+async function keepAwake() {
+  try { if (!wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener?.('release', () => { wakeLock = null; }); } } catch { wakeLock = null; }
+}
+function onVisible() { if (document.visibilityState === 'visible' && barEl && !barEl.hidden) keepAwake(); }
+
+/**
+ * state = {
+ *   mode: 'now' | 'resting' | 'finished',
+ *   kicker, title, sub,           // now
+ *   restDone,                     // now: green "rest's up" face
+ *   until, total, nextLabel,      // resting
+ *   onSetDone, onAdjust(sec), onSkip, onRestEnd, onFinish,
+ * }
+ */
+function showRestBar(state) {
+  const bar = ensureEl();
+  clearInterval(tick); tick = null;
+  bar.hidden = false;
+  bar.innerHTML = '';
+  document.body.classList.add('has-rest-bar');
+  keepAwake();
+  document.removeEventListener('visibilitychange', onVisible);
+  document.addEventListener('visibilitychange', onVisible);
+
+  if (state.mode === 'resting') {
+    const clock = el('div', { class: 'rest-bar-clock', 'aria-live': 'off' }, '0:00');
+    const fill = el('div', { class: 'rest-bar-fill' });
+    const btn = (label, cls, onclick) => el('button', { type: 'button', class: `rest-bar-btn ${cls}`, onclick }, label);
+    bar.append(el('div', { class: 'rest-bar-card' },
+      el('div', { class: 'rest-bar-top' },
+        el('div', { class: 'rest-bar-text' },
+          el('div', { class: 'rest-bar-kicker rest' }, 'Rest'),
+          el('div', { class: 'rest-bar-sub' }, 'Up next'),
+          el('div', { class: 'rest-bar-next' }, state.nextLabel || ''),
+        ),
+        clock,
+      ),
+      el('div', { class: 'rest-bar-track' }, fill),
+      el('div', { class: 'rest-bar-actions' },
+        btn('−15s', 'ghost', () => state.onAdjust(-15)),
+        btn('+15s', 'ghost', () => state.onAdjust(15)),
+        // Skipped: the chime set for the end of this rest must not play
+        // (Anthony, Dec 7 2026, build 178: "Timer chimed even when I hit skip").
+        btn('Skip rest', 'light', () => { dropRestSounds(); restOver(); state.onSkip(); }),
+      ),
+    ));
+    runTips('rest');
+    const paint = () => {
+      const left = Math.max(0, Math.ceil((state.until - Date.now()) / 1000));
+      paintClock(clock, fmt(left));
+      fill.style.width = `${state.total ? Math.min(100, (left / state.total) * 100) : 0}%`;
+      if (left <= 0) {
+        clearInterval(tick); tick = null;
+        // The chime was set when the rest started and plays on its own; here
+        // only the buzz. Coming back long after the rest ended: no buzz either.
+        const justEnded = Date.now() - state.until < 4000;
+        if (lastUntil !== state.until) { lastUntil = state.until; if (justEnded) { buzz(); haptic('success'); } }
+        soundsFor = 0; restSounds = null;   // played (or playing): nothing to cancel
+        restOver();
+        state.onRestEnd();
+      }
+    };
+    // Phone locked or another app in front when the rest ends: the app still
+    // chimes, and a notification says so.
+    if (Date.now() < state.until) {
+      scheduleRestSounds(state);
+      scheduleRestAlert(state.until, state.nextLabel || '');
+      showRestOnLockScreen(state.until, state.total, state.nextLabel || '');   // and a countdown on the lock screen
+    }
+    paint();
+    settle(bar, 'resting');
+    if (Date.now() < state.until) tick = setInterval(paint, 250);
+    return;
+  }
+
+  // Not resting any more (skipped, done, or the session is finished).
+  dropRestSounds();
+  restOver();
+
+  if (state.mode === 'finished') {
+    bar.append(el('div', { class: 'rest-bar-card done' },
+      el('div', { class: 'rest-bar-text' },
+        el('div', { class: 'rest-bar-title' }, 'All sets done'),
+        el('div', { class: 'rest-bar-sub' }, 'Log the weights you used to finish the session.'),
+      ),
+      el('button', { type: 'button', class: 'rest-bar-btn primary', onclick: () => state.onFinish() }, 'Finish & log weights'),
+    ));
+    settle(bar, 'finished');
+    return;
+  }
+
+  bar.append(el('div', { class: `rest-bar-card${state.restDone ? ' go' : ''}` },
+    el('div', { class: 'rest-bar-text' },
+      el('div', { class: `rest-bar-kicker${state.restDone ? ' go' : state.partner ? ' partner' : ''}` }, state.kicker || ''),
+      el('div', { class: 'rest-bar-title' }, state.title || ''),
+      el('div', { class: 'rest-bar-sub' }, state.sub || ''),
+    ),
+    el('button', { type: 'button', class: 'rest-bar-btn primary', onclick: () => state.onSetDone() }, 'Set done'),
+  ));
+  settle(bar, state.restDone ? 'go' : 'now');
+}
+
+/**
+ * The rest on the workout record is gone (skipped, a set un-ticked, the timer
+ * switched off, the session finished): take the bar away AND drop the chime
+ * that was set for its end. hideRestBar alone leaves the chime in place,
+ * because it is also what a page calls when the athlete moves between the
+ * workout and an exercise while the rest keeps counting.
+ * A chime whose moment has already come is left to finish.
+ */
+function endRest() {
+  if (soundsFor > Date.now()) dropRestSounds();
+  else { soundsFor = 0; restSounds = null; }
+  restOver();
+  hideRestBar();
+}
+
+function hideRestBar() {
+  clearInterval(tick); tick = null;
+  // The bar itself goes at once (nothing waits on it); a still copy of it
+  // slides away. If the bar is shown again straight away, the copy is dropped
+  // and it looks as if it never left.
+  try {
+    if (leaving) { leaving.node.remove(); leaving = null; }
+    const card = barEl && !barEl.hidden ? barEl.firstChild : null;
+    if (card && typeof card.cloneNode === 'function' && faceUp != null) {
+      const node = el('div', { class: 'rest-bar leaving', 'aria-hidden': 'true' });
+      node.append(card.cloneNode(true));
+      document.body.appendChild(node);
+      const mine = { node, face: faceUp };
+      leaving = mine;
+      setTimeout(() => { node.remove(); if (leaving === mine) leaving = null; }, 260);
+    }
+  } catch { leaving = null; }
+  faceUp = null;
+  if (barEl) { barEl.hidden = true; barEl.innerHTML = ''; }
+  document.body.classList.remove('has-rest-bar');
+  document.removeEventListener('visibilitychange', onVisible);
+  try { wakeLock?.release(); } catch {}
+  wakeLock = null;
+}
+
+return {restTimerOn,setRestTimerOn,primeRestAudio,showRestBar,endRest,hideRestBar};
+})();
+return {...timedReps,...timerSound,...exerciseTimer,...restBar};
+})();
+window.ChampTimer=ChampTimer;
+// ===== end Champion timer =====
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -762,16 +1607,22 @@ function stage(){const c=Math.floor(daysPost()/7);return c<plyoStart()?'early':c
 const PNM=n=>n==='Throwing program'?(posP()?'Throwing and hitting':'Long toss'):n==='Return to play'?(progKeys().some(k=>k.endsWith('_bp'))?'Bullpens':'Return to games'):n;
 let RIBK=null;
 function tlSegs(home){const ph=!home&&RIBK&&RIBK!==PK?buildPH(RIBK,0):PH;return ph.map(p=>({n:p.n,s:p.s,w:p.w,c:p.c}))}
-function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;if(!W)return;
- const G=tlSegs(home),max=G[G.length-1].w[1],x=w=>w/max*W,wk=Math.min(max,daysPost()/7),narrow=W<520,fs=12,miss=[];let o='';
- G.forEach(g=>{const a=x(g.w[0]),b=x(g.w[1]),bw=Math.max(0,b-a-2);o+=`<rect x="${a}" y="34" width="${bw}" height="34" rx="3" fill="var(${g.c})"/>`;
-  const lab=bw-10>=g.n.length*fs*.54?g.n:bw-6>=(g.s||'').length*fs*.54?g.s:'';if(lab)o+=`<text x="${a+5}" y="56" font-size="${fs}" font-weight="600" fill="#fff">${esc(lab)}</text>`;else miss.push(g)});
- const step=[2,4,6,8,10,12,16,20,24,32].find(t=>t*W/max>=48)||40,tk=[0];for(let t=step;t<max;t+=step)if(x(t)>=70&&x(max)-x(t)>=58)tk.push(t);tk.push(max);
- tk.forEach(w=>o+=`<text x="${w===max?W-2:x(w)}" y="88" font-size="12" fill="var(--mute)" text-anchor="${w===0?'start':w===max?'end':'middle'}">${w===0?'Surgery':'Wk '+w}</text>`);
- const mx=Math.max(4,Math.min(W-4,x(wk)));
- if(S.profile&&(home||!RIBK||RIBK===PK))o+=`<g class="ribdot" style="transform:translateX(${mx}px)"><line x1="0" x2="0" y1="22" y2="74" stroke="var(--red)" stroke-width="3"/><circle cx="0" cy="18" r="7" fill="var(--red)"/><text y="10" font-size="12" font-weight="600" fill="var(--red)" text-anchor="${mx<40?'start':mx>W-40?'end':'middle'}">You</text></g>`;
- s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
- if(!home)$('#riblg').innerHTML=miss.map(g=>`<span><i style="background:var(${g.c})"></i>${esc(g.n)}</span>`).join('')}
+// Timeline: one equal block per phase so every phase can be read, week numbers on the block edges, names under the blocks.
+function drawRibbon(home){const box=$(home?'#ribbonh':'#ribbon'),s=box.querySelector('svg'),W=box.clientWidth;if(!W)return;
+ const G=tlSegs(home),n=G.length,gap=3,sw=(W-gap*(n-1))/n,X=i=>i*(sw+gap),wk=daysPost()/7,fs=12,cw=fs*.56;
+ const fitsOne=G.every(g=>g.n.length*cw<=sw-6),shortOne=G.every(g=>(g.s||g.n).length*cw<=sw-4),lab=g=>fitsOne?g.n:g.s||g.n,two=!fitsOne&&!shortOne;
+ const by=24,bh=26,ty=by+bh+16,ly=ty+20,H=(two?ly+16:ly)+5;let o='';
+ const ci=S.profile&&(home||!RIBK||RIBK===PK)?G.findIndex(g=>wk>=g.w[0]&&wk<g.w[1]):-1,cur=ci<0&&S.profile&&(home||!RIBK||RIBK===PK)&&wk>=G[n-1].w[0]?n-1:ci;
+ G.forEach((g,i)=>{const a=X(i);o+=`<rect x="${a.toFixed(1)}" y="${by}" width="${sw.toFixed(1)}" height="${bh}" rx="6" fill="var(${g.c})"${cur>=0&&i>cur?' opacity=".7"':''}/>`;
+  if(i===cur)o+=`<rect x="${(a-1.5).toFixed(1)}" y="${by-1.5}" width="${(sw+3).toFixed(1)}" height="${bh+3}" rx="7.5" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+  const y=two&&i%2?ly+16:ly;o+=`<text x="${(a+sw/2).toFixed(1)}" y="${y}" font-size="${fs}" font-weight="${i===cur?700:500}" fill="${i===cur?'var(--ink)':'var(--ink-2)'}" text-anchor="middle">${esc(lab(g))}</text>`});
+ // week numbers at each edge between blocks; the first says when it starts
+ G.forEach((g,i)=>{const x=i?X(i)-gap/2:0;o+=`<text x="${x.toFixed(1)}" y="${ty}" font-size="11" fill="var(--mute)" text-anchor="${i?'middle':'start'}">${i?g.w[0]:'Wk 0'}</text>`});
+ o+=`<text x="${W}" y="${ty}" font-size="11" fill="var(--mute)" text-anchor="end">${G[n-1].w[1]}+</text>`;
+ if(cur>=0){const g=G[cur],f=Math.max(0,Math.min(1,(wk-g.w[0])/(g.w[1]-g.w[0]))),mx=Math.max(6,Math.min(W-6,X(cur)+f*sw));
+  o+=`<g class="ribdot" style="transform:translateX(${mx.toFixed(1)}px)"><line x1="0" x2="0" y1="12" y2="${by+bh+3}" stroke="var(--red)" stroke-width="2.5"/><circle cx="0" cy="10" r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/></g>`;
+  const right=mx<W-40;o+=`<text x="${(right?mx+10:mx-10).toFixed(1)}" y="14" font-size="12" font-weight="700" fill="var(--red)" text-anchor="${right?'start':'end'}">You</text>`}
+ box.style.minHeight=H+4+'px';s.setAttribute('viewBox',`0 -2 ${W} ${H+2}`);s.style.height=H+4+'px';s.innerHTML=o;if(!home)$('#riblg').innerHTML=''}
 const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion should be back to normal by about week 8.</span>';
 function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=new Date();cut.setDate(cut.getDate()-7);const c=S.ci.find(x=>parseD(x.date)>=cut&&(x.pain>=3||x.f.includes('pinch')||x.f.includes('fall')));return c?'pain':''}
 function showDial(){const on=!!romWhy(),c=$('#dial').parentElement;c.hidden=!on;c.closest('.hero').classList.toggle('solo',!on)}
@@ -915,7 +1766,7 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
   <div class="exact"><button type="button" class="vidbtn" data-vid="${x.id}"><span class="play" aria-hidden="true"></span>${V?'Watch video':'Find a video'}</button><button type="button" class="hurts" id="exhurt">This hurts</button></div>
   ${ss?`<div class="sstiles">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]);return `<button type="button" class="sst${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}"><b>${qi}</b><span>${esc(q[1])}</span></button>`}).join('')}</div>`:''}
   ${x.sets>1?`<div class="setrow"><h3>Set ${x.set} of ${x.sets}</h3><div class="setdots">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}">${setsDone(x.id)>k&&k+1!==x.set?'✓':k+1}</span>`).join('')}</div></div>`:''}
-  ${wtOK(x.e)?wtCard(x):''}${tMin(e)?tCard(x):''}${e[3]?`<div class="card exhow"><p class="eyebrow">How to do it</p><p style="margin:var(--s2) 0 0">${esc(e[3])}</p></div>`:''}`;tTick();
+  ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}${e[3]?`<div class="card exhow"><p class="eyebrow">How to do it</p><p style="margin:var(--s2) 0 0">${esc(e[3])}</p></div>`:''}`;tMount(x);
  const nx=EXS.slice(EXI+1).find(stepOpen);
  $('#exup').textContent=allDone?'Everything on today\'s plan is done.':nx?`Up next: ${nx.e[1]}${nx.sets>1?` · set ${nx.set}`:''}`:'Last one for today.';
  $('#exgo').textContent=allDone?'Back to today\'s plan':nx?'Next':'Finish';$('#exprev').hidden=EXI===0;
@@ -927,7 +1778,7 @@ $('#exgo').addEventListener('click',()=>{const x=EXS[EXI];if(!x||EXBUSY)return;i
  wtCommit(x);exMark(x.id,Math.max(setsDone(x.id),x.set));const ni=EXS.findIndex((q,i)=>i>EXI&&stepOpen(q)),fi=ni<0?EXS.findIndex(stepOpen):ni;
  if(fi<0){S.exAt=null;hepFinish();location.hash='plan';return}
  JUST={id:x.id,k:x.set-1};const same=EXS[fi].id===x.id; // next set of the same exercise: stay put and let the set circle tick over
- EXI=fi;S.exAt={d:today(),id:EXS[EXI].id,set:EXS[EXI].set};save();restStop();restStart(tParse(x.e).rest);
+ EXI=fi;S.exAt={d:today(),id:EXS[EXI].id,set:EXS[EXI].set};save();restEnd();restGo(tParse(x.e).rest,EXS[EXI]);
  // moving on to another exercise (a superset partner): tick the set here first, then slide on
  const d=!same&&$('#exbody .setdots span.on');if(d){d.className='dn jf';d.textContent='✓';EXBUSY=true;setTimeout(()=>{EXBUSY=false;scrollTo(0,0);renderEx('nav-push')},420);return}
  scrollTo(0,0);renderEx(same?'':'nav-push')});
@@ -947,43 +1798,25 @@ function hepCounter(){const H=hepT(),box=$('#hepc');if(!box)return;if(H.n<2){box
  const lg=$('#heplog');if(lg)lg.addEventListener('click',()=>{const t=today(),prev={n:hepN(),snap:JSON.stringify({sets:(S.sets||{})[t],checks:(S.checks||{})[t],skip:(S.skip||{})[t]})};hepBump();save();renderPlan();
   toast(`Session ${hepN()} of ${H.n} logged`,()=>{const o=JSON.parse(prev.snap);S.hep[t]=prev.n;['sets','checks','skip'].forEach(k=>{if(o[k]){S[k]=S[k]||{};S[k][t]=o[k]}});save();renderPlan()})})}
 
-// ---------- timers that follow each exercise's dose ----------
-// work: "5 min", "15–20 min" (first number), "3×30 sec", "30 sec in each position"; hold: "5-sec hold"; rest: "10 sec rest"
-function tParse(e){const d=String(e[2]),o={work:0,hold:0,rest:0,reps:0};let m;
+// ---------- timers: the Champion Training app's timer and rest bar (window.ChampTimer, see js/champion-timer/) ----------
+// What each dose asks for: work "5 min", "15–20 min" (runs to 20, "stop any time after 15"), "3×30 sec", "30 sec in each position";
+// hold "2×5, 5-sec hold" (5 holds of 5 seconds); rest "10 sec rest" (the rest bar after each set).
+function tParse(e){const d=String(e[2]),o={work:0,low:0,hold:0,rest:0,reps:0};let m;
  if(m=/(\d+)(?:[–-]\d+)?\s*(sec|min)\w*\s*rest/i.exec(d))o.rest=+m[1]*(m[2].toLowerCase()==='min'?60:1);
  if(m=/(\d+)[-\s]*sec\w*[-\s]*hold/i.exec(d))o.hold=+m[1];
  const w=d.replace(/(\d+)(?:[–-]\d+)?\s*(sec|min)\w*\s*rest/ig,'').replace(/\d+[-\s]*sec\w*[-\s]*(hold|pause)/ig,'');
- if(m=/(\d+)(?:[–-]\d+)?\s*min/i.exec(w))o.work=+m[1]*60;else if(m=/(\d+)\s*sec/i.exec(w))o.work=+m[1];
+ if(m=/(\d+)(?:\s*[–-]\s*(\d+))?\s*(min|sec)/i.exec(w)){const u=/^m/i.test(m[3])?60:1,a=+m[1],b=m[2]?+m[2]:0;o.work=(b>a?b:a)*u;if(b>a)o.low=a*u}
  if(o.hold&&(m=/[×x]\s*(\d+)/.exec(d)))o.reps=+m[1];return o}
 const tMin=e=>{const t=tParse(e);return t.work||t.hold};
-let TMR=null; // {key,total,left,end,hold,reps,done}  end set while running
-function tLeft(){return TMR?(TMR.end?Math.max(0,TMR.end-Date.now()):TMR.left):0}
-const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const durTxt=s=>s>=60?`${Math.round(s/60)} minute${s>=120?'s':''}`:`${s} seconds`;
-function tCard(x){const T=tParse(x.e),hold=!T.work&&T.hold,sec=T.work||T.hold,key=x.id+'#'+x.set;
- if(!TMR||TMR.key!==key)TMR={key,total:sec*1000,left:sec*1000,end:0,hold:!!hold,reps:T.reps,done:0};const C=2*Math.PI*90;
- return `<div class="card extimer${hold?' hold':''}"><p class="eyebrow" style="margin:0">${hold?`${sec}-second hold`:'Timer'}</p><div class="tring" id="tring"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="90"/><circle class="fg" id="tfg" cx="100" cy="100" r="90" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0"/></svg><b><span id="tclock">${hold?Math.ceil(tLeft()/1000):mmss(tLeft())}</span><small id="tlab"></small></b></div>
- <div class="btnrow"><button type="button" class="pri" id="tgo">Start</button><button type="button" id="treset">Reset</button></div></div>`}
-function tTick(){const c=$('#tclock');if(!c||!TMR){clearInterval(tTick.i);tTick.i=0;return}
- if(TMR.end&&tLeft()<=0){TMR.end=0;TMR.left=0;if(TMR.hold){TMR.done++;beep(1);TMR.left=TMR.total}else tDone()}
- const l=tLeft(),C=2*Math.PI*90,f=TMR.total?l/TMR.total:0,H=TMR.hold,all=H&&TMR.reps&&TMR.done>=TMR.reps;
- c.textContent=H?Math.ceil(l/1000):mmss(l);$('#tfg').style.strokeDashoffset=(!H&&l<=0)||all?0:(C*(1-f)).toFixed(1);
- const g=$('#tgo');g.textContent=TMR.end?(H?'Holding…':'Pause'):H?(TMR.done?'Next hold':'Start hold'):l<=0?'Done ✓':l<TMR.total?'Resume':'Start';g.disabled=(!H&&l<=0&&!TMR.end)||(H&&!!TMR.end);
- $('#tring').classList.toggle('done',(!H&&l<=0)||all);
- $('#tlab').textContent=H?(TMR.end?`Hold ${TMR.done+1}${TMR.reps?' of '+TMR.reps:''}`:TMR.reps?`${Math.min(TMR.done,TMR.reps)} of ${TMR.reps} done${all?' ✓':''}`:`${TMR.done} done`):l<=0?'Done':TMR.end?'Keep going':durTxt(Math.round(TMR.total/1000));
- if(TMR.end&&!tTick.i)tTick.i=setInterval(tTick,200);if(!TMR.end&&tTick.i){clearInterval(tTick.i);tTick.i=0}}
-function beep(n){try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:120)}catch(e){}
- try{const A=beep.a=beep.a||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const t=k*.25,o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,A.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,A.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+t+.2);o.connect(g);g.connect(A.destination);o.start(A.currentTime+t);o.stop(A.currentTime+t+.22)}}catch(e){}}
-function tDone(){beep(3);toast('Time\'s up. Tap Next when you\'re ready.')}
-$('#exbody').addEventListener('click',e=>{if(!TMR)return;if(e.target.closest('#tgo')){if(TMR.end){if(!TMR.hold){TMR.left=tLeft();TMR.end=0}}else if(tLeft()>0)TMR.end=Date.now()+tLeft();tTick()}
- else if(e.target.closest('#treset')){TMR.end=0;TMR.left=TMR.total;TMR.done=0;tTick()}});
-// rest between sets: a countdown bar above Next after each set, when the dose gives a rest
-let RST=null;
-function restStart(sec){const b=$('#restbar');if(!b||!sec)return;RST={end:Date.now()+sec*1000,total:sec*1000};b.hidden=false;restTick();clearInterval(restStart.i);restStart.i=setInterval(restTick,200)}
-function restStop(){clearInterval(restStart.i);RST=null;const b=$('#restbar');if(b)b.hidden=true}
-function restTick(){if(!RST)return;const l=Math.max(0,RST.end-Date.now());$('#restclock').textContent=mmss(l);$('#restbar i').style.transform=`scaleX(${(l/RST.total).toFixed(3)})`;
- if(l<=0||location.hash!=='#ex'){if(l<=0)beep(1);restStop()}}
-$('#restskip').addEventListener('click',restStop);
+let XTIMER=null;
+function tMount(x){if(XTIMER){XTIMER.stop();XTIMER=null}const slot=$('#extimer');if(!slot||!window.ChampTimer)return;const T=tParse(x.e),hold=!T.work&&T.hold;
+ XTIMER=ChampTimer.createExerciseTimer(hold?{seconds:T.hold,sets:T.reps||1,setsDone:0,dose:x.e[2],name:x.e[1],unit:'Hold'}
+  :{seconds:T.work,low:T.low||null,sets:x.sets,setsDone:x.set-1,dose:x.e[2],name:x.e[1]});slot.replaceWith(XTIMER.el)}
+function restGo(sec,nx){if(!sec||!window.ChampTimer||!ChampTimer.restTimerOn())return;ChampTimer.primeRestAudio();
+ const st={mode:'resting',total:sec,until:Date.now()+sec*1000,nextLabel:nx?nx.e[1]+(nx.sets>1?` · set ${nx.set}`:''):'',
+  onAdjust(d){st.until=Math.max(Date.now()+1000,st.until+d*1000);st.total=Math.max(st.total,Math.ceil((st.until-Date.now())/1000));ChampTimer.showRestBar(st)},
+  onSkip(){restEnd()},onRestEnd(){restEnd()}};ChampTimer.showRestBar(st)}
+function restEnd(){if(window.ChampTimer)ChampTimer.endRest()}
 // ---------- how the workout runs (order explainer) ----------
 const LOOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
 function exFlow(x){const R=Math.max(...x.grp.map(q=>nSets(q[2]))),rd=R>1?` Round ${Math.min(x.set,R)} of ${R}.`:'';let t;
@@ -1022,10 +1855,6 @@ function wtCommit(x){const i=$('#exwt');if(i&&+i.value>0)wtSet(x,i.value)}
 $('#exbody').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(!b)return;const i=$('#exwt'),x=EXS[EXI];if(!i||!x)return;
  i.value=Math.max(0,Math.round(((+i.value||0)+ +b.dataset.wt)*10)/10)||'';wtSet(x,i.value)});
 $('#exbody').addEventListener('change',e=>{if(e.target.id==='exwt'&&EXS[EXI])wtSet(EXS[EXI],e.target.value)});
-function wtLog(){const ids=Object.keys(S.wt||{}).filter(id=>wtDays(id).length);
- openModal('Weight log',ids.length?`<p class="small muted" style="margin-top:0">Your heaviest set each day. Add weight only when your plan and your PT say so.</p><ul class="list wtlog">${ids.map(id=>{const D=wtDays(id),f=D[0],l=D[D.length-1],dv=l.v-f.v;
-  return `<li><span><b>${esc((S.wtn||{})[id]||EXR[id]&&EXR[id][1]||id)}</b><span class="small muted">${D.length} day${D.length>1?'s':''} · last ${esc(fmtD(l.d))}${dv?` · ${dv>0?'+':''}${esc(lb(dv))} since ${esc(fmtD(f.d))}`:''}</span></span>${wtSpark(D.slice(-12),96,32,0)||'<span></span>'}<span class="wtv">${esc(lb(l.v))}</span></li>`}).join('')}</ul>`
-  :`<p style="margin-top:0">Nothing logged yet.</p><p class="muted">Start a workout and enter the weight on each set. It's saved when you tap Next, and next time it's filled in for you.</p>`,1)}
 
 // ---------- first-run tour ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1037,8 +1866,7 @@ const TOUR=[
  {v:'today',s:'#dialcard',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
  {v:'today',s:'#ci .field',t:'Daily check-in',b:'Rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
  {v:'plan',s:'#plstart',t:'Today\'s workout',b:'Tap Start workout and the app walks you through one set at a time. You go across, not down: one set of each exercise in a group, then round 2.'},
- {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it and a video. Tap the circle to check it off.'},
- {v:'plan',s:'#plwt',t:'Weight log',b:'Enter the weight you use on each set during the workout. The app fills it in next time and charts it over time.'},
+ {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it, a video, and the weight you used, which the app charts over time. Tap the circle to check it off.'},
  {s:TABSEL('throwing'),t:'Throwing',b:'Locked until your plan reaches throwing and your surgeon clears you. Then it guides you session by session.'},
  {s:TABSEL('community'),t:'Community',b:'Talk with other athletes coming back from the same surgery.'},
  {s:TABSEL('expert'),t:'Ask an expert',b:'Send a question to a Champion physical therapist.'},
@@ -1195,7 +2023,7 @@ async function cSubmit(e){if(e.target.id==='cform')return cPost(e);const f=e.tar
 $('#plblocks').addEventListener('click',e=>{const c=e.target.closest('.exc');if(c){const id=c.dataset.ex,t=today();S.checks[t]=S.checks[t]||{};const v=!S.checks[t][id];S.checks[t][id]=v;
  const keys=Object.keys(S.checks).sort();while(keys.length>60)delete S.checks[keys.shift()];save();const li=c.closest('li');li.classList.toggle('done',v);c.setAttribute('aria-pressed',v);c.textContent=v?'✓':c.dataset.lab;S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};S.sets[t][id]=v?99:0;plProg();plStart();return}
  const b=e.target.closest('.exb');if(b)openEx(b.dataset.v)});
-$('#plstart').addEventListener('click',()=>{if(!S.exIntro){howModal(true);return}openEx()});$('#plhow').addEventListener('click',()=>howModal(false));$('#plwt').addEventListener('click',wtLog);
+$('#plstart').addEventListener('click',()=>{if(!S.exIntro){howModal(true);return}openEx()});$('#plhow').addEventListener('click',()=>howModal(false));
 $('#cbox').addEventListener('click',cClick);$('#cbox').addEventListener('submit',cSubmit);
 $('#xbox').addEventListener('submit',e=>{if(e.target.id==='xform')xSend(e)});
 $('#xbox').addEventListener('click',e=>{const li=e.target.closest('[data-pid]');if(li){XPAT=li.dataset.pid;renderExpert();return}if(e.target.closest('[data-xback]')){XPAT=null;renderExpert()}});
@@ -1241,7 +2069,7 @@ $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic
  openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Profile','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Account</b><span>Sign in, sign out or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Take the tour</b><span>A quick walk through the app's features</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace','ex'].includes(v))v='setup';useProto();closeModal();if(v==='throwing'&&thLocked()){history.replaceState(null,'','#plan');v='plan';setTimeout(showLock,0)}
- if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
+ if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
  const anim=navTrack(v),useAnim=NAVANIM==='none'?'':anim;NAVANIM='';
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=TITLES[v];$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  useProto();if(S.profile){$('#nm').value=S.profile.nm||'';$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps}else $('#sd').max=today();syncIbl();

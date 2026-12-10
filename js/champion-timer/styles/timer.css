@@ -1,0 +1,87 @@
+/* ── from styles/main.css ── */
+.rest-bar {
+  position: fixed;
+  left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+}
+.rest-bar[hidden] { display: none; }
+.rest-bar-card {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 16px 40px rgba(0,0,0,.5);
+}
+.rest-bar-card.go { border: 1.5px solid var(--success); }
+.rest-bar-card.done { border: 1px solid var(--success); background: #0f1a14; }
+.rest-bar-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.rest-bar-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rest-bar-kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--danger); }
+.rest-bar-kicker.rest { color: var(--blue); }
+.rest-bar-kicker.partner { color: var(--blue); }
+.rest-bar-kicker.go { color: var(--success); }
+.rest-bar-title { font-size: 17px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-bar-sub { font-size: 13px; color: var(--ink-2); }
+.rest-bar-next { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-bar-clock { flex: none; white-space: nowrap; font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: .9; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rest-bar-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.rest-bar-fill { height: 100%; border-radius: 3px; background: var(--blue); transition: width .25s linear; }
+.rest-bar-actions { display: flex; gap: 8px; }
+.rest-bar-btn {
+  flex: 1; min-height: 44px; border-radius: 12px;
+  font-family: var(--font); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.rest-bar-btn.ghost { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--ink); }
+.rest-bar-btn.light { border: 0; background: var(--ink); color: var(--bg); font-weight: 700; }
+.rest-bar-btn.primary { border: 0; min-height: 50px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 700; }
+.rest-bar-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.has-rest-bar .content-wrap { padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 769px) {
+body[data-role="athlete"] .rest-bar { left: calc(var(--sidebar-width) + 24px); right: 24px; max-width: 560px; margin: 0 auto; }
+}
+@media (max-width: 768px) {
+.rest-bar { bottom: calc(var(--bottom-nav-h) + 10px + env(safe-area-inset-bottom, 0px)); }
+body.has-rest-bar .content-wrap { padding-bottom: calc(var(--bottom-nav-h) + 200px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+.rest-bar-fill { transition: none; }
+}
+
+/* ── from styles/premium.css ── */
+.rest-bar { border-radius: 22px; }
+body.has-next-bar.has-rest-bar .content-wrap { padding-bottom: calc(284px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 768px) {
+body.has-next-bar.has-rest-bar .content-wrap { padding-bottom: calc(var(--bottom-nav-h) + 284px + env(safe-area-inset-bottom, 0px)); }
+}
+.ex-timer-face { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ex-timer-kicker { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.ex-timer-clock { font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: .95; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ex-timer-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ex-timer-fill { height: 100%; width: 0; border-radius: 3px; background: var(--ink); transition: width .1s linear; }
+.ex-timer-btn { width: 100%; min-height: 50px; font-size: 17px; font-weight: 700; }
+.ex-timer-hint { font-size: 13px; line-height: 1.45; color: var(--ink-2); text-align: center; }
+.ex-timer[data-state="ready"] .ex-timer-clock, .ex-timer[data-state="switch"] .ex-timer-clock { color: var(--ink-2); }
+.ex-timer[data-state="work"] .ex-timer-kicker, .ex-timer[data-state="done"] .ex-timer-kicker { color: #fff; }
+.ex-timer[data-state="easy"] .ex-timer-kicker, .ex-timer[data-state="easy"] .ex-timer-clock { color: #93c5fd; }
+@media (prefers-reduced-motion: reduce) {
+.ex-timer-fill { transition: none; }
+}
+/* The set circle just ticked pops, and a ring spreads from it. */
+.set-dot::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 999px; border: 2px solid var(--ink); box-sizing: border-box; opacity: 0; pointer-events: none;
+}
+.rest-bar-card.enter { animation: restUp .42s var(--ease-ios, ease-out) both; }
+.rest-bar-card.swap { animation: restSwap .24s ease-out both; }
+.rest-bar.leaving { pointer-events: none; animation: restDown .24s ease-in both; }
+@keyframes restUp { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes restSwap { from { opacity: .35; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes restDown { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(40px); } }
+.rest-digit { display: inline-block; }
+@media (prefers-reduced-motion: reduce) {
+.set-dot.just-filled, .set-dot.just-filled::after, .set-dot.just-cleared, .set-dot.just-next,
+  .rest-bar-card.enter, .rest-bar-card.swap, .rest-bar.leaving { animation: none; }
+}
+

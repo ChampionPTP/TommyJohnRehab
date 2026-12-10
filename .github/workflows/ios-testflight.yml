@@ -48,6 +48,9 @@ concurrency:
 env:
   BUNDLE_ID: pt.champ.tjrehab
   PROFILE_NAME: Champion Tommy John App Store
+  # The rest timer's lock screen widget, built into the app (see tools/ios/signing.py EXTENSIONS).
+  WIDGET_BUNDLE_ID: pt.champ.tjrehab.RestTimerWidget
+  WIDGET_PROFILE_NAME: Champion Tommy John Rest Timer App Store
 
 jobs:
   testflight:
@@ -133,7 +136,7 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
           security find-identity -v -p codesigning "$KEYCHAIN"
 
-          # The app's App Store profile.
+          # The app's profile and one per app extension (the rest timer widget).
           for PROFILE in "$SIGNING"/*.mobileprovision; do
             security cms -D -i "$PROFILE" > "$RUNNER_TEMP/profile.plist"
             UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
@@ -157,9 +160,6 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
             MARKETING_VERSION="$APP_VERSION" \
             CURRENT_PROJECT_VERSION="$APP_BUILD" \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "^(error|warning: .*sign|\*\*|Signing|ProcessProductPackaging)|error:" || true
@@ -183,6 +183,7 @@ jobs:
             <key>provisioningProfiles</key>
             <dict>
               <key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string>
+              <key>${WIDGET_BUNDLE_ID}</key><string>${WIDGET_PROFILE_NAME}</string>
             </dict>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>uploadSymbols</key><true/>
