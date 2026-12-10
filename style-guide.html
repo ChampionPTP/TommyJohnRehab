@@ -54,12 +54,13 @@ fetch('index.html').then(r=>r.text()).then(h=>{
     <tbody>
       <tr><td>Font sizes</td><td>15 (11 to 64px), plus 6 more in the account sheet</td><td><b>6 roles</b>, smallest 12px</td></tr>
       <tr><td>Spacing values</td><td>20 different (1 to 40px)</td><td><b>7 steps</b> on a 4px grid</td></tr>
-      <tr><td>Corner sizes</td><td>10 (3 to 20px)</td><td><b>3</b> plus round</td></tr>
+      <tr><td>Corner sizes</td><td>10 (3 to 20px)</td><td><b>3</b> plus round (buttons are capsules)</td></tr>
       <tr><td>Button styles</td><td>9, at 5 heights (34 to 48px)</td><td><b>6 types</b>, 2 heights (48 and 40)</td></tr>
       <tr><td>What red meant</td><td>12 things: main button, links, section labels, tags, likes, badges, progress, chat bubbles, warnings…</td><td><b>3 things</b>: main action, where you are, new messages</td></tr>
       <tr><td>Greens and yellows</td><td>2 greens, 3 yellows</td><td><b>1 each</b></td></tr>
       <tr><td>"Are you sure?"</td><td>Delete post and comment used "tap again"; account delete used a system pop-up</td><td><b>One dialog</b> for every delete, report, discard and account delete</td></tr>
-      <tr><td>Back and undo</td><td>Back link on 2 of 5 inner screens. No undo.</td><td><b>Back button</b> on every inner screen, <b>Undo</b> after check-ins and throwing logs</td></tr>
+      <tr><td>Back and undo</td><td>Back link on 2 of 5 inner screens. No undo. No swipe.</td><td><b>Glass back button</b> on every inner screen, <b>swipe from the left edge</b> to go back, <b>Undo</b> after check-ins and throwing logs</td></tr>
+      <tr><td>Things shown twice</td><td>Roadmap timeline in 3 places; avoid/move-on lists and key exercises on both Plan and Roadmap; next throwing session on both Plan and Throwing; "This week" repeated inside "Whole program"; soreness rules written twice; brace weeks said twice per line; disclaimer on 3 screens; Account on Profile and in the menu</td><td><b>One home each</b> (see "Where things live")</td></tr>
     </tbody>
   </table>
 </section>
@@ -102,23 +103,32 @@ fetch('index.html').then(r=>r.text()).then(h=>{
   <div class="sp-row"><span>s6 · 32px</span><i style="width:32px"></i></div>
   <div class="sp-row"><span>s7 · 48px</span><i style="width:48px"></i></div>
   <div class="demo" style="margin-top:var(--s4)">
-    <div class="card" style="border-radius:var(--r-sm);padding:var(--s3)"><span class="small">8 · segments</span></div>
-    <div class="card" style="border-radius:var(--r-md);padding:var(--s3)"><span class="small">12 · buttons, inputs</span></div>
-    <div class="card" style="padding:var(--s3)"><span class="small">20 · cards, alerts, sheets</span></div>
-    <span class="pill">round · tags</span>
+    <div class="card" style="border-radius:var(--r-sm);padding:var(--s3)"><span class="small">8 · small inner parts</span></div>
+    <div class="card" style="border-radius:var(--r-md);padding:var(--s3)"><span class="small">12 · inputs, day cards</span></div>
+    <div class="card" style="padding:var(--s3)"><span class="small">24 · cards, alerts, lists</span></div>
+    <span class="pill">round · buttons, tags, tab bar</span>
   </div>
 </section>
 
 <section>
   <h2>Buttons</h2>
-  <p class="rule">One primary button per screen. Full-size buttons are 48px tall; compact ones (chips, quiet, icon) are 40px. Both are easy to tap.</p>
+  <p class="rule">One primary button per screen. Buttons are capsules, like current iOS. Full-size buttons are 48px tall; compact ones (chips, quiet) are 40px; glass icon buttons are 44px.</p>
   <div class="row"><div class="spec"><b>Primary</b>The one main action</div><div class="demo"><button class="pri">Save check-in</button></div></div>
   <div class="row"><div class="spec"><b>Secondary</b>Other actions, Cancel</div><div class="demo"><button>Cancel</button><button>Account</button></div></div>
   <div class="row"><div class="spec"><b>Quiet</b>Small actions in a row</div><div class="demo"><button class="quiet">Like · 5</button><button class="quiet">Comments · 2</button><button class="quiet">‹ Go back one session</button></div></div>
   <div class="row"><div class="spec"><b>Danger</b>Only inside an "Are you sure?" dialog</div><div class="demo"><button class="danger">Delete post</button></div></div>
   <div class="row"><div class="spec"><b>Chip</b>Pick one option</div><div class="demo seg"><button aria-pressed="true">Reconstruction</button><button aria-pressed="false">Internal brace</button><button aria-pressed="false">Hybrid</button></div></div>
-  <div class="row"><div class="spec"><b>Icon</b>Back, menu, more</div><div class="demo"><button class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="iconbtn" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button class="iconbtn" aria-label="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>
+  <div class="row"><div class="spec"><b>Glass icon</b>Back and profile, floating in the top bar. Back is a chevron only, like iOS.</div><div class="demo"><button class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="iconbtn" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button class="iconbtn" aria-label="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div></div>
   <div class="row"><div class="spec"><b>Link</b>Go somewhere</div><div><a href="#">See the full roadmap ›</a></div></div>
+</section>
+
+<section>
+  <h2>Glass and controls</h2>
+  <p class="rule">Translucent "glass" is only for things that float above the page: the tab bar, the top-bar buttons and pop-up sheets. Everything else sits on solid cards.</p>
+  <div class="row"><div class="spec"><b>Tab bar</b>Floating capsule, blurred glass. The current tab gets a lighter capsule and a red icon.</div><div style="position:relative;height:80px;border-radius:var(--r-lg);background:linear-gradient(135deg,#3b1515,#14181f 50%,#1f2a3a);overflow:hidden"><nav class="bottomnav" style="position:absolute;left:12px;right:12px;bottom:9px;display:grid"><a class="bn" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m9 15 2 2 4-4"/></svg><span>Today</span></a><a class="bn"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Plan</span></a><a class="bn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2 2 2.8 4.2 2.8 6.5s-.8 4.5-2.8 6.5M17.5 5.5c-2 2-2.8 4.2-2.8 6.5s.8 4.5 2.8 6.5"/></svg><span>Throwing</span></a><a class="bn"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg><span>Ask expert</span><span class="tb">2</span></a></nav></div></div>
+  <div class="row"><div class="spec"><b>Switch</b>Every yes/no question. Green when on; red on the symptom check-in.</div><div class="demo"><input type="checkbox" aria-label="Off example"><input type="checkbox" checked aria-label="On example"></div></div>
+  <div class="row"><div class="spec"><b>Slider</b>Thin track, white thumb, filled in red up to the value.</div><div><input type="range" min="0" max="10" value="3" style="--fill:30%" aria-label="Slider example"></div></div>
+  <div class="row"><div class="spec"><b>Segmented control</b>Switching between versions of the same view.</div><div class="seg" id="psel"><button aria-pressed="true">Reconstruction</button><button aria-pressed="false">Internal brace</button><button aria-pressed="false">Hybrid</button></div></div>
 </section>
 
 <section>
@@ -151,11 +161,30 @@ fetch('index.html').then(r=>r.text()).then(h=>{
 <section>
   <h2>Screen rules</h2>
   <ul class="review">
-    <li><b>Back.</b> Every screen that isn't a tab has a back arrow at top left. It returns to the tab you came from.</li>
+    <li><b>Back.</b> Every screen that isn't a tab has a glass back button at top left, and you can swipe from the left edge of the screen to go back. Screens slide in from the right and out to the right, like iOS.</li>
     <li><b>Undo.</b> Saving a check-in, logging a throwing session and stepping back a session show an Undo bar.</li>
     <li><b>Are you sure?</b> Deleting a post or comment, reporting, discarding a draft post, signing out and deleting the account all ask first.</li>
     <li><b>Menus.</b> If someone needs it every visit, it stays on screen. If not, it goes in a menu: post actions in "•••", the feed filter in a drop-down, Profile, Account, Warning signs and Sources behind the profile button, throwing reference material in fold-outs.</li>
   </ul>
+</section>
+
+<section>
+  <h2>Where things live</h2>
+  <p class="rule">Each piece of information has one home. Other screens can link to it, but never repeat it.</p>
+  <table class="cmp">
+    <thead><tr><th>Thing</th><th>Its one home</th><th>Elsewhere</th></tr></thead>
+    <tbody>
+      <tr><td>Timeline of all phases</td><td>Roadmap</td><td>Today shows "Phase 2 of 7" with a link</td></tr>
+      <tr><td>Exercises</td><td>Plan</td><td>Today shows "4 of 23 done" with a link; the brace screen points to Plan</td></tr>
+      <tr><td>What to avoid, and what you need to move on</td><td>Plan (current phase)</td><td>none</td></tr>
+      <tr><td>Throwing sessions and soreness rules</td><td>Throwing</td><td>Plan shows a single "Next session" row</td></tr>
+      <tr><td>Brace settings by week</td><td>Elbow motion screen</td><td>Today's dial shows this week only</td></tr>
+      <tr><td>Warning signs</td><td>Warning signs screen</td><td>A row on Today; check-in shows alerts for what you report</td></tr>
+      <tr><td>Account</td><td>Profile menu</td><td>none</td></tr>
+      <tr><td>"Not medical advice"</td><td>Page footer</td><td>none</td></tr>
+      <tr><td>Ask an expert, Community</td><td>Their tabs</td><td>New replies show as a red badge on the tab</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section>
