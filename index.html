@@ -214,6 +214,25 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .lvnew{text-align:left;background:var(--surface-2);border-radius:var(--r-md);padding:var(--s3) var(--s4);margin-top:var(--s4)}.lvnew ul{margin:var(--s2) 0 0;padding-left:var(--s5)}.lvnew li{margin:2px 0}
 .conf{position:fixed;width:8px;height:12px;border-radius:2px;z-index:95;pointer-events:none;animation:conf 1s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes conf{to{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--rt));opacity:0}}
+
+/* ===== elbow measure ===== */
+.mscard{display:flex;align-items:center;gap:var(--s3);text-decoration:none;color:var(--ink);margin-top:var(--s3)}.mscard .mt{flex:1}.mscard .mt b{display:block}.mscard .mt span{display:block;font:var(--t-small);color:var(--mute)}
+.mscard .mi{width:40px;height:40px;border-radius:var(--r-md);background:var(--surface-2);display:flex;align-items:center;justify-content:center}.mscard .mi svg{width:22px;height:22px;fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linejoin:round}
+.msol{padding-left:var(--s5);margin:0 0 var(--s4)}.msol li{margin:var(--s2) 0}.msgo{flex-wrap:wrap}.msgo button{flex:1 1 160px}
+.seg{display:flex;gap:var(--s2)}.seg button{flex:1}
+.mscam{position:relative;width:100%;aspect-ratio:3/4;max-height:68vh;border-radius:var(--r-lg);overflow:hidden;background:#000;margin-bottom:var(--s3)}
+.mscam video,.mscam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.mshud{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);background:rgba(10,12,16,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:var(--r-md);padding:var(--s3) var(--s4);text-align:center}
+.msstep{margin:0;font:600 17px/1.3 var(--font)}.msreps{display:flex;justify-content:center;gap:8px;margin-top:var(--s2)}.msreps span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}.msreps .half{background:linear-gradient(90deg,var(--action) 50%,rgba(255,255,255,.2) 50%)}.msreps .on{background:var(--action)}
+.msang{position:absolute;transform:translate(16px,-50%);font:800 34px/1 var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+.msang.pop{animation:mspop .5s var(--ease)}@keyframes mspop{40%{transform:translate(16px,-50%) scale(1.35);color:#4ade80}}
+.msx{position:absolute;top:var(--s3);right:var(--s3)}
+.romr{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2) var(--s4);padding:var(--s2) 0}.romr+.romr{border-top:1px solid var(--hair)}.romr>span{grid-column:1/-1}
+.romr div{display:flex;flex-direction:column}.romr b{font:800 26px/1.1 var(--font-display)}.romr div:last-child b{font:600 16px/1.3 var(--font);padding-top:6px}.romr span{font:var(--t-caption);color:var(--mute)}
+.romr.big b{font-size:48px}.romr.big div:last-child b{font-size:18px}
+.romch{width:100%;height:auto;display:block}.romch .gl{stroke:var(--line);stroke-dasharray:3 4}.romch text{fill:var(--mute);font:500 10px var(--font)}.romch polyline{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.romch .fl{stroke:var(--action)}.romch .ex{stroke:var(--link)}
+.dotk{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 6px}.dotk.fl{background:var(--action)}.dotk.ex{background:var(--link)}
+.dialm{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}.dialm i{width:14px;height:4px;border-radius:2px;background:var(--link)}
 /* daily check-in: a row that opens when tapped */
 .cidrop>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
 .cidrop>summary::-webkit-details-marker{display:none}.cidrop .cist{display:flex;flex-direction:column;gap:2px}.cidrop h3{margin:0}
@@ -631,8 +650,9 @@ body.has-rest-bar .exnext{visibility:hidden}
   <ol class="phl" id="phases"></ol>
 </div></section>
 
+<section id="v-measure" class="band" hidden><div class="wrap" style="max-width:640px"><h2>Measure your elbow</h2><div id="msbody"></div></div></section>
 <section id="v-brace" class="band" hidden><div class="wrap" style="max-width:760px">
-  <h2>Elbow motion in the brace</h2>
+  <h2>Elbow motion</h2>
   <div id="bracepage"></div>
 </div></section>
 
@@ -1714,12 +1734,14 @@ function drawDial(){const box=$('#dial'),s=box.querySelector('svg'),W=box.client
  [0,145].forEach(a=>{if(ends.every(e=>Math.abs(e-a)>14)){const[x,y]=pt(a);o+=`<text x="${x}" y="${y+26}" font-size="12" fill="var(--mute)" text-anchor="middle">${a}°</text>`}});
  ends.forEach(a=>{const[x1,y1]=pt(a,r-SW),[x2,y2]=pt(a,r+SW),[lx,ly]=pt(a,r+SW+10),c=Math.cos(ang(a));
   o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${ly+(Math.abs(c)>.3?5:0)}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="${c>.3?'start':c<-.3?'end':'middle'}">${a}°</text>`});
+ {const M=romLast('op');if(M&&(parseD(today())-parseD(M.d))/864e5<=21){const a0=Math.max(0,M.ext),a1=Math.min(145,M.flex),ri=r-SW-6,[x0,y0]=pt(a0,ri),[x1,y1]=pt(a1,ri);if(a1>a0)o+=`<path d="M${x0} ${y0} A${ri} ${ri} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--link)" stroke-width="4" stroke-linecap="round"/>`;DIALM=M}else DIALM=null}
  // the middle of the gauge says what the arc is
  const big=!B?'Full motion':b[0]===b[1]?`${b[0]}°`:b[0]<=0&&b[1]>=145?'Unlocked':`${b[0]}–${b[1]}°`,cap=!B?'No brace':b[0]===b[1]?'Brace locked':'Brace range';
  o+=`<text x="${cx}" y="${cy-r*.18}" style="font-family:var(--font-display)" font-size="${big.length>8?28:34}" font-weight="800" fill="var(--ink)" text-anchor="middle">${big}</text>`;
  o+=`<text x="${cx}" y="${cy-r*.18+22}" font-size="12" font-weight="600" letter-spacing=".08em" fill="var(--mute)" text-anchor="middle">${cap.toUpperCase()}</text>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
- $('#brace').innerHTML=romWhy()==='pain'?'<b>Check your motion.</b> You reported pain this week.':''}
+ $('#brace').innerHTML=(DIALM?`<span class="dialm"><i></i>You measured ${DIALM.flex}° bend, ${esc(romFmtExt(DIALM.ext).toLowerCase())}</span>`:'')+(romWhy()==='pain'?'<br><b>Check your motion.</b> You reported pain this week.':'')}
+let DIALM=null;
 
 const ro=new ResizeObserver(()=>{if(!$('#v-roadmap').hidden)drawRibbon();if(!$('#v-today').hidden)drawRibbon(1);drawDial()});ro.observe($('#ribbon'));ro.observe($('#ribbonh'));ro.observe($('#dial'));
 
@@ -1987,6 +2009,7 @@ $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-skipex]')
 function plProg(){const n=document.querySelectorAll('#plblocks .exi').length,d=document.querySelectorAll('#plblocks .exi.done').length,b=$('#plbar');b.classList.toggle('ok',n>0&&d===n);b.firstChild.style.width=(n?d/n*100:0)+'%';b.setAttribute('aria-label',`${d} of ${n} exercises done`);b.title=`${d} of ${n} done`}
 function renderBrace(){const w=weekOf(daysPost()),B=braceNow();
  $('#bracepage').innerHTML=`<div class="card"><p class="eyebrow">Week ${w}</p><h3 style="margin:var(--s1) 0">${B?esc(B[2]):'Brace off'}</h3><p class="small muted" style="margin:0">The typical setting for your surgery. Use the exact numbers your surgeon gives you.</p></div>
+ <a class="card mscard" href="#measure"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg></span><span class="mt"><b>Measure with your camera</b><span>${romLast('op')?`Last: ${romLast('op').flex}° bend, ${esc(romFmtExt(romLast('op').ext).toLowerCase())} · ${esc(fmtD(romLast('op').d))}`:'Estimate how far your elbow bends and straightens'}</span></span><span class="chev" aria-hidden="true">›</span></a>
  <h3 style="margin-top:var(--s5)">Week by week in the brace</h3><ul class="list bwl">${BRACE.slice(1).map((b,i)=>`<li${i+1===w?' class="cur"':''}><b class="bwk">Week ${i+1}</b><span>${esc(b[2])}</span>${i+1===w?'<span class="pill now">Now</span>':''}</li>`).join('')}<li${w>=BRACE.length?' class="cur"':''}><b class="bwk">Week ${BRACE.length}+</b><span>Brace off. Your surgeon tells you when.</span></li></ul>
  <h3 style="margin-top:var(--s5)">Moving your elbow at home</h3><ul><li>Move only within the brace limits for the week. Your elbow motion exercise is on today's plan.</li><li>Your PT also works on your motion at each visit.</li></ul>
  <h3>What full motion means</h3><p>Every elbow is different, so compare with your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Your motion should be back to normal by about week 8.</p>
@@ -2175,7 +2198,7 @@ const BADGES=[
  {id:'s7',n:'7-day streak',d:'A full week of check-ins and program work.',g:'flame'},
  {id:'s30',n:'30-day streak',d:'A month in a row. That is how rehab works.',g:'flame'},
  {id:'brace',n:'Brace unlocked',d:'Your brace allows full motion.',g:'lock'},
- {id:'ext',n:'Full extension',d:'Elbow straightens within 5° of your other arm.',g:'arm',claim:1,from:()=>1,ask:'Has your PT measured your elbow straightening within 5° of your other arm?'},
+ {id:'ext',n:'Full extension',d:'Elbow straightens within 5° of your other arm. Measure it with the camera or add it when your PT confirms.',g:'arm',claim:1,from:()=>1,ask:'Has your PT measured your elbow straightening within 5° of your other arm?'},
  {id:'pr1',n:'First PR',d:'Lifted more than ever on an exercise.',g:'bell'},
  {id:'ph_rest',n:'Restore motion',d:'Reached phase 2.',g:'star',ph:'rest'},
  {id:'ph_str',n:'Strength',d:'Reached phase 3.',g:'star',ph:'str'},
@@ -2191,7 +2214,7 @@ function badgeAuto(){const s=streak(),wk=daysPost()/7,got=[];S.badges=S.badges||
  if(S.ci.length)give('ci1');if(s.best>=7)give('s7');if(s.best>=30)give('s30');
  const B=braceNow();if(daysPost()>7&&(!B||(B[0]<=0&&B[1]>=145)))give('brace');
  BADGES.filter(b=>b.ph).forEach(b=>{const p=PH.find(x=>x.k===b.ph);if(p&&wk>=p.w[0])give(b.id)});
- if(S.thlog.length)give('thr1');if(Object.keys(S.pr||{}).length)give('pr1');return got}
+ {const op=romLast('op'),ot=romLast('oth');if(op&&ot&&op.ext-ot.ext<=5)give('ext')}if(S.thlog.length)give('thr1');if(Object.keys(S.pr||{}).length)give('pr1');return got}
 // Celebrations: badges and phase level-ups, shown one at a time
 let CQ=[];
 function celebrate(){if($('#cele')||!CQ.length||$('#tour')||!$('#vm').hidden)return;const c=CQ.shift(),el=document.createElement('div');el.id='cele';el.className='cele';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
@@ -2248,8 +2271,96 @@ $('#progbody').addEventListener('click',async e=>{const b=e.target.closest('[dat
  if(B.claim&&B.from()){if(!await ask({title:B.n,body:B.ask,ok:'Yes, add the badge',cancel:'Not yet',danger:false}))return;S.badges=S.badges||{};S.badges[B.id]=today();save();renderProgress();celeBadge(B.id);celebrate();return}
  toast(B.claim?'This unlocks later in your rehab.':'Keep going. This one comes on its own.')});
 
-const VIEWS=['progress','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
-const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress'};
+// ===== Elbow motion measurement with the camera =====
+// Based on the Champion Training app's pose pipeline (MediaPipe Pose Landmarker, loaded from the CDN on first use)
+// and the shape of its hamstring 90-90 test: side view, one joint angle, held end range, 3 reps, median.
+// Angle = shoulder-elbow-wrist. Flexion = 180 - inside angle. A straight arm that bends the other way
+// (the cross product flips) is hyperextension, shown as degrees past straight.
+const MPV='0.10.14',MPU=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/vision_bundle.mjs`,MPW=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MPV}/wasm`,
+ MPM='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task';
+let PLM=null,PLMload=null;
+function poseModel(){if(window.TJ_POSE_MOCK)return Promise.resolve(window.TJ_POSE_MOCK);if(PLM)return Promise.resolve(PLM);if(PLMload)return PLMload;
+ PLMload=(async()=>{const{PoseLandmarker,FilesetResolver}=await import(MPU),v=await FilesetResolver.forVisionTasks(MPW),o=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  try{PLM=await PoseLandmarker.createFromOptions(v,o('GPU'))}catch(e){PLM=await PoseLandmarker.createFromOptions(v,o('CPU'))}return PLM})();PLMload.catch(()=>{PLMload=null});return PLMload}
+const MS={HOLD_MS:1500,HOLD_RANGE:4,REPS:3,VIS:.55,SIDE_SEP:.45,FLEX_MIN:50,EXT_MAX:45,GAP:30};
+let MX=null;// running measurement
+const romFmtExt=e=>e==null?'–':e>0.5?`${Math.round(e)}° short of straight`:e<-0.5?`${Math.round(-e)}° past straight`:'Fully straight';
+const romLast=arm=>(S.rom||[]).filter(r=>r.arm===arm).slice(-1)[0]||null;
+function surgSide(){return(S.profile||{}).side||''}
+function renderMeasure(){stopMeasure();const side=surgSide(),op=romLast('op'),ot=romLast('oth');
+ $('#msbody').innerHTML=`<p class="muted" style="margin-top:0">Your phone's camera estimates how far your elbow bends and straightens. Your PT's measurement is the one that counts.</p>
+ ${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
+ <div class="card mssetup"><h3 style="margin-top:0">Set up</h3><ol class="msol"><li>Prop your phone up at chest height, about 6 feet away, with the screen facing you.</li><li>Stand sideways so the arm you're measuring is closest to the phone.</li><li>Let that arm hang by your side, palm facing forward. Keep your upper arm still.</li><li>Bend and straighten only as far as is comfortable. Never force it.${braceNow()?' Follow your surgeon\'s instructions about the brace.':''}</li></ol>
+ <div class="btnrow msgo"><button type="button" class="pri" data-mgo="op"${side?'':' disabled'}>Measure surgery arm</button><button type="button" class="sec" data-mgo="oth"${side?'':' disabled'}>Measure other arm</button></div></div>
+ ${op||ot?`<h3>Latest</h3>${romCompare(op,ot)}`:''}${romTrend()}`}
+function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
+ let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
+ else if(op)note=`<p class="small muted" style="margin:var(--s3) 0 0">Measure your other arm once to set your goal. Bending is usually 140° to 155°.</p>`;
+ return `<div class="card">${row('Surgery arm',op)}${row('Other arm',ot)}${note}</div>`}
+function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),w=320,h=110,pad=16,X=i=>pad+i*(w-2*pad)/(D.length-1),Y=v=>pad+(h-2*pad)*(1-(v+10)/165);
+ const ln=k=>D.map((r,i)=>`${X(i).toFixed(1)},${Y(k==='ext'?r.ext:r.flex).toFixed(1)}`).join(' ');
+ return `<h3>Surgery arm over time</h3><div class="card"><svg viewBox="0 0 ${w} ${h}" class="romch" aria-hidden="true"><line x1="${pad}" x2="${w-pad}" y1="${Y(140)}" y2="${Y(140)}" class="gl"/><text x="${w-pad}" y="${Y(140)-4}" text-anchor="end">140° bend</text><line x1="${pad}" x2="${w-pad}" y1="${Y(0)}" y2="${Y(0)}" class="gl"/><text x="${w-pad}" y="${Y(0)-4}" text-anchor="end">straight</text><polyline points="${ln('flex')}" class="fl"/><polyline points="${ln('ext')}" class="ex"/></svg><p class="small muted" style="margin:var(--s2) 0 0"><span class="dotk fl"></span> Bend <span class="dotk ex"></span> Straighten (lower is better) · ${esc(fmtD(D[0].d))} to ${esc(fmtD(D[D.length-1].d))}</p></div>`}
+$('#msbody').addEventListener('click',e=>{const s=e.target.closest('[data-side]');if(s){S.profile.side=s.dataset.side;save();renderMeasure();return}const g=e.target.closest('[data-mgo]');if(g)startMeasure(g.dataset.mgo)});
+// --- live camera run ---
+async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',box=$('#msbody');
+ box.innerHTML=`<div class="mscam"><video id="msv" playsinline muted autoplay></video><canvas id="msc"></canvas><div class="msang" id="msang" hidden></div>
+ <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <p class="small muted" style="text-align:center">Measuring your ${side==='L'?'left':'right'} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
+ box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());
+ MX={arm,side,phase:'pos',reps:[],buf:[],sign:0,raf:0,stream:null,t0:performance.now(),msg:''};const mx=MX;
+ try{mx.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}catch(err){if(MX!==mx)return;return msFail('The camera didn\'t start. Allow camera access for this app in Settings, then try again.')}
+ if(MX!==mx){mx.stream.getTracks().forEach(t=>t.stop());return}
+ const v=$('#msv');v.srcObject=mx.stream;try{await v.play()}catch(e){}
+ msStep('Loading the motion model…');let lm;try{lm=await poseModel()}catch(err){if(MX!==mx)return;return msFail('The motion model didn\'t load. Check your internet connection and try again.')}
+ if(MX!==mx)return;mx.lm=lm;msStep(`Stand sideways with your ${side==='L'?'left':'right'} arm toward the phone`);msLoop()}
+function msFail(t){stopMeasure();$('#msbody').innerHTML=`<div class="alert"><b>Couldn't measure</b><p>${esc(t)}</p></div><button type="button" class="pri wide" data-retry>Back</button>`;$('#msbody [data-retry]').addEventListener('click',renderMeasure)}
+function stopMeasure(){if(!MX)return;cancelAnimationFrame(MX.raf);if(MX.stream)MX.stream.getTracks().forEach(t=>t.stop());MX=null}
+const msStep=t=>{const e=$('#msstep');if(e&&e.textContent!==t)e.textContent=t};
+function msReps(){const e=$('#msreps');if(!e||!MX)return;e.innerHTML=[...Array(MS.REPS)].map((_,i)=>{const r=MX.reps[i];return `<span class="${r&&r.ext!=null?'on':r?'half':''}"></span>`}).join('')}
+// one frame: angle + checks
+function msFrame(L,asp,side){const I=side==='L'?[11,13,15,23]:[12,14,16,24],O=side==='L'?[12,14,16]:[11,13,15],[s,e,w,h]=I.map(i=>L[i]);
+ if(![s,e,w].every(p=>p&&(p.visibility??1)>=MS.VIS))return{err:'arm'};
+ if([s,e,w].some(p=>p.x<.02||p.x>.98||p.y<.02||p.y>.98))return{err:'frame'};
+ const oe=L[O[1]];if(oe&&(oe.visibility??0)>(e.visibility??1)+.15)return{err:'turn'};
+ const os=L[O[0]],tl=h?Math.hypot((s.x-h.x)*asp,s.y-h.y):0;if(tl>0&&os&&Math.abs((s.x-os.x)*asp)>tl*MS.SIDE_SEP)return{err:'side'};
+ const ax=(s.x-e.x)*asp,ay=s.y-e.y,bx=(w.x-e.x)*asp,by=w.y-e.y,m=Math.hypot(ax,ay)*Math.hypot(bx,by);if(!m)return{err:'arm'};
+ const inside=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/m)))*180/Math.PI,cr=ax*by-ay*bx;return{flex:180-inside,cr,s,e,w}}
+function msLoop(){const mx=MX;if(!mx)return;const v=$('#msv'),c=$('#msc');if(!v||!c){stopMeasure();return}
+ mx.raf=requestAnimationFrame(msLoop);if(!v.videoWidth&&!window.TJ_POSE_MOCK)return;const now=performance.now();if(mx.last&&now-mx.last<45)return;mx.last=now;
+ let res;try{res=mx.lm.detectForVideo(v,now)}catch(e){return}
+ const L=res&&res.landmarks&&res.landmarks[0],vw=v.videoWidth||1280,vh=v.videoHeight||720,asp=vw/vh;c.width=c.clientWidth*2;c.height=c.clientHeight*2;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ if(!L){msStep('Step into view so the phone can see your whole arm');$('#msang').hidden=true;mx.buf=[];return}
+ const f=msFrame(L,asp,mx.side),sd=mx.side==='L'?'left':'right';
+ if(f.err){msStep({arm:`Show your whole ${sd} arm: shoulder, elbow and wrist`,frame:'Step back a little so your whole arm is in view',turn:`Turn around so your ${sd} arm faces the phone`,side:'Turn more sideways to the phone'}[f.err]);$('#msang').hidden=true;mx.buf=[];return}
+ // draw (canvas is mirrored with the video via CSS); map video coords to the cover-fitted canvas
+ const sc=Math.max(c.width/vw,c.height/vh),ox=(c.width-vw*sc)/2,oy=(c.height-vh*sc)/2,P=p=>[ox+p.x*vw*sc,oy+p.y*vh*sc];
+ g.lineWidth=8;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(...P(f.s));g.lineTo(...P(f.e));g.lineTo(...P(f.w));g.stroke();
+ [f.s,f.e,f.w].forEach((p,i)=>{g.fillStyle=i===1?'#dc2626':'#fff';g.beginPath();g.arc(...P(p),i===1?14:10,0,7);g.fill()});
+ // signed value: once we know which way "bent" is, a flipped cross product near straight = hyperextension
+ let val=f.flex;if(mx.sign&&Math.sign(f.cr)!==mx.sign&&f.flex<25)val=-f.flex;
+ const a=$('#msang'),[px,py]=P(f.e);a.hidden=false;a.style.left=(100-px/c.width*100)+'%';a.style.top=(py/c.height*100)+'%';a.textContent=Math.round(val)+'°';
+ mx.buf.push([now,val,f.cr]);while(mx.buf.length&&now-mx.buf[0][0]>MS.HOLD_MS)mx.buf.shift();
+ const r=mx.reps[mx.reps.length-1],want=!r||r.ext!=null?'flex':'ext',okF=x=>x>=MS.FLEX_MIN&&(!r||x>=r.ext+MS.GAP),okE=x=>x<=MS.EXT_MAX&&x<=r.flex-MS.GAP;
+ if(want==='flex')msStep(mx.reps.length?`Rep ${mx.reps.length+1}: bend all the way up and hold`:'Bend your elbow all the way up and hold');else msStep('Now straighten all the way and hold');
+ const span=mx.buf.length>4&&now-mx.buf[0][0]>MS.HOLD_MS*.9,vals=mx.buf.map(b=>b[1]),rg=Math.max(...vals)-Math.min(...vals);
+ if(!span||rg>MS.HOLD_RANGE){if(mx.buf.length>4&&rg<=MS.HOLD_RANGE*1.5&&((want==='flex'&&okF(val))||(want==='ext'&&okE(val))))msStep('Hold still…');return}
+ const md=vals.slice().sort((x,y)=>x-y)[vals.length>>1];
+ if(want==='flex'&&okF(md)){if(!mx.sign)mx.sign=Math.sign(mx.buf[mx.buf.length-1][2])||1;mx.reps.push({flex:md,ext:null});mx.buf=[];msPing();msReps()}
+ else if(want==='ext'&&okE(md)){r.ext=md;mx.buf=[];msPing();msReps();if(mx.reps.length>=MS.REPS&&mx.reps.every(x=>x.ext!=null))msDone()}}
+function msPing(){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}const a=$('#msang');if(a){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}}
+function msDone(){const mx=MX;if(!mx)return;const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],flex=med(mx.reps.map(r=>r.flex)),ext=med(mx.reps.map(r=>r.ext)),
+ sp=Math.max(...mx.reps.map(r=>r.flex))-Math.min(...mx.reps.map(r=>r.flex));stopMeasure();
+ const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:mx.reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
+ S.rom=S.rom||[];S.rom=S.rom.filter(r=>!(r.d===rec.d&&r.arm===rec.arm));S.rom.push(rec);S.rom=S.rom.slice(-120);save();
+ const op=romLast('op'),ot=romLast('oth');
+ $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgery arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
+ ${sp>8?`<p class="small cau">Your 3 bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
+ ${op&&ot?romCompare(op,ot):''}<div class="btnrow" style="margin-top:var(--s4)">${mx.arm==='op'&&!ot?`<button type="button" class="sec" data-mgo="oth">Measure other arm</button>`:`<button type="button" class="sec" data-again>Measure again</button>`}<button type="button" class="pri" data-mdone>Done</button></div>`;
+ $('#msbody').querySelector('[data-mdone]').addEventListener('click',()=>goBack());const ag=$('#msbody [data-again]');if(ag)ag.addEventListener('click',renderMeasure);
+ burst($('.msres'),16);setTimeout(gameCheck,600)}
+
+const VIEWS=['measure','progress','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
+const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow'};
 const TABS=['today','plan','throwing','community','expert'];let LASTTAB='today';
 // iOS-style navigation: a stack of screens, Back pops it, tabs reset it.
 const STACK=[];let NAVANIM='';
@@ -2293,11 +2404,11 @@ $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic
  openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Profile','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>Account</b><span>Sign in, sign out or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('progress',`<svg viewBox="0 0 24 24"><path d="M12 3c.7 3.6 5.4 6.3 6.3 10.8C19.3 18.7 16 22 12 22s-7.3-3.3-6.3-7.8c.5-2.2 1.8-3.4 2.7-4.7.3 1.8 1.1 2.9 2.2 3.5-.6-4 .5-7.8 1.4-11z"/></svg>`,'Progress','Streak, badges, records and weekly recaps')}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace','ex'].includes(v))v='setup';useProto();closeModal();if(v==='throwing'&&thLocked()){history.replaceState(null,'','#plan');v='plan';setTimeout(showLock,0)}
- if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
+ if(v!=='measure')stopMeasure();if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
  const anim=navTrack(v),useAnim=NAVANIM==='none'?'':anim;NAVANIM='';
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=TITLES[v];$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
  useProto();if(S.profile){$('#nm').value=S.profile.nm||'';$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps}else $('#sd').max=today();syncIbl();
- if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='progress')renderProgress();renderPill(v==='today');xBadge()}
+ if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();renderPill(v==='today');xBadge()}
 window.TJ_ACCOUNT_IN_APP=true;
 addEventListener('hashchange',()=>{route();placePill()});route();tourSoon();
 // Tab bar: the gliding capsule and hold-and-slide (from the Champion Training app's js/components/tab-scrub.js).

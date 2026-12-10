@@ -30,6 +30,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Champion Tommy John uses the camera to estimate how far your elbow bends and straightens. Video is analysed on your phone and never saved or uploaded; only the angles are kept.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
