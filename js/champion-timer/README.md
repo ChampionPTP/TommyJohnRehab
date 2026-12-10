@@ -21,3 +21,4 @@ Folder layout matches the training app, so files drop into the same paths in the
 - `createExerciseTimer` takes `unit` (default "Set"), so a hold done N times reads "Hold 2 of 5".
 - Bundled into index.html as `window.ChampTimer` by `tools/bundle-timer.py` (this app is one HTML file). Re-run it after changing these files.
 - The Training app's tests import paths that don't exist here, so they aren't copied.
+- `createExerciseTimer` takes `words` ({round, hard, easy}) to rename an interval's parts; holds run as an interval: 5 s hold, 2 s rest, all reps from one tap (Anthony, Dec 10).

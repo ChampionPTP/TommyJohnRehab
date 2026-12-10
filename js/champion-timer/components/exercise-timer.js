@@ -30,7 +30,9 @@ const dur = (s) => (s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s}s`);
  * rounds already done.
  */
 // TJ app change: `unit` names what each run is ("Set" by default; "Hold" for a 5-second hold done 5 times).
-export function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, setsDone = 0, dose = '', interval = null, onRound = null, name = '', unit = 'Set' }) {
+// TJ app change: `words` renames an interval's parts, so 5 × 5-second holds read "Rep 2 of 5 · Hold" / "Rest".
+export function createExerciseTimer({ seconds, perSide = false, low = null, sets = 1, setsDone = 0, dose = '', interval = null, onRound = null, name = '', unit = 'Set', words = null }) {
+  const W = { round: 'Round', hard: 'Hard', easy: 'Easy', ...(words || {}) };
   let plan = interval ? null : timerPlan({ seconds, perSide });
   let startedAt = 0, tick = null, playing = null, wakeLock = null, lastPhase = null;
   let round = Math.min(sets, Math.max(1, setsDone + 1));   // which set the next run is
@@ -57,15 +59,15 @@ export function createExerciseTimer({ seconds, perSide = false, low = null, sets
     clearInterval(tick); tick = null; lastPhase = null;
     release();
     card.dataset.state = finished ? 'done' : 'idle';
-    kicker.textContent = interval ? (round > sets ? 'Done' : `Round ${round} of ${sets}`)
+    kicker.textContent = interval ? (round > sets ? 'Done' : `${W.round} ${round} of ${sets}`)
       : finished ? 'Done' : `${unit} ${round} of ${sets}`;
     clock.textContent = fmt(seconds);
     fill.style.width = finished ? '100%' : '0%';
-    btn.textContent = interval ? (round > sets ? 'Go again' : round > 1 ? `Start from round ${round}` : 'Start timer')
+    btn.textContent = interval ? (round > sets ? 'Go again' : round > 1 ? `Start from ${W.round.toLowerCase()} ${round}` : 'Start timer')
       : finished ? (round <= sets ? `Start ${unit.toLowerCase()} ${round}` : 'Go again') : 'Start timer';
     btn.className = 'btn primary ex-timer-btn';
     hint.textContent = interval ? [
-      `${dur(interval.work)} hard, ${dur(interval.easy)} easy. One tap runs every round.`,
+      words ? `${sets} × ${dur(interval.work)} ${W.hard.toLowerCase()}, ${dur(interval.easy)} ${W.easy.toLowerCase()} between. One tap runs them all.` : `${dur(interval.work)} hard, ${dur(interval.easy)} easy. One tap runs every round.`,
       timerSoundOn() ? null : 'Sound is off.',
     ].filter(Boolean).join(' ') : [
       `3 second countdown, then ${fmt(seconds)}${seconds >= 60 ? '' : ' seconds'}${perSide ? ' each side' : ''}.`,
@@ -102,7 +104,7 @@ export function createExerciseTimer({ seconds, perSide = false, low = null, sets
       card.dataset.state = p.kind;
       kicker.textContent = p.kind === 'ready' ? 'Get ready'
         : p.kind === 'switch' ? 'Switch sides'
-        : interval ? `Round ${p.round} of ${sets} · ${p.kind === 'easy' ? 'Easy' : 'Hard'}`
+        : interval ? `${W.round} ${p.round} of ${sets} · ${p.kind === 'easy' ? W.easy : W.hard}`
         : p.side ? `Go · side ${p.side} of 2` : 'Go';
     }
     clock.textContent = fmt(now.shown);
@@ -125,8 +127,8 @@ export function createExerciseTimer({ seconds, perSide = false, low = null, sets
     if (interval) {
       showIntervalOnLockScreen(plan.phases.map(p => ({
         startsAt: startedAt + p.start * 1000, endsAt: startedAt + p.end * 1000, next: name || dose,
-        title: p.kind === 'ready' ? 'GET READY' : `${p.kind === 'easy' ? 'EASY' : 'HARD'} · ROUND ${p.round} OF ${sets}`,
-        short: p.kind === 'ready' ? 'Ready' : p.kind === 'easy' ? 'Easy' : 'Hard',
+        title: p.kind === 'ready' ? 'GET READY' : `${(p.kind === 'easy' ? W.easy : W.hard).toUpperCase()} · ${W.round.toUpperCase()} ${p.round} OF ${sets}`,
+        short: p.kind === 'ready' ? 'Ready' : p.kind === 'easy' ? W.easy : W.hard,
       })));
     }
     haptic('light');
