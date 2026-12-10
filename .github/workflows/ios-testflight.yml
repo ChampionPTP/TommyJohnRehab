@@ -8,8 +8,8 @@
 #   APPLE_TEAM_ID              10-character Apple Developer Team ID
 #   ASC_KEY_ID                 App Store Connect API key ID
 #   ASC_ISSUER_ID              App Store Connect API issuer ID
-#   ASC_KEY_P8_BASE64          the AuthKey_<id>.p8 file, base64
-#   IOS_DIST_KEY_PEM_BASE64    private key the Apple Distribution certificate is issued for
+#   ASC_KEY_P8_BASE64          the AuthKey_<id>.p8 file: its text as is, or base64
+#   IOS_DIST_KEY_PEM_BASE64    private key the Apple Distribution certificate is issued for (PEM text or base64)
 #
 # The certificate and provisioning profile are not stored anywhere: each run
 # asks Apple for them (and creates or renews them if needed) with
@@ -202,7 +202,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.appstoreconnect/private_keys"
-          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          KEYFILE="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          # The secret may hold the .p8 file's text as is, or its base64.
+          if printf '%s' "$ASC_KEY_P8_BASE64" | grep -q -- '-----BEGIN'; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" > "$KEYFILE"
+          else
+            echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEYFILE"
+          fi
           xcrun altool --upload-app --type ios --file "$IPA_PATH" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "Uploaded. It appears in App Store Connect → TestFlight after Apple finishes processing (usually 5–20 minutes)." >> "$GITHUB_STEP_SUMMARY"

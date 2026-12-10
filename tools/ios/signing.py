@@ -35,7 +35,7 @@ from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import NameOID
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-REPO = "ChampionPTP/tj-rehab"  # change if the repo lives elsewhere
+REPO = "ChampionPTP/TommyJohnRehab"  # change if the repo lives elsewhere
 BUNDLE_ID = "pt.champ.tjrehab"  # keep in step with capacitor.config.json
 PROFILE_NAME = "Champion Tommy John App Store"
 # No app extensions (widgets) in this app.
@@ -57,6 +57,12 @@ def call(method, url, token, body=None):
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
         sys.exit(f"{method} {url} -> {e.code}\n{e.read().decode()[:2000]}")
+
+
+def key_bytes(value):
+    """A key secret may hold the PEM text itself or its base64."""
+    value = value.strip()
+    return value.encode() if "-----BEGIN" in value else base64.b64decode(value)
 
 
 def q(params):
@@ -119,8 +125,8 @@ def ensure_profile(tok, name, bundle, cert, caps_changed):
 
 def cmd_ensure(a):
     env = os.environ
-    p8 = base64.b64decode(env["ASC_KEY_P8_BASE64"]).decode()
-    key = serialization.load_pem_private_key(base64.b64decode(env["IOS_DIST_KEY_PEM_BASE64"]), None)
+    p8 = key_bytes(env["ASC_KEY_P8_BASE64"]).decode()
+    key = serialization.load_pem_private_key(key_bytes(env["IOS_DIST_KEY_PEM_BASE64"]), None)
     now = int(time.time())
     tok = jwt.encode({"iss": env["ASC_ISSUER_ID"], "iat": now, "exp": now + 900,
                       "aud": "appstoreconnect-v1"}, p8, algorithm="ES256",
