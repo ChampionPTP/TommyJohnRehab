@@ -144,6 +144,7 @@
       user = session ? session.user : null;
       syncPill();
       if (user && user.id !== was) reconcile();
+      try { window.dispatchEvent(new Event('tjauth')); } catch (e) {}
     });
     sb.auth.getSession().then(function (r) {
       if (!r.data.session && !localStorage.getItem(SKIP)) open();

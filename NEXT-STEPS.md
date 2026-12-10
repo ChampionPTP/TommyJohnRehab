@@ -53,3 +53,9 @@ Roughly an afternoon, most of it waiting on Apple.
 - The icon is the same Champion arcs as Champion Training. Swap `resources/icon.png` (1024x1024, no transparency) and run `npm run assets` if you want the TJ app to look different on the home screen.
 - The Profile screen has an Account card (sign in, sign out, delete account). It appears once `js/config.js` is filled in. The sign-in sheet also opens on first launch.
 - `index.html` is never edited by the build. To update the app, replace that file only.
+
+## 7. Ask an expert + Community (one-time, 2 min)
+1. Supabase, SQL Editor, New query, paste all of `supabase/social.sql`, Run. Expect "Success. No rows returned."
+2. That's it. Coach replies come from any @champ.pt account: sign in to the app with it and open Ask an expert to see the inbox.
+3. Moderation: a post or comment reported by 3 people hides itself; coaches can hide, show or delete anything.
+4. App Store privacy: also declare "User content (photos, videos, other)" and "Messages".
