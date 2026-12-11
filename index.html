@@ -1800,8 +1800,8 @@ function renderHome(ci){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],g
  $('#hmsg').innerHTML=ci?`<h3>${esc(p.n)}</h3><p>${esc(g||'')}</p><button type="button" class="hci" data-hci>✓ Checked in · Edit</button>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in · 20 sec</button>`;
  // stats: brace range while the brace limits motion, else bend; straighten; streak
  const B=braceNow(),M=romLast('op'),O=romLast('oth'),st=streak(),lim=B&&!(B[0]<=0&&B[1]>=145);
- const c1=lim?`<a href="#brace"><div class="k">Brace</div><div class="v">${B[0]===B[1]?B[0]+'°<small>locked</small>':B[0]+'–'+B[1]+'°'}</div></a>`:`<a href="#elbow"><div class="k">Bend</div><div class="v">${M?Math.round(M.flex)+'°':'–'}${M&&O?`<small>/${Math.round(O.flex)}</small>`:M?'':'<small>measure</small>'}</div></a>`;
- const e=M&&M.ext,c2=`<a href="#elbow"><div class="k">Straighten</div><div class="v">${M?(e>0.5?Math.round(e)+'°<small>to go</small>':'✓<small>straight</small>'):'–<small>measure</small>'}</div></a>`;
+ const c1=lim?`<a href="#brace"><div class="k">Brace</div><div class="v">${B[0]===B[1]?B[0]+'°<small>locked</small>':B[0]+'–'+B[1]+'°'}</div></a>`:`<a href="#elbow"><div class="k">Flexion</div><div class="v">${M?Math.round(M.flex)+'°':'–'}${M&&O?`<small>/${Math.round(O.flex)}</small>`:M?'':'<small>measure</small>'}</div></a>`;
+ const e=M&&M.ext,c2=`<a href="#elbow"><div class="k">Extension</div><div class="v">${M?(e>0.5?Math.round(e)+'°<small>to go</small>':'✓<small>straight</small>'):'–<small>measure</small>'}</div></a>`;
  $('#hstats').innerHTML=c1+c2+`<a href="#progress"><div class="k">Streak</div><div class="v">${st.n}<small>${st.n===1?'day':'days'}</small></div></a>`;
  // today's session
  const Bk=buildBlocks().filter(b=>!b.tile),L=exSteps(),open=L.filter(stepOpen).length,ids=[...new Set(L.map(x=>x.id))],hb=Bk.find(b=>b.hep);
