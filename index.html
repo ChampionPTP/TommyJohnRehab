@@ -515,11 +515,14 @@ button.hurts:hover{background:none}
 @keyframes dotNext{from{opacity:.35;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.setdots span.jf,.setdots span.jf::after,.setdots span.jn{animation:none}}
 .exhow{margin:0 0 var(--s4)}
-.exnext{position:sticky;bottom:calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom,0px) + var(--s3));margin-top:var(--s5);padding-top:var(--s3);text-align:center;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+.exnext{position:sticky;bottom:calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom,0px) + var(--s3));margin-top:var(--s5);padding:var(--s3) 0;text-align:center;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
 @media(min-width:769px){.exnext{bottom:var(--s4)}}
-.exbar{display:flex;align-items:center;gap:var(--s2)}.exbar .hurts{flex:none}
-.exprev{margin-left:auto;flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font:400 26px/1 var(--font);box-shadow:none}.exprev[hidden]+.exgo{margin-left:auto}
-.exgo{min-height:48px;padding:0 var(--s5);border-radius:var(--r-full);font:700 18px/1 var(--font);gap:var(--s2);white-space:nowrap}
+.exbar{display:flex;align-items:center;gap:var(--s3)}
+.extools{display:flex;align-items:center;gap:var(--s4);margin:calc(-1 * var(--s2)) 0 0}.extools .hurts{flex:none}
+body:has(#v-ex:not([hidden])) footer.band{display:none}
+#v-ex .exv{display:flex;flex-direction:column;min-height:calc(100dvh - 72px - var(--nav-h) - var(--nav-gap) - env(safe-area-inset-bottom,0px))}
+#exbody{flex:1;display:flex;flex-direction:column}#exbody .wtbig{margin:auto 0 var(--s2)}#exbody .wtlast{margin-bottom:auto}#exbody>:last-child{margin-bottom:auto}
+.exprev{flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--surface-2);color:var(--ink);font:400 26px/1 var(--font);box-shadow:none}.exgo{margin-left:auto;min-height:48px;padding:0 var(--s5);border-radius:var(--r-full);font:700 18px/1 var(--font);gap:var(--s2);white-space:nowrap}
 /* workout order explainer, weight log, first-run tour */
 .flowdemo{display:grid;gap:var(--s3);margin:var(--s4) 0;padding:var(--s4);border-radius:var(--r-md);background:var(--surface-2)}
 .flowdemo .fr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
@@ -826,7 +829,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 
 <section id="v-ex" class="band" hidden><div class="wrap exv" style="max-width:640px">
   <div id="exbody"></div>
-  <div class="exnext"><div class="exbar"><button type="button" class="vbtn" id="exvid"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="hurts" id="exhurt">This hurts</button><button type="button" class="exprev" id="exprev" aria-label="Previous exercise">‹</button><button type="button" class="pri exgo" id="exgo">Next</button></div></div>
+  <div class="exnext"><div class="exbar"><button type="button" class="exprev" id="exprev" aria-label="Previous exercise">‹</button><button type="button" class="pri exgo" id="exgo">Next</button></div></div>
 </div></section>
 
 <section id="v-roadmap" class="band" hidden><div class="wrap" style="max-width:900px">
@@ -2311,11 +2314,12 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
  const pos=`${EXI+1} of ${EXS.length}`,dose=e[2].replace(/(\d)×(\d)/,'$1 × $2').replace(/,\s*\d+\s*sec rest/,'');
  $('#exbody').innerHTML=`<p class="eyebrow">${esc(kind)} · ${pos}</p>
   ${ss?`<div class="exchips">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]).replace(/^\d+/,'');return `<button type="button" class="exchip${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}">${qi} · ${esc(shortN(q[1]))}</button>`}).join('')}</div>`:''}
-  <h2 class="exttl">${esc(e[1])}</h2><p class="exsub">${esc(dose)}${x.sets>1?` · Set ${x.set} of ${x.sets} <span class="setdots" aria-hidden="true">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}"></span>`).join('')}</span>`:''}</p>
+  <h2 class="exttl">${esc(e[1])}</h2><p class="exsub">${esc(dose)}${x.sets>1?` · Set ${x.set} of ${x.sets} <span class="setdots" aria-hidden="true">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}"></span>`).join('')}</span>`:''}</p>  <div class="extools"><button type="button" class="vbtn" id="exvid" data-info="${x.id}"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="hurts" id="exhurt">This hurts</button></div>
+
   ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}`;tMount(x);
  const nx=EXS.slice(EXI+1).find(stepOpen);
 
- $('#exgo').innerHTML=allDone?'Back to plan':nx?'Next <span aria-hidden="true">→</span>':'Finish';$('#exprev').hidden=EXI===0;$('#exvid').dataset.info=x.id;
+ $('#exgo').innerHTML=allDone?'Back to plan':nx?'Next <span aria-hidden="true">→</span>':'Finish';$('#exprev').hidden=EXI===0;
  if(JUST&&JUST.id===x.id){const d=$('#exbody').querySelectorAll('.setdots span');d[JUST.k]&&d[JUST.k].classList.add('jf');d[x.set-1]&&d[x.set-1].classList.add('jn')}JUST=null;
  if(anim){const w=$('#exbody');w.classList.remove('nav-push','nav-pop');void w.offsetWidth;w.classList.add(anim)}}
 function exMark(id,n){const t=today();S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};{const pv=S.sets[t][id]||0;if(n>pv&&n<99)setsAdd(n-pv)}S.sets[t][id]=n;S.checks[t]=S.checks[t]||{};const x=EXS.find(q=>q.id===id);S.checks[t][id]=!!x&&n>=x.sets;
@@ -2439,8 +2443,7 @@ function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(
  clearInterval(tourSoon.t);tourSoon.t=0;if(!S.tourDone)setTimeout(tour,500)},400)}
 let JUST=null,EXBUSY=false; // the set just ticked, so renderEx can play it; a tick playing before the slide
 $('#exprev').addEventListener('click',()=>{if(EXI<=0)return;EXI--;const x=EXS[EXI];exMark(x.id,Math.min(setsDone(x.id),x.set-1));S.exAt={d:today(),id:x.id,set:x.set};save();scrollTo(0,0);renderEx('nav-pop')});
-$('#exvid').addEventListener('click',e=>openInfo(e.currentTarget.dataset.info));
-$('#exhurt').addEventListener('click',()=>{const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)});
+$('#exbody').addEventListener('click',e=>{const v=e.target.closest('#exvid');if(v)return openInfo(v.dataset.info);if(!e.target.closest('#exhurt'))return;const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)});
 $('#exbody').addEventListener('click',e=>{
  const g=e.target.closest('[data-goex]');if(g){const i=EXS.findIndex(q=>q.id===g.dataset.goex&&stepOpen(q));const j=i>=0?i:EXS.findIndex(q=>q.id===g.dataset.goex);if(j>=0&&j!==EXI){const a=j>EXI?'nav-push':'nav-pop';EXI=j;S.exAt={d:today(),id:EXS[j].id,set:EXS[j].set};save();renderEx(a)}return}});
 $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-skipex]');if(!k)return;const id=k.dataset.skipex,t=today();S.skip=S.skip||{};S.skip[t]=S.skip[t]||{};S.skip[t][id]=true;for(const d of Object.keys(S.skip).sort().slice(0,-14))delete S.skip[d];save();closeModal();
