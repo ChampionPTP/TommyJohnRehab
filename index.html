@@ -490,14 +490,20 @@ main.swiping section{transition:none;animation:none}
 .play{width:32px;height:32px;border-radius:50%;background:var(--action);position:relative;flex:none}.play::after{content:'';position:absolute;left:12px;top:9px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
 button.hurts{background:none;min-height:44px;padding:0 var(--s1);color:var(--danger);text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 button.hurts:hover{background:none}
-.sstiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);margin:0 0 var(--s5)}
-.sst{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:2px;padding:var(--s3);min-height:72px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--line);color:var(--mute);font:var(--t-small)}
-.sst b{font:var(--t-caption);color:var(--mute)}.sst span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sst.on{background:var(--surface-2);border:1.5px solid rgba(255,255,255,.7);color:var(--ink)}.sst.on b{color:var(--ink)}
-.sst.dn b::after{content:' ✓';color:var(--success)}
-.setrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s4)}.setrow h3{margin:0;text-transform:uppercase}
-.setdots{display:flex;gap:var(--s2)}.setdots span{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--surface-3);display:flex;align-items:center;justify-content:center;font:600 14px/1 var(--font);color:var(--mute)}
-.setdots span.dn{border-color:var(--success-solid);color:var(--success)}.setdots span.on{border:2px solid #fff;color:#fff}
+.exttl{text-transform:uppercase}
+.exchips{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:var(--s3) calc(-1 * var(--s4)) 0;padding:0 var(--s4)}.exchips::-webkit-scrollbar{display:none}
+.exchip{flex:none;min-height:40px;padding:0 var(--s4);border-radius:var(--r-full);background:var(--surface-2);color:var(--mute);font:600 15px/1 var(--font);box-shadow:none;white-space:nowrap}
+.exchip.on{background:#fff;color:#0a0c10}.exchip.dn:not(.on){color:var(--success)}
+.exsub{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:var(--t-body);color:var(--mute);margin:0 0 var(--s5)}
+.setdots{display:inline-flex;gap:6px;margin-left:var(--s2)}.setdots span{width:10px;height:10px;border-radius:50%;background:var(--surface-3)}
+.setdots span.dn{background:var(--success)}.setdots span.on{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.wtbig{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s6) 0 var(--s2)}
+.wtbig button{flex:none;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);font:400 32px/1 var(--font);box-shadow:none}
+.wtnum{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.wtnum input{max-width:220px;min-height:0;padding:0;border:0;background:none;text-align:center;font:800 112px/1 var(--font-display);color:var(--ink);-moz-appearance:textfield}
+.wtnum input::placeholder{color:var(--surface-3)}.wtnum input::-webkit-outer-spin-button,.wtnum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.wtnum input:focus{outline:none}
+.wtnum span{font:600 22px/1 var(--font);color:var(--mute)}
+.wtlast{text-align:center;font:var(--t-small);color:var(--mute);margin:0 0 var(--s5)}
 /* set ticked (from the Champion Training app, Dec 5, 2026): the circle just done pops into its check and a ring
    spreads from it; the next set lights up a beat later, so the eye goes tick, then next */
 .setdots span{position:relative}
@@ -521,17 +527,8 @@ button.hurts:hover{background:none}
 .flowdemo i{font-style:normal;min-width:36px;height:32px;padding:0 var(--s2);display:inline-grid;place-items:center;border-radius:var(--r-full);background:var(--surface-3);font:var(--t-small);font-weight:600;color:var(--ink)}
 .flowdemo i.a{background:var(--selected);color:#fff}
 .flowdemo .ar{color:var(--mute);font:var(--t-small)}
-.wtcard{margin:0 0 var(--s4)}
 .wthead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .wthead .eyebrow{margin:0}
-.wtrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}.wtrow .small{display:block;margin-top:2px}
-.wtstep{display:flex;align-items:center;gap:var(--s2)}
-.wtstep button{width:44px;height:44px;min-height:0;padding:0;border-radius:var(--r-full);font:500 24px/1 var(--font)}
-.wtin{display:flex;align-items:baseline;gap:var(--s2)}
-.wtin input{width:72px;min-height:0;padding:0;border:0;background:none;text-align:center;font:var(--t-title);font-size:34px;color:var(--ink);-moz-appearance:textfield}
-.wtin input::-webkit-outer-spin-button,.wtin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.wtin input:focus{outline:none;box-shadow:0 2px 0 var(--link)}
-.wtin span{font:var(--t-body);color:var(--mute)}
 .wtchart{display:block;width:100%;height:72px;margin-top:var(--s3)}
 .wtchart polyline{fill:none;stroke:var(--link);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .wtchart circle{fill:var(--link)}
@@ -1822,11 +1819,11 @@ const HEP=[{n:'Phase 1',goal:'Protect the repair, get your motion back and preve
  ['h1i','Self elbow motion at the end of a table','5 min, every hour','Gentle bending and straightening within your brace limits.']]},
  {n:'Phase 2',goal:'Build a base of arm strength with slow, controlled reps. Try to add 1 lb every week, only if last week was pain-free.',freq:'3 days a week, with a rest day in between.',e:[
  ['h2a_er','Band outward rotation (ER)','2×10, slow, 10 sec rest',''],['h2a_ir','Band inward rotation (IR)','2×10, slow, 10 sec rest',''],['h2b','Standing full can (45°, thumb up)','2×10, slow, 10 sec rest',''],['h2c','Standing side raises (palms in)','2×10, slow, 10 sec rest',''],['h2d','Biceps curls','2×10, slow, 10 sec rest',''],['h2t','Triceps extensions','2×10, slow, 10 sec rest',''],
- ['h2e','Side-lying outward rotation','2×10, slow, 10 sec rest',''],['h2f','Prone I (lying face down, palm back)','2×10, slow, 10 sec rest',''],['h2g','Prone T (palm toward you)','2×10, slow, 10 sec rest',''],['h2h','Prone Y (thumb up)','2×10, slow, 10 sec rest',''],['h2i','Prone row','2×10, slow, 10 sec rest',''],
+ ['h2e','Side-lying external rotation','2×10, slow, 10 sec rest',''],['h2f','Prone I (lying face down, palm back)','2×10, slow, 10 sec rest',''],['h2g','Prone T (palm toward you)','2×10, slow, 10 sec rest',''],['h2h','Prone Y (thumb up)','2×10, slow, 10 sec rest',''],['h2i','Prone row','2×10, slow, 10 sec rest',''],
  ['h2j','Wrist curls (palm up)','2×10, slow, 10 sec rest',''],['h2k','Wrist extensions (palm down)','2×10, slow, 10 sec rest',''],['h2l_pro','Forearm turns, palm down (pronation)','2×10, slow, 10 sec rest',''],['h2l_sup','Forearm turns, palm up (supination)','2×10, slow, 10 sec rest',''],['h2m','Wrist tilt toward the pinky','2×10, slow, 10 sec rest',''],['h2n','Wrist tilt toward the thumb','2×10, slow, 10 sec rest',''],
  ['h2o','Grip','2×10, slow, 10 sec rest',''],['h2p','Finger grip','2×10, slow, 10 sec rest',''],['h2q','Self elbow motion at the end of a table','2 min, slow','']]},
  {n:'Phase 3',goal:'Build strength with more time under tension.',freq:'3 days a week, with a rest day in between.',e:[
- ['h3a_er','Cable or band outward rotation (ER)','3×8, 2-sec pause, 10 sec rest',''],['h3a_ir','Cable or band inward rotation (IR)','3×8, 2-sec pause, 10 sec rest',''],['h3b','Standing full can (45°, thumb up)','3×8, 2-sec pause, 10 sec rest',''],['h3c','Standing side raises (palms in)','3×8, 2-sec pause, 10 sec rest',''],['h3d','Side-lying outward rotation','3×8, 2-sec pause, 10 sec rest',''],
+ ['h3a_er','Cable or band outward rotation (ER)','3×8, 2-sec pause, 10 sec rest',''],['h3a_ir','Cable or band inward rotation (IR)','3×8, 2-sec pause, 10 sec rest',''],['h3b','Standing full can (45°, thumb up)','3×8, 2-sec pause, 10 sec rest',''],['h3c','Standing side raises (palms in)','3×8, 2-sec pause, 10 sec rest',''],['h3d','Side-lying external rotation','3×8, 2-sec pause, 10 sec rest',''],
  ['h3e','Prone extension (palm back)','3×8, 2-sec pause, 10 sec rest',''],['h3f','Prone T (palm down)','3×8, 2-sec pause, 10 sec rest',''],['h3g','Prone Y (thumb up)','3×8, 2-sec pause, 10 sec rest',''],['h3h','Prone W','3×8, 2-sec pause, 10 sec rest','']]}];
 // Arm care supersets (Anthony, Champion PT, 2026-12-10): ER/IR; full can/lateral raise; ER/Y/T/I(extension)/row as a
 // 5-exercise set; biceps/triceps; wrist flexion/extension; pronation/supination; deviations; fingers. Exercises not named stay on their own.
@@ -2294,6 +2291,7 @@ function phGoals(pi){const p=PH[pi];if(!$('#ms'))return;$('#prec').innerHTML=p.p
 // each exercise, then the next round. Exercises done at PT and the throwing block are not part of the home session.
 const nSets=d=>{const m=String(d).match(/^(\d+)(?:[–-]\d+)?\s*[×x]/);return m?+m[1]:1};
 const atPT=e=>/^At PT/i.test(e[2]);
+const shortN=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/^./,c=>c.toUpperCase());
 function exLabel(b,id){if(!b.grp)return '';let n=0;for(const g of b.grp){n++;const i=g.findIndex(e=>e[0]===id);if(i>=0)return g.length>1?n+'ABCDE'[i]:String(n)}return ''}
 function exSteps(){const B=buildBlocks(),st=[];B.forEach((b,bi)=>{if(b.tile)return;const groups=b.grp||[b.it];
  groups.forEach((g,gi)=>{g=g.filter(e=>!atPT(e));const R=Math.max(0,...g.map(e=>nSets(e[2])));for(let r=1;r<=R;r++)g.forEach(e=>{if(nSets(e[2])>=r)st.push({b,bi,gi,e,id:e[0],set:r,sets:nSets(e[2]),grp:g})})})});return st}
@@ -2310,10 +2308,10 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
  if(S.exAt&&S.exAt.d===today()){const i=EXS.findIndex(x=>x.id===S.exAt.id&&x.set===S.exAt.set);if(i>=0)EXI=i}else{const i=EXS.findIndex(stepOpen);EXI=i<0?0:i}
  EXI=Math.min(EXI,EXS.length-1);const x=EXS[EXI],e=x.e;EXR[e[0]]=e;const allDone=!EXS.some(stepOpen);
  const ss=x.grp.length>1&&x.b.grp,lab=exLabel(x.b,x.id),kind=x.b.h.replace(/:.*/,'');
- const eye=ss?`${kind} · Superset ${lab}`:x.b.grp?`${kind} · ${lab}`:`${kind} · ${x.b.it.filter(e=>!atPT(e)).findIndex(q=>q[0]===x.id)+1} of ${x.b.it.filter(e=>!atPT(e)).length}`;
- $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>
-  ${ss?`<div class="sstiles">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]);return `<button type="button" class="sst${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}"><b>${qi}</b><span>${esc(q[1])}</span></button>`}).join('')}</div>`:''}
-  ${x.sets>1?`<div class="setrow"><h3>Set ${x.set} of ${x.sets}</h3><div class="setdots">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}">${setsDone(x.id)>k&&k+1!==x.set?'✓':k+1}</span>`).join('')}</div></div>`:''}
+ const pos=`${EXI+1} of ${EXS.length}`,dose=e[2].replace(/(\d)×(\d)/,'$1 × $2').replace(/,\s*\d+\s*sec rest/,'');
+ $('#exbody').innerHTML=`<p class="eyebrow">${esc(kind)} · ${pos}</p>
+  ${ss?`<div class="exchips">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]).replace(/^\d+/,'');return `<button type="button" class="exchip${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}">${qi} · ${esc(shortN(q[1]))}</button>`}).join('')}</div>`:''}
+  <h2 class="exttl">${esc(e[1])}</h2><p class="exsub">${esc(dose)}${x.sets>1?` · Set ${x.set} of ${x.sets} <span class="setdots" aria-hidden="true">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}"></span>`).join('')}</span>`:''}</p>
   ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}`;tMount(x);
  const nx=EXS.slice(EXI+1).find(stepOpen);
  $('#exup').textContent=allDone?'Everything on today\'s plan is done.':nx?`Up next: ${nx.e[1]}${nx.sets>1?` · set ${nx.set}`:''}`:'Last one for today.';
@@ -2387,15 +2385,15 @@ function wtVal(x){const t=today(),h=wtH(x.id)[t]||[];if(h[x.set-1]>0)return h[x.
 function wtSpark(D,w,h,lbls){if(D.length<2)return '';const vs=D.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),pad=lbls?14:4,top=lbls?14:4;
  const X=i=>pad+i*(w-2*pad)/(D.length-1),Y=v=>mx===mn?h/2:top+(h-top-6)*(1-(v-mn)/(mx-mn));const pts=D.map((p,i)=>`${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
  return `<svg class="${lbls?'wtchart':''}" viewBox="0 0 ${w} ${h}"${lbls?'':' preserveAspectRatio="none"'} aria-hidden="true"><polyline points="${pts}"/>${lbls?D.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3"/>`).join('')+`<text x="${pad}" y="10">${esc(lb(D[0].v))} · ${esc(fmtD(D[0].d))}</text><text x="${w-pad}" y="10" text-anchor="end">${esc(lb(D[D.length-1].v))} · ${esc(fmtD(D[D.length-1].d))}</text>`:''}</svg>`}
-function wtCard(x){const t=today(),v=wtVal(x),D=wtDays(x.id).slice(-12),P=D.filter(p=>p.d<t),l=P[P.length-1];
- return `<div class="card wtcard"><div class="wtrow"><div><p class="eyebrow" style="margin:0">Weight${x.sets>1?' · set '+x.set:''}</p><span class="small muted">${l?`Last: ${esc(lb(l.v))} · ${esc(fmtD(l.d))}`:'Optional'}</span>${prBest(x.id)>0?`<span class="small prl"><span class="prb">PR</span> ${esc(lb(prBest(x.id)))}</span>`:''}</div>
- <div class="wtstep"><button type="button" data-wt="-1" aria-label="Less weight">−</button><label class="wtin"><input id="exwt" type="number" inputmode="decimal" min="0" max="400" step="0.5" value="${v}" placeholder="0" aria-label="Weight in pounds"><span>lb</span></label><button type="button" data-wt="1" aria-label="More weight">+</button></div></div>
- ${D.length>1?wtSpark(D,320,72,1):`<p class="small muted" style="margin:var(--s2) 0 0;text-align:center">Log the weight you use and we'll chart it over time.</p>`}</div>`}
+const wtW=v=>Math.max(1,String(v||0).length)*0.56+'em',wtFit=i=>{if(i)i.style.width=wtW(i.value)};
+function wtCard(x){const t=today(),v=wtVal(x),P=wtDays(x.id).filter(p=>p.d<t),l=P[P.length-1];
+ return `<div class="wtbig"><button type="button" data-wt="-1" aria-label="Less weight">−</button><label class="wtnum"><input id="exwt" type="number" inputmode="decimal" min="0" max="400" step="0.5" value="${v}" placeholder="0" aria-label="Weight in pounds" style="width:${wtW(v)}"><span>lb</span></label><button type="button" data-wt="1" aria-label="More weight">+</button></div>${l?`<p class="wtlast">Last time ${esc(lb(l.v))}</p>`:''}`}
 function wtSet(x,v){v=Math.max(0,Math.min(400,+v||0));const t=today();S.wt=S.wt||{};S.wtn=S.wtn||{};const h=S.wt[x.id]=S.wt[x.id]||{},a=h[t]=h[t]||[];
  while(a.length<x.set)a.push(0);a[x.set-1]=v;if(!a.some(n=>n>0))delete h[t];S.wtn[x.id]=x.e[1];if(v>0)prCheck(x,v);save()}
 function wtCommit(x){const i=$('#exwt');if(i&&+i.value>0)wtSet(x,i.value)}
 $('#exbody').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(!b)return;const i=$('#exwt'),x=EXS[EXI];if(!i||!x)return;
- i.value=Math.max(0,Math.round(((+i.value||0)+ +b.dataset.wt)*10)/10)||'';wtSet(x,i.value)});
+ i.value=Math.max(0,Math.round(((+i.value||0)+ +b.dataset.wt)*10)/10)||'';wtFit(i);wtSet(x,i.value)});
+$('#exbody').addEventListener('input',e=>{if(e.target.id==='exwt')wtFit(e.target)});
 $('#exbody').addEventListener('change',e=>{if(e.target.id==='exwt'&&EXS[EXI])wtSet(EXS[EXI],e.target.value)});
 
 // ---------- first-run tour ----------
@@ -2727,8 +2725,8 @@ function burst(host,n){if(matchMedia('(prefers-reduced-motion: reduce)').matches
 // Weight PRs
 function prBest(id,before){const h=(S.wt||{})[id]||{};let m=0;for(const d in h)if(!before||d<before)for(const v of h[d]||[])if(v>m)m=v;return m}
 function prCheck(x,v){const t=today(),prev=prBest(x.id,t);if(!(prev>0)||!(v>prev))return;S.pr=S.pr||{};const was=S.pr[x.id];S.pr[x.id]={w:v,d:t,n:x.e[1]};
- if(!was||was.d!==t||v>was.w){if(!was||was.d!==t)toast(`New PR: ${lb(v)} on ${x.e[1]}`);const bx=$('.wtcard');if(bx)burst(bx,14)}
- const pl=$('.wtcard .prl');if(pl)pl.innerHTML=`<span class="prb">PR</span> ${esc(lb(v))}`}
+ if(!was||was.d!==t||v>was.w){if(!was||was.d!==t)toast(`New PR: ${lb(v)} on ${x.e[1]}`);const bx=$('.wtbig');if(bx)burst(bx,14)}
+ const pl=null}
 // Weekly recap: Sunday shows this week so far, Monday shows last week
 function weekStats(mon){const ds=[...Array(7)].map((_,i)=>addD(mon,i)).filter(d=>d<=today()),A=S.act||{};
  const ci=ds.filter(d=>A[d]&1).length,pg=ds.filter(d=>A[d]&2).length,ok=ds.filter(dayOK).length,P=S.ci.filter(c=>c.date>=mon&&c.date<=addD(mon,6)).map(c=>c.pain),Q=S.ci.filter(c=>c.date>=addD(mon,-7)&&c.date<mon).map(c=>c.pain);
