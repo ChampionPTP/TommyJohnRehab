@@ -25,13 +25,13 @@ export function pose(deg, { side = 'left', shoulderX = 0.5, upperFwdDeg = 0, noi
 }
 
 // Three reps: hold straight, bend to `flex`, hold, back to `ext`, hold.
-function session({ flex = 140, ext = 5, startExt = ext, reps = 3, dt = 80, noise = 0, side = 'left' } = {}) {
+function session({ flex = 140, ext = 5, startExt = ext, reps = 3, dt = 80, noise = 0, side = 'left', holdMs = 3400 } = {}) {
   const frames = []; let t = 0;
   const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg, { noise, side }) }); t += dt; } };
   const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n, { noise, side }) }); t += dt; } };
   hold(startExt, 800);
   let prev = startExt;
-  for (let r = 0; r < reps; r++) { move(prev, flex, 900); hold(flex, 800); move(flex, ext, 900); hold(ext, 800); prev = ext; }
+  for (let r = 0; r < reps; r++) { move(prev, flex, 900); hold(flex, holdMs); move(flex, ext, 900); hold(ext, holdMs); prev = ext; }
   return frames;
 }
 
@@ -105,8 +105,45 @@ test('a pause halfway down is one rep, and a small wiggle is not a rep', () => {
   const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
   hold(5, 800);
   move(5, 20, 300); move(20, 5, 300); hold(5, 600);              // wiggle
-  move(5, 140, 900); hold(140, 700); move(140, 70, 500); hold(70, 700); move(70, 5, 500); hold(5, 800);
+  move(5, 140, 900); hold(140, 3400); move(140, 70, 500); hold(70, 700); move(70, 5, 500); hold(5, 3400);
   const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
   for (const f of frames) det.tick(f.lm, null, f);
   assert.equal(det.count, 1);
+});
+
+test('a rep is counted only after the arm has been still at straight for 3 seconds', () => {
+  const frames = []; let t = 0; const dt = 80;
+  const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg) }); t += dt; } };
+  const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
+  hold(5, 800);
+  move(5, 140, 900); hold(140, 3400);
+  move(140, 14, 900);
+  move(14, 5, 2400);                 // creeping the last few degrees, as in build 109
+  const stoppedAt = t;
+  hold(5, 4000);
+  const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
+  let countedAt = null;
+  for (const f of frames) { if (det.tick(f.lm, null, f) === 1 && countedAt === null) countedAt = f.t; }
+  assert.ok(countedAt !== null, 'never counted');
+  assert.ok(countedAt - stoppedAt >= elbow.HOLD_MS - 700, `counted ${countedAt - stoppedAt} ms after the arm stopped`);
+});
+
+test('leaving the bend before 3 seconds does not count, and says try again', () => {
+  const frames = []; let t = 0; const dt = 80;
+  const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg) }); t += dt; } };
+  const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
+  hold(5, 800); move(5, 140, 900); hold(140, 1200); move(140, 5, 900); hold(5, 4000);
+  const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
+  const cues = [];
+  for (const f of frames) { det.tick(f.lm, null, f); let c; while ((c = det.takeCue())) cues.push(c); }
+  assert.equal(det.count, 0);
+  assert.deepEqual(cues, ['Hold.', 'Try again.']);
+});
+
+test('cues for one rep: hold, straighten, hold', () => {
+  const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
+  const cues = [];
+  for (const f of session({ reps: 1 })) { det.tick(f.lm, null, f); let c; while ((c = det.takeCue())) cues.push(c); }
+  assert.equal(det.count, 1);
+  assert.deepEqual(cues, ['Hold.', 'Straighten.', 'Hold.']);
 });

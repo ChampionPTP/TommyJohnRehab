@@ -7,9 +7,9 @@
 //   flexion   = most bent (held end range around the rep's peak)
 //   extension = most straight on the way back (positive = short of
 //               straight, negative = past straight / hyperextension)
-// A rep is counted only once the arm is back near straight AND has settled,
-// so the straightened position of the last rep is in the recording before
-// the runner stops.
+// A rep is counted only once each end has been held still for 3 seconds
+// (bend, then straight), so the straightened position of the last rep is in
+// the recording before the runner stops.
 
 import { L, round } from '../pose/geometry.js';
 import {
@@ -42,9 +42,6 @@ const DETECTOR_MIN_PEAK_DEG = 30;
 // Back near the start: within the larger of 12° or 15% of the rep's bend...
 const DETECTOR_RETURN_MIN_DEG = 12;
 const DETECTOR_RETURN_FRACTION = 0.15;
-// ...and settled there: the last few readings within a few degrees.
-const DETECTOR_SETTLE_FRAMES = 3;
-const DETECTOR_SETTLE_RANGE_DEG = 4;
 const DETECTOR_MIN_ACTIVE_FRAMES = 2;
 const DETECTOR_SMOOTHING = 0.45;
 // The shoulder barely moves. A big shift = stepping, turning, repositioning:
@@ -190,22 +187,70 @@ export function formatLiveMetric(flexionDeg) {
 }
 
 /**
- * Bend-and-straighten state machine (live and replay). Counts a rep only
- * after a clear bend AND a settled return close to the start angle.
+ * Bend-and-straighten state machine (live and replay).
+ *
+ * Anthony, Dec 11 2026 (TestFlight build 109): reps were counted while he was
+ * still creeping toward each end. Now each end of the rep has to be HELD:
+ * the elbow stops moving (readings steady for STILL_MS), then stays there for
+ * HOLD_MS. Creeping further into the range restarts the hold. So a rep is:
+ *   bend -> stop -> hold 3 s ("Hold." ... "Straighten.")
+ *   straighten -> stop -> hold 3 s ("Hold." ... then the rep is counted)
+ * Leaving the bend before its 3 s is up does not count ("Try again.").
  */
+export const HOLD_MS = 3000;
+const STILL_MS = 600;
+const STILL_RANGE_DEG = 6;
+const STILL_SMOOTHING = 0.45;   // steadier signal for 'has it stopped?' (tracking jitter is ±3°)
+const HOLD_DRIFT_DEG = 7;      // wobble allowed around the held angle
+const HOLD_CREEP_DEG = 4;      // further into the range than this = still moving
+const TOP_BAND_DEG = 12;       // "at the bend" = within this of the most bent so far
+const CUE_HOLD = 'Hold.';
+const CUE_STRAIGHTEN = 'Straighten.';
+const CUE_RETRY = 'Try again.';
+
 export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
   const aspect = aspectOf(videoAspect);
   let samples = [];
   let baseline = null, baseShX = null, baseShY = null;
-  let ema = 0, state = 'idle', activeFrames = 0, count = 0;
-  let activeStartT = null, peak = null, peakExcursion = -Infinity, recent = [];
+  let ema = 0, slow = null, state = 'idle', activeFrames = 0, count = 0;
+  let activeStartT = null, peak = null, peakExcursion = -Infinity;
+  let win = [], holdStartT = null, holdAnchor = null, holdCued = false, holdLeftMs = null;
   let bendSign = 0;
+  let cues = [];
   const completedReps = [];
-  let examinedFrames = 0, lostArmFrames = 0, postureResets = 0, bendStarts = 0;
+  let examinedFrames = 0, lostArmFrames = 0, postureResets = 0, bendStarts = 0, shortHolds = 0;
 
+  const clearHold = () => { holdStartT = null; holdAnchor = null; holdLeftMs = null; };
+  const toIdle = () => {
+    state = 'idle'; activeFrames = 0; activeStartT = null; peak = null; peakExcursion = -Infinity;
+    clearHold(); holdCued = false;
+  };
   const relearn = () => {
-    samples = []; baseline = null; baseShX = null; baseShY = null;
-    ema = 0; state = 'idle'; activeFrames = 0; activeStartT = null; peak = null; peakExcursion = -Infinity; recent = [];
+    samples = []; baseline = null; baseShX = null; baseShY = null; ema = 0; slow = null; win = [];
+    toIdle();
+  };
+  const nowOf = frame => (Number.isFinite(frame?.t) ? frame.t
+    : (typeof performance !== 'undefined' ? performance.now() : Date.now()));
+
+  // dir +1 = holding the bend (more bend = creeping), -1 = holding straight.
+  // Returns true once the end has been held for HOLD_MS.
+  const holdAt = (now, dir) => {
+    const span = win.length ? now - win[0].t : 0;
+    const vals = win.map(w => w.v);
+    const still = span >= STILL_MS * 0.8 && Math.max(...vals) - Math.min(...vals) <= STILL_RANGE_DEG;
+    // Last few readings, so one jittery frame does not restart the hold.
+    const tail = vals.slice(-3), cur = tail.reduce((x, y) => x + y, 0) / tail.length;
+    if (holdStartT === null) {
+      if (!still) return false;
+      holdStartT = win[0].t;                       // when the elbow stopped
+      holdAnchor = vals.reduce((a, b) => a + b, 0) / vals.length;
+      if (!holdCued) { holdCued = true; cues.push(CUE_HOLD); }
+    } else if ((cur - holdAnchor) * dir > HOLD_CREEP_DEG || Math.abs(cur - holdAnchor) > HOLD_DRIFT_DEG) {
+      clearHold();                                 // still moving toward the end, or left it
+      return false;
+    }
+    holdLeftMs = Math.max(0, HOLD_MS - (now - holdStartT));
+    return now - holdStartT >= HOLD_MS;
   };
 
   return {
@@ -236,53 +281,82 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
         relearn();
         return count;
       }
+      const now = nowOf(frame);
       const excursion = pose.angle - baseline;
       ema = DETECTOR_SMOOTHING * excursion + (1 - DETECTOR_SMOOTHING) * ema;
+      slow = slow === null ? excursion : STILL_SMOOTHING * excursion + (1 - STILL_SMOOTHING) * slow;
+      win.push({ t: now, v: slow });
+      while (win.length > 2 && now - win[1].t >= STILL_MS) win.shift();
+
       if (state === 'idle') {
         if (ema >= DETECTOR_MIN_ADVANCE_DEG) {
-          state = 'active'; bendStarts++; activeFrames = 1; recent = [];
+          state = 'bend'; bendStarts++; activeFrames = 1; clearHold(); holdCued = false;
           activeStartT = Number.isFinite(frame?.t) ? frame.t : null;
           peak = frame; peakExcursion = excursion;
         }
-      } else {
-        if (ema >= DETECTOR_MIN_ADVANCE_DEG) activeFrames++;
+        return count;
+      }
+      if (ema >= DETECTOR_MIN_ADVANCE_DEG) activeFrames++;
+      const returnBand = Math.max(DETECTOR_RETURN_MIN_DEG, DETECTOR_RETURN_FRACTION * peakExcursion);
+
+      if (state === 'bend') {
         if (excursion > peakExcursion) { peakExcursion = excursion; peak = frame; }
-        const returnBand = Math.max(DETECTOR_RETURN_MIN_DEG, DETECTOR_RETURN_FRACTION * peakExcursion);
         if (ema <= returnBand) {
-          recent.push(excursion);
-          if (recent.length > DETECTOR_SETTLE_FRAMES) recent.shift();
-          const settled = recent.length >= DETECTOR_SETTLE_FRAMES
-            && Math.max(...recent) - Math.min(...recent) <= DETECTOR_SETTLE_RANGE_DEG;
-          if (settled) {
-            if (activeFrames >= DETECTOR_MIN_ACTIVE_FRAMES && peakExcursion >= DETECTOR_MIN_PEAK_DEG) {
-              count++;
-              if (peak) completedReps.push({
-                peakFrame: peak,
-                returnFrame: frame,
-                startT: activeStartT,
-                durationMs: Number.isFinite(frame?.t) && activeStartT !== null ? frame.t - activeStartT : null,
-                baselineFlexionDeg: round(baseline, 1),
-                peakExcursionDeg: round(peakExcursion, 1),
-              });
-            }
-            state = 'idle'; activeFrames = 0; activeStartT = null; peak = null; peakExcursion = -Infinity; recent = [];
-          }
-        } else {
-          recent = [];
+          // Came back down without holding the bend.
+          if (peakExcursion >= DETECTOR_MIN_PEAK_DEG) { shortHolds++; cues.push(CUE_RETRY); }
+          toIdle();
+          return count;
         }
+        const atTop = peakExcursion >= DETECTOR_MIN_PEAK_DEG && ema >= peakExcursion - TOP_BAND_DEG;
+        if (!atTop) { clearHold(); return count; }
+        if (holdAt(now, 1)) {
+          state = 'down'; clearHold(); holdCued = false; win = [];
+          cues.push(CUE_STRAIGHTEN);
+        }
+        return count;
+      }
+
+      // state === 'down': straightening, then holding straight.
+      if (ema > returnBand) { clearHold(); return count; }
+      if (holdAt(now, -1)) {
+        if (activeFrames >= DETECTOR_MIN_ACTIVE_FRAMES && peakExcursion >= DETECTOR_MIN_PEAK_DEG) {
+          count++;
+          if (peak) completedReps.push({
+            peakFrame: peak,
+            returnFrame: frame,
+            startT: activeStartT,
+            durationMs: Number.isFinite(frame?.t) && activeStartT !== null ? frame.t - activeStartT : null,
+            baselineFlexionDeg: round(baseline, 1),
+            peakExcursionDeg: round(peakExcursion, 1),
+          });
+        }
+        toIdle(); win = [];
       }
       return count;
+    },
+    /** One spoken cue the runner says after the rep number, or null. */
+    takeCue() { return cues.length ? cues.shift() : null; },
+    /** On-screen line while recording ('' = the test's usual line). */
+    get liveStatus() {
+      if (count >= TARGET_REPS) return '';
+      if (holdStartT !== null && holdLeftMs !== null) {
+        const s = Math.max(1, Math.ceil(holdLeftMs / 1000));
+        return state === 'bend' ? `Hold the bend… ${s}` : `Hold it straight… ${s}`;
+      }
+      if (state === 'bend') return 'Bend all the way, then hold still';
+      if (state === 'down') return 'Straighten all the way, then hold still';
+      return '';
     },
     get count() { return count; },
     get ready() { return Number.isFinite(baseline); },
     get completedReps() { return completedReps; },
     get baselineFlexionDeg() { return baseline; },
     get diagnostics() {
-      return { examinedFrames, lostArmFrames, postureResets, bendStarts, awaitingReturn: state === 'active' };
+      return { examinedFrames, lostArmFrames, postureResets, bendStarts, shortHolds, awaitingReturn: state !== 'idle' };
     },
     reset() {
-      relearn(); count = 0; completedReps.length = 0; bendSign = 0;
-      examinedFrames = 0; lostArmFrames = 0; postureResets = 0; bendStarts = 0;
+      relearn(); count = 0; completedReps.length = 0; bendSign = 0; cues = [];
+      examinedFrames = 0; lostArmFrames = 0; postureResets = 0; bendStarts = 0; shortHolds = 0;
     },
   };
 }

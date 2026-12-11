@@ -2692,6 +2692,9 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
                 // detectors don't have it.
                 const detectorCue = runState.repDetector.takeCue?.();
                 if (detectorCue) captureSpeak(detectorCue, false, { rate: MOVEMENT_SPEECH_RATE });
+                // Elbow test: show the 3-second hold countdown at each end.
+                const liveLine = runState.repDetector.liveStatus;
+                if (typeof liveLine === 'string') statusBar.textContent = liveLine || test.goStatus || statusBar.textContent;
 
                 if (repCount >= targetReps || t - cs.segmentStartT >= captureLimitMs) {
                   cs.phase = 'finishing';
