@@ -660,6 +660,10 @@ body.has-rest-bar .exnext{visibility:hidden}
 .cmd svg{width:17px;height:17px;fill:#fff}.cmd.k-ok{background:rgba(220,38,38,.9)}.cmd.k-ps{background:rgba(148,163,184,.15)}.cmd.k-ps svg{width:14px;height:14px;fill:#94a3b8}.cmd.k-pt{box-shadow:inset 0 0 0 2px rgba(220,38,38,.7);color:#fff}
 .cmd.k-miss,.cmd.k-td{color:rgba(255,255,255,.75)}.cmd.now{box-shadow:inset 0 0 0 2px #fff;color:#fff}.cmd.k-fut,.cmd.k-pre{opacity:.5;cursor:default}.cthr{position:absolute;bottom:3px;left:50%;margin-left:-2.5px;width:5px;height:5px;border-radius:50%;background:#e8b931}
 .ddl{list-style:none;margin:0;padding:0}.ddl li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ddl b{font-size:15px}.ddl span{color:var(--mute);text-align:right}
+.tnh{text-align:center;margin:var(--s6,32px) 0 var(--s4)}.tnh .eyebrow{margin:0}.tnt{font:800 44px/1 var(--font-display);text-transform:uppercase;margin-top:6px}
+.tnrows{padding:0 18px}.tnr{padding:14px 0}.tnr+.tnr{border-top:1px solid rgba(255,255,255,.1)}.tnl{font-size:13px;color:rgba(255,255,255,.6)}
+.tnv{display:flex;align-items:center;gap:12px;margin-top:4px}.tna{font:800 34px/1 var(--font-display);color:rgba(255,255,255,.45);white-space:nowrap}.tnb{font:800 52px/.9 var(--font-display);white-space:nowrap}
+.tnv svg{width:40px;height:14px;flex:none;fill:none;stroke:#e8b931;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tnu{margin-left:auto;font-size:12px;color:rgba(255,255,255,.6);text-align:right;line-height:1.3}
 /* Throwing P4 */
 .thcal{padding:12px 12px 10px;cursor:pointer;margin-bottom:var(--s3)}.thcalh{font-size:13px;color:rgba(255,255,255,.65)}.thcall{font-size:13px;color:var(--link,#7cb4ff)}
 .thwk{display:flex;margin-top:8px}.thd{flex:1;text-align:center}.thd span{display:block;font-size:11px;color:rgba(255,255,255,.55)}.thd b{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.55);margin-top:4px}
@@ -2532,7 +2536,21 @@ function renderProgress(){if(!S.profile)return;$('#progeye').textContent='Week '
  $('#progbody').innerHTML=hero+`<a class="pgsec" href="#trophy"><span>Your wins</span><span>Trophy case ›</span></a>
  <a class="wins" href="#trophy" aria-label="Your wins. Open the trophy case"><ul>${N.map(w=>row(w,1)).join('')}${W.slice(0,4).map(w=>row(w)).join('')}</ul></a>
  <a class="hgl tcrow" href="#trophy">${MEDAL('trophy','on',28)}<b>Trophy case</b><span>${earned} of ${vis.length} earned</span><span class="chev" aria-hidden="true">›</span></a>
- <div id="pgend"></div>`}
+ <div id="pgend">${thenNow()}</div>`}
+// Then and now: first number vs today, only for things that got better
+function thenNow(){const R=[],X=exAll(),xs=e=>{const v=Math.round(-e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
+ const rom=(S.rom||[]).filter(r=>r.arm==='op').sort((a,b)=>a.d.localeCompare(b.d));
+ if(rom.length>1){const f=rom[0],l=rom[rom.length-1];if(l.flex>f.flex)R.push(['Elbow bend',Math.round(f.flex)+'°',Math.round(l.flex)+'°','first test<br>'+esc(fmtD(f.d))]);
+  if(l.ext<f.ext)R.push(['Elbow straightening',xs(f.ext),xs(l.ext),Math.round(l.ext)>0?'short of<br>straight':'past<br>straight'])}
+ const W=Object.entries(S.wt||{}).map(([id,h])=>{const ds=Object.keys(h||{}).filter(d=>(h[d]||[]).some(v=>v>0)).sort();if(ds.length<2)return null;
+  const a=Math.max(...h[ds[0]]),b=Math.max(...h[ds[ds.length-1]]);return b>a?{n:(X[id]||[])[1]||(S.wtn||{})[id]||'Weight',a,b,d:ds[0],g:b-a}:null}).filter(Boolean).sort((x,y)=>y.g-x.g).slice(0,2);
+ W.forEach(w=>R.push([w.n,lb(w.a),lb(w.b),'first logged<br>'+esc(fmtD(w.d))]));
+ const C=S.ci.slice().sort((a,b)=>a.date.localeCompare(b.date)),avg=a=>a.reduce((x,c)=>x+(+c.pain||0),0)/a.length;
+ if(C.length>=10){const a=avg(C.slice(0,5)),b=avg(C.slice(-5));if(b<a-.4)R.push(['Pain at check-in',(Math.round(a*10)/10)+'',(Math.round(b*10)/10)+'','out of 10<br>5-day average'])}
+
+ const head=`<div class="tnh"><p class="eyebrow pggold">Then and now</p><div class="tnt">Look how far<br>you've come</div></div>`;
+ if(!R.length)return head+`<div class="hgl tnrows"><p class="small muted" style="margin:14px 0">As you test your elbow, log weights and check in, your first numbers and today's numbers show up here side by side.</p></div>`;
+ return head+`<div class="hgl tnrows">${R.map(([l,a,b,u])=>`<div class="tnr"><span class="tnl">${esc(l)}</span><div class="tnv"><b class="tna">${esc(a)}</b><svg viewBox="0 0 40 14" aria-hidden="true"><path d="M0 7h34M28 1l7 6-7 6"/></svg><b class="tnb">${esc(b)}</b><span class="tnu">${u}</span></div></div>`).join('')}</div>`}
 // Trophy case: every badge, grouped
 const TGROUPS=[['Streaks',['ci1','s7','s30']],['Milestones',['brace','pr1','ext']],['Phases',['ph_rest','ph_str','ph_adv']],['Throwing',['plyo','thr1','pen1','game1']]];
 function renderTrophy(){if(!S.profile)return;const vis=BADGES.filter(b=>!b.only||b.only());$('#tropeye').textContent=`${vis.filter(b=>bOn(b.id)).length} of ${vis.length} earned`;const best=Math.max(S.best||0,streak().n),wk=daysPost()/7;
