@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="./styles/main.css" />
   <link rel="stylesheet" href="./styles/premium.css" />
   <style>
+    /* TJ app has one test: hide the Training app's "All tests" link (Back already returns to Measure). Audit 116. */
+    .intro-top .intro-cancel:not(.intro-prev) { display: none; }
     /* One test, no app chrome: no sidebar or tab bar, header with Back only. */
     .report-problem-link { display: none !important; }
     .content-wrap { margin-left: 0 !important; }
