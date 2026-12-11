@@ -250,6 +250,12 @@
   "left side to the camera": "sarah/left-side-to-the-camera.mp3",
   "straighten": "sarah/straighten.mp3",
   "bend all the way and hold for three seconds": "sarah/bend-all-the-way-and-hold-for-three-seconds.mp3",
-  "then straighten all the way and hold": "sarah/then-straighten-all-the-way-and-hold.mp3"
+  "then straighten all the way and hold": "sarah/then-straighten-all-the-way-and-hold.mp3",
+  "stand with your left side facing the camera": "sarah/stand-with-your-left-side-facing-the-camera.mp3",
+  "stand with your right side facing the camera": "sarah/stand-with-your-right-side-facing-the-camera.mp3",
+  "bend and straighten your arm three times": "sarah/bend-and-straighten-your-arm-three-times.mp3",
+  "hold at end range for three seconds": "sarah/hold-at-end-range-for-three-seconds.mp3",
+  "now stand with your left side facing the camera": "sarah/now-stand-with-your-left-side-facing-the-camera.mp3",
+  "now stand with your right side facing the camera": "sarah/now-stand-with-your-right-side-facing-the-camera.mp3"
  }
 }

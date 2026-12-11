@@ -148,14 +148,16 @@ test('one rep makes one ding, after the bend is held', () => {
   assert.deepEqual(cues, ['chime:go']);
 });
 
-test('real-world tracking (jitter, a jumpy shoulder point, arm swing after straightening) still counts 3 reps', () => {
+const realWorld = (noise, holdMs) => test(`real-world tracking (noise ${noise}, ${holdMs}-${holdMs + 600} ms holds) still counts 3 reps`, () => {
   const run = () => {
-    let t = 0; const fr = []; const noise = 0.005;
+    let t = 0; const fr = [];
     const push = (deg, shx, upper = 0) => { fr.push({ t, lm: pose(deg, { noise, shoulderX: shx, upperFwdDeg: upper }) }); t += 70 + Math.random() * 40; };
     const hold = (deg, ms, shx = 0.5, osc = 0) => { const t0 = t; while (t - t0 < ms) { const e = (t - t0) / 1000; push(deg + osc * Math.exp(-e * 1.5) * Math.sin(e * 7.5), shx + (Math.random() < 0.03 ? 0.1 : 0)); } };
     const move = (a, b, ms, shA, shB, upA, upB) => { const t0 = t; while (t - t0 < ms) { const k = (t - t0) / ms; push(a + (b - a) * k, shA + (shB - shA) * k, upA + (upB - upA) * k); } };
     hold(4, 1000);
-    for (let r = 0; r < 3; r++) { move(4, 145, 1000, 0.5, 0.47, 0, 12); hold(145, 4200, 0.47); move(145, 4, 1000, 0.47, 0.5, 12, 0); hold(4, 4500, 0.5, 7); }
+    const h = () => holdMs + Math.random() * 600;
+    for (let r = 0; r < 3; r++) { move(4, 145, 1000, 0.5, 0.47, 0, 12); hold(145, h(), 0.47); move(145, 4, 1000, 0.47, 0.5, 12, 0); hold(4, h(), 0.5, 7); }
+    hold(4, 3000);   // standing straight, waiting for the last number
     return fr;
   };
   let full = 0;
@@ -166,6 +168,11 @@ test('real-world tracking (jitter, a jumpy shoulder point, arm swing after strai
   }
   assert.ok(full >= 9, `only ${full}/10 sessions counted all 3 reps`);
 });
+realWorld(0.005, 4000);
+// Build 114 (Anthony): no reps at all when the athlete counts 3 s on their
+// own, which is often a bit under 3 s, with jumpier tracking.
+realWorld(0.005, 2400);
+realWorld(0.01, 2400);
 
 test('the saved-clip analysis measures reps after priming with the start position (page clock in minutes)', () => {
   const realPerf = globalThis.performance;
