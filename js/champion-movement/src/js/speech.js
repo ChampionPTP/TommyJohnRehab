@@ -365,9 +365,47 @@ function applyAudioSessionType() {
   try { if (navigator.audioSession) navigator.audioSession.type = audioSessionTypeFor(inNativeShell()); } catch {}
 }
 
+// ── Chimes (elbow test, Anthony Dec 11 2026: "chimes and dings instead of
+// loud awkward 'holds' and 'straightens'") ─────────────────────────────────
+// Short sounds that play at once, beside the voice, from their own <audio>
+// elements. Unlocked in the Start tap so a browser lets them play later.
+const CHIMES = ['hold', 'go', 'retry'];
+const _chimeEls = new Map();
+function chimeEl(name) {
+  let a = _chimeEls.get(name);
+  if (!a && typeof Audio !== 'undefined') {
+    a = new Audio(VOICE_BASE + 'chimes/' + name + '.mp3');
+    a.preload = 'auto';
+    a.setAttribute('playsinline', '');
+    _chimeEls.set(name, a);
+  }
+  return a || null;
+}
+function unlockChimes() {
+  for (const name of CHIMES) {
+    const a = chimeEl(name);
+    if (!a || a.dataset.unlocked) continue;
+    try {
+      a.muted = true;
+      Promise.resolve(a.play()).then(() => { a.pause(); a.currentTime = 0; a.muted = false; a.dataset.unlocked = '1'; },
+        () => { a.muted = false; });
+    } catch { a.muted = false; }
+  }
+}
+/** Plays a chime ('hold' | 'go' | 'retry') right away. */
+export function playChime(name) {
+  if (!_enabled || !CHIMES.includes(name)) return;
+  const a = chimeEl(name);
+  if (!a) return;
+  note('chime', name);
+  try { a.muted = false; a.currentTime = 0; } catch { /* not loaded yet */ }
+  try { Promise.resolve(a.play()).catch(() => {}); } catch { /* ignore */ }
+}
+
 // Unlock Web Audio inside a tap (iOS).
 function primeClips() {
   unlockSharedAudio();
+  unlockChimes();
   applyAudioSessionType();
   audioCtx();
   wakeAudio();
