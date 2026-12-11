@@ -590,6 +590,27 @@ body.has-rest-bar .exnext{visibility:hidden}
 .onbh1{font:800 58px/.95 var(--font-display);text-transform:uppercase;margin:var(--s3) 0}.onbsub{color:var(--mute);font-size:16px;line-height:1.5;margin:0 0 var(--s5)}
 .onbstats{display:flex;gap:10px;margin-bottom:var(--s6)}.onbstats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--mute)}.onbstats b{display:block;font:800 24px/1.1 var(--font-display);color:#fff}
 .onbsign{text-align:center;color:var(--mute);margin-top:var(--s4)}.linkbtn{background:none;border:0;color:#fff;font:600 15px var(--font);padding:0;min-height:0;box-shadow:none}
+/* Home screen E: under the lights (Dec 2026) */
+#v-today{position:relative;isolation:isolate}
+#v-today::before{content:"";position:absolute;left:0;right:0;top:0;height:760px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.14),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.10),transparent 60%),radial-gradient(ellipse 120% 45% at 50% 100%,rgba(220,38,38,.22),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-today .greet{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(34px,9vw,44px);line-height:1;letter-spacing:.01em;margin:var(--s2) 0 var(--s5)}
+.hgl{display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:inherit;text-decoration:none}
+.hhero{display:flex;align-items:center;gap:var(--s5)}
+.hring{position:relative;flex:none;width:128px;height:128px;color:inherit;text-decoration:none}.hring svg{width:100%;height:100%}
+.hring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hring .u{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute)}.hring .n{font-family:var(--font-display);font-weight:800;font-size:52px;line-height:1}
+.hmsg{flex:1;min-width:0}.hmsg h3{font-size:20px;margin:0 0 var(--s2)}.hmsg p{margin:0;color:rgba(255,255,255,.72);font-size:15px;line-height:1.4}
+.hmsg .hci{display:inline-flex;gap:6px;margin-top:var(--s3);font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.hmsg .hcib{width:100%;margin-top:var(--s3);height:48px;border-radius:999px;border:0;background:#fff;color:#0a0c10;font-weight:600;font-size:16px;cursor:pointer}
+.hstats{display:flex;margin-top:var(--s5);padding:0}.hstats>a{flex:1;min-width:0;padding:12px 14px;color:inherit;text-decoration:none}.hstats>a+a{border-left:1px solid rgba(255,255,255,.12)}
+.hstats .k{font-size:12px;color:rgba(255,255,255,.6)}.hstats .v{font-family:var(--font-display);font-weight:700;font-size:28px;margin-top:2px;white-space:nowrap}.hstats .v small{font-family:Inter,sans-serif;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);margin-left:3px}
+.hsrow{display:flex;justify-content:space-between;margin:var(--s5) 0 var(--s2);font-size:13px;color:rgba(255,255,255,.65)}
+.hsess{padding:18px}.hsess .t{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:44px;line-height:1}
+.hsess .m{color:rgba(255,255,255,.7);font-size:14.5px;margin:6px 0 12px}.hsess .ch{display:inline-flex;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;margin:0 6px 6px 0}
+.hsess .pri{margin-top:var(--s2)}
+.hmile{display:flex;align-items:center;gap:12px;margin-top:var(--s3);padding:14px 16px}.hmile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(232,185,49,.18);flex:none}
+.hmile .ic svg{width:20px;height:20px;fill:none;stroke:#e8b931;stroke-width:2}.hmile b{display:block;font-size:15px}.hmile span.s{font-size:13px;color:rgba(255,255,255,.6)}.hmile .chev{margin-left:auto;color:rgba(255,255,255,.5)}
+#cid:not([open]){display:none}
 /* ==== @components: end ==== */
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -634,20 +655,16 @@ body.has-rest-bar .exnext{visibility:hidden}
 <section id="v-today" class="band" hidden><div class="wrap">
   <p class="eyebrow tdate" id="tdate"></p><h2 class="greet" id="greet">Today</h2>
   <div class="card recap" id="recap" hidden></div>
-  <div class="hero card">
-    <div>
-      <div class="herohd"><div><div class="big" id="wk"></div>
-      <p class="t-heading" style="margin:var(--s2) 0 0" id="phn"></p></div><a class="cdring" id="cdring" href="#roadmap" hidden></a></div>
-      <div class="fig tap ribh" id="ribbonh" role="link" tabindex="0" aria-label="Open your roadmap"><svg></svg></div>
-    </div>
-    <div class="tap" id="dialcard" role="link" tabindex="0" aria-label="Open elbow motion details" style="text-align:center">
-      <div class="fig" id="dial" style="min-height:180px"><svg></svg></div>
-      <div id="brace" class="small"></div>
-    </div>
+  <div class="hhero">
+    <a class="hring" id="hring" href="#roadmap" aria-label="Open your roadmap"></a>
+    <div class="hmsg" id="hmsg"></div>
   </div>
+  <div class="hgl hstats" id="hstats"></div>
   <div id="flagbox"></div>
+  <div class="hsrow" id="hsrow"><span>Today's session</span><span id="hsph"></span></div>
+  <div class="hgl hsess" id="hsess"></div>
+  <a class="hgl hmile" id="hmile" href="#roadmap" hidden></a>
   <div class="grid" style="margin-top:var(--s5)">
-    <div class="card rings" id="rings"></div>
     <details class="card cidrop" id="cid">
       <summary><span class="cist"><h3>Daily check-in</h3><span id="cistat" class="small"></span></span><span class="chev" aria-hidden="true">›</span></summary>
       <form id="ci">
@@ -1756,45 +1773,47 @@ function drawRibbonHome(){const box=$('#ribbonh'),s=box.querySelector('svg'),W=b
  box.style.minHeight=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
 const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion should be back to normal by about week 8.</span>';
 function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=new Date();cut.setDate(cut.getDate()-7);const c=S.ci.find(x=>parseD(x.date)>=cut&&(x.pain>=3||x.f.includes('pinch')||x.f.includes('fall')));return c?'pain':''}
-function showDial(){const on=!!romWhy(),c=$('#dial').parentElement;c.hidden=!on;c.closest('.hero').classList.toggle('solo',!on)}
 function braceNow(){const w=weekOf(daysPost());return w<BRACE.length?BRACE[w]:null}
 const brTxt=b=>!b?'off':b[0]===b[1]?`locked at ${b[0]}°`:b[0]<=0&&b[1]>=145?'unlocked, full motion':`${b[0]}° to ${b[1]}°`;
-function drawDial(){const box=$('#dial'),s=box.querySelector('svg'),W=box.clientWidth;if(!W)return;
- // 145 degrees of elbow motion drawn as a gauge that is centered left to right: 0 on the left, 145 on the right.
- const B=braceNow(),b=B||[0,145],r=Math.min(W/2-56,104),cx=W/2,cy=36+r,H=Math.round(cy+r*.08+30),SW=14;
- box.style.minHeight=H+'px';
- const ang=a=>(90+(72.5-a))*Math.PI/180,pt=(a,rr=r)=>[cx+rr*Math.cos(ang(a)),cy-rr*Math.sin(ang(a))];
- const arc=(a0,a1,col)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${SW}" stroke-linecap="round"/>`};
- let o=arc(0,145,'var(--line)');
- if(B){if(b[0]===b[1]){const[x,y]=pt(b[0]);o+=`<circle cx="${x}" cy="${y}" r="10" fill="var(--red)"/>`}else o+=arc(b[0],b[1],'var(--red)')}
- const ends=B?(b[0]===b[1]?[b[0]]:[b[0],b[1]]):[];
- [0,145].forEach(a=>{if(ends.every(e=>Math.abs(e-a)>14)){const[x,y]=pt(a);o+=`<text x="${x}" y="${y+26}" font-size="12" fill="var(--mute)" text-anchor="middle">${a}°</text>`}});
- ends.forEach(a=>{const[x1,y1]=pt(a,r-SW),[x2,y2]=pt(a,r+SW),[lx,ly]=pt(a,r+SW+10),c=Math.cos(ang(a));
-  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${ly+(Math.abs(c)>.3?5:0)}" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="${c>.3?'start':c<-.3?'end':'middle'}">${a}°</text>`});
- {const M=romLast('op');if(M&&(parseD(today())-parseD(M.d))/864e5<=21){const a0=Math.max(0,M.ext),a1=Math.min(145,M.flex),ri=r-SW-6,[x0,y0]=pt(a0,ri),[x1,y1]=pt(a1,ri);if(a1>a0)o+=`<path d="M${x0} ${y0} A${ri} ${ri} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--link)" stroke-width="4" stroke-linecap="round"/>`;DIALM=M}else DIALM=null}
- // the middle of the gauge says what the arc is
- const big=!B?'Full motion':b[0]===b[1]?`${b[0]}°`:b[0]<=0&&b[1]>=145?'Unlocked':`${b[0]}–${b[1]}°`,cap=!B?'No brace':b[0]===b[1]?'Brace locked':'Brace range';
- o+=`<text x="${cx}" y="${cy-r*.18}" style="font-family:var(--font-display)" font-size="${big.length>8?28:34}" font-weight="800" fill="var(--ink)" text-anchor="middle">${big}</text>`;
- o+=`<text x="${cx}" y="${cy-r*.18+22}" font-size="12" font-weight="600" letter-spacing=".08em" fill="var(--mute)" text-anchor="middle">${cap.toUpperCase()}</text>`;
- s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o;
- $('#brace').innerHTML=(DIALM?`<span class="dialm"><i></i>You measured ${DIALM.flex}° bend, ${esc(romFmtExt(DIALM.ext).toLowerCase())}</span>`:'')+(romWhy()==='pain'?'<br><b>Check your motion.</b> You reported pain this week.':'')}
-let DIALM=null;
 
-const ro=new ResizeObserver(()=>{if(!$('#v-roadmap').hidden)drawRibbon();if(!$('#v-today').hidden)drawRibbon(1);drawDial()});ro.observe($('#ribbon'));ro.observe($('#ribbonh'));ro.observe($('#dial'));
+const ro=new ResizeObserver(()=>{if(!$('#v-roadmap').hidden)drawRibbon()});ro.observe($('#ribbon'));
 
 // ---------- views ----------
 function renderToday(){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=today();
  {const h=new Date().getHours(),nm=((S.profile||{}).nm||'').trim();$('#greet').textContent=(h<5?'Good evening':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(nm?', '+nm:'');
   $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
- $('#wk').textContent=`Week ${w}, day ${d%7+1}`;
- $('#phn').innerHTML=`Phase ${pi+1}: ${esc(p.n)}<span class="small muted" style="display:block;margin-top:var(--s1)">${esc(PROTO[PK].n)} plan</span>`;
  const last=S.ci.find(c=>c.date===t);
  $('#ciq').innerHTML=ciqNow().map(q=>`<li><label class="row"><input type="checkbox" name="${q[0]}" ${last&&last.f.includes(q[0])?'checked':''}><span>${esc(q[1])}</span></label></li>`).join('');
  if(last){$('#pain').value=last.pain;$('#painv').textContent=last.pain}painFill();ciStat(last);
  const B=buildBlocks(),done=S.checks[t]||{},all=B.flatMap(b=>b.it||[]),dn=all.filter(e=>done[e[0]]).length;
  
 
- showFlags(last);showDial();drawDial();renderCountdown();drawRibbon(1);renderRings();renderRecap();gameCheck()}
+ showFlags(last);renderHome(last);renderRecap();gameCheck()}
+// ---------- Home screen E: week ring, glass stats, session, next milestone (no score) ----------
+// fills toward throwing, then toward games; a dot at the start of each phase on the way
+function homeRing(w){const wk=daysPost()/7,G=PH.filter(p=>p.k==='rtt'||p.k==='rts').map(p=>p.w[0]),tot=Math.max(1,G.find(x=>x>wk)||G[G.length-1]),f=Math.max(.03,Math.min(1,wk/tot)),r=55,C=2*Math.PI*r;
+ const dots=PH.map(p=>p.w[0]/tot).filter(x=>x<=1);
+ return `<svg viewBox="0 0 126 126" aria-hidden="true"><circle cx="63" cy="63" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="63" cy="63" r="${r}" fill="none" stroke="var(--action)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 63 63)"/>${dots.map(p=>{const a=(p*360-90)*Math.PI/180;return `<circle cx="${(63+r*Math.cos(a)).toFixed(1)}" cy="${(63+r*Math.sin(a)).toFixed(1)}" r="3" fill="${p<=f?'#fff':'#52525b'}"/>`}).join('')}</svg><div class="in"><div class="u">WEEK</div><div class="n">${w}</div></div>`}
+function renderHome(ci){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],g=typeof p.goal==='function'?p.goal():p.goal;
+ $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · Day '+(d+1);
+ $('#hring').innerHTML=homeRing(w);
+ $('#hmsg').innerHTML=ci?`<h3>${esc(p.n)}</h3><p>${esc(g||'')}</p><button type="button" class="hci" data-hci>✓ Checked in · Edit</button>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in · 20 sec</button>`;
+ // stats: brace range while the brace limits motion, else bend; straighten; streak
+ const B=braceNow(),M=romLast('op'),O=romLast('oth'),st=streak(),lim=B&&!(B[0]<=0&&B[1]>=145);
+ const c1=lim?`<a href="#brace"><div class="k">Brace</div><div class="v">${B[0]===B[1]?B[0]+'°<small>locked</small>':B[0]+'–'+B[1]+'°'}</div></a>`:`<a href="#elbow"><div class="k">Bend</div><div class="v">${M?Math.round(M.flex)+'°':'–'}${M&&O?`<small>/${Math.round(O.flex)}</small>`:M?'':'<small>measure</small>'}</div></a>`;
+ const e=M&&M.ext,c2=`<a href="#elbow"><div class="k">Straighten</div><div class="v">${M?(e>0.5?Math.round(e)+'°<small>to go</small>':'✓<small>straight</small>'):'–<small>measure</small>'}</div></a>`;
+ $('#hstats').innerHTML=c1+c2+`<a href="#progress"><div class="k">Streak</div><div class="v">${st.n}<small>${st.n===1?'day':'days'}</small></div></a>`;
+ // today's session
+ const Bk=buildBlocks().filter(b=>!b.tile),L=exSteps(),open=L.filter(stepOpen).length,ids=[...new Set(L.map(x=>x.id))],hb=Bk.find(b=>b.hep);
+ $('#hsph').textContent=`Phase ${pi+1} · ${p.n}`;
+ if(!L.length){$('#hsess').innerHTML=`<div class="t">Rest day</div><p class="m">Nothing on your plan today.</p><a class="sec wide" href="#plan" style="display:flex;justify-content:center">See this week</a>`}
+ else{const H=hepT(),n=hepN(),lbl=!open?(H.n>1?`All ${H.n} sessions done ✓`:'Workout done ✓'):open<L.length?'Continue workout':H.n>1&&n?`Start session ${n+1} of ${H.n}`:'Start workout';
+  $('#hsess').innerHTML=`<div class="t">${esc(hb?hb.h.replace(/:.*/,''):Bk[0].h)}</div><p class="m">${ids.length} exercises${H.n>1?` · ${H.n} times a day`:''}</p>${Bk.filter(b=>b!==hb||!hb).map(b=>`<span class="ch">${esc(b.h.replace(/:.*/,'').replace('Also this phase','Phase extras'))}</span>`).join('')}<button type="button" class="pri wide" id="hstart"${open?'':' disabled'}>${esc(lbl)}${open?' →':''}</button>`}
+ // next milestone
+ const m=nextMark(),mi=$('#hmile');if(!m){mi.hidden=true}else{const wl=Math.ceil(m.left),dl=Math.round(m.left*7),when=dl<=14?`${dl} day${dl===1?'':'s'}`:`${wl} weeks`;mi.hidden=false;
+  mi.innerHTML=`<span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 6.3c2.4 1.6 3.6 3.6 3.6 5.7s-1.2 4.1-3.6 5.7M18.4 6.3c-2.4 1.6-3.6 3.6-3.6 5.7s1.2 4.1 3.6 5.7"/></svg></span><span><b>${esc(m.l)} start${m.l.endsWith('s')?'':'s'} in ${when}</b><span class="s">Week ${Math.round(m.w)+1} · if your surgeon clears you</span></span><span class="chev" aria-hidden="true">›</span>`}}
+function openCi(){const d=$('#cid');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hci]'))openCi();else if(e.target.closest('#hstart')){if(!S.exIntro){howModal(true);return}openEx()}});
 
 function ciStat(c){const e=$('#cistat');e.textContent=c?`✓ Done today · pain ${c.pain}/10`:'Not done yet today · tap to start';e.classList.toggle('done',!!c)}
 function showFlags(c){const b=$('#flagbox');if(!c){b.innerHTML='';return}
@@ -1803,7 +1822,7 @@ function showFlags(c){const b=$('#flagbox');if(!c){b.innerHTML='';return}
  if(er.length)o+=`<div class="alert red" role="alert"><h3>Call 911 now</h3><p>You reported: ${esc(er.join('; '))}. This can be a blood clot in the lungs. Do not wait.</p></div>`;
  if(red.length||c.pain>=8)o+=`<div class="alert red" role="alert"><h3>Call your surgeon's office today</h3><p>You reported: ${esc([...red,...(c.pain>=8?['pain '+c.pain+'/10']:[])].join('; '))}. Hold exercises that hurt until you've spoken to them.</p></div>`;
  if(amb.length)o+=`<div class="alert amb"><h3>Ease off today</h3><p>${esc(amb.join('; '))}. Go back to the last level that felt fine and mention it to your PT.</p></div>`;
- if(!o)o=`<div class="alert ok">Check-in saved for today. No warning signs reported.</div>`;b.innerHTML=o}
+ b.innerHTML=o}
 function renderRoadmap(){if(S.profile)planK=null;$('#psel').hidden=!!S.profile;const k=planK||PK,ph=k===PK?PH:buildPH(k,0),w=weekOf(daysPost()),cur=S.profile&&k===PK?phaseIdx(w):-1;
  $('#psel').innerHTML=Object.entries(PROTO).map(([id,v])=>`<button type="button" data-k="${id}" aria-pressed="${id===k}">${esc(v.n)}</button>`).join('');
  RIBK=k;drawRibbon();
@@ -2013,11 +2032,11 @@ const visEl=s=>[...document.querySelectorAll(s)].find(el=>{const r=el.getBoundin
 const TABSEL=h=>`.bottomnav a[href="#${h}"],.sidebar a[href="#${h}"]`;
 const TOUR=[
  {v:'today',t:'Welcome to Champion TJ',b:'Here is a one-minute tour of the app. You can restart it any time from the profile button at the top right.'},
- {v:'today',s:'.hero>div:first-child',t:'Where you are',b:'How many weeks since surgery and which phase you are in. Tap the timeline to see every phase on the way back to throwing.'},
+ {v:'today',s:'.hhero',t:'Where you are',b:'How many weeks since surgery and which phase you are in. Tap the timeline to see every phase on the way back to throwing.'},
  {v:'today',s:'#tbstreak',t:'Your streak',b:'Days in a row that you check in and do your program. One missed day a week is covered by a rest-day pass. Tap it for your badges and records.'},
- {v:'today',s:'#rings',t:'Today\'s rings',b:'Close each ring by doing today\'s program and your check-in. Tap a ring to jump there.'},
- {v:'today',s:'#dialcard',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
- {v:'today',s:'#cid>summary',t:'Daily check-in',b:'Tap here once a day to rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
+ {v:'today',s:'#hsess',t:'Today\'s rings',b:'Close each ring by doing today\'s program and your check-in. Tap a ring to jump there.'},
+ {v:'today',s:'#hstats',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
+ {v:'today',s:'#hmsg',t:'Daily check-in',b:'Tap here once a day to rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
  {v:'plan',s:'#plstart',t:'Today\'s workout',b:'Tap Start workout and the app walks you through one set at a time. You go across, not down: one set of each exercise in a group, then round 2.'},
  {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it, a video, and the weight you used, which the app charts over time. Tap the circle to check it off.'},
  {s:TABSEL('program'),t:'Throwing',b:'Locked until your plan reaches throwing and your surgeon clears you. Then it guides you session by session.'},
@@ -2189,12 +2208,12 @@ addEventListener('tjauth',()=>{ROLE=null;XPAT=null;const v=location.hash.slice(1
 $('#thlock').addEventListener('click',e=>{if(e.target.closest('#lockbtn'))showLock()});
 $('#vm').addEventListener('click',e=>{const a=e.target.closest('[data-ans]');if(a&&ASK){const r=ASK;ASK=null;closeModal();r(a.dataset.ans==='1');return}if(e.target===$('#vm')||e.target.closest('[data-close]'))closeModal()});$('#vmx').addEventListener('click',closeModal);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(MENU){const a=MENU._a;closeMenu();a.focus();return}if(!$('#vm').hidden)closeModal()});
-[[$('#dialcard'),'brace'],[$('#ribbonh'),'roadmap']].forEach(([el,h])=>{el.addEventListener('click',()=>location.hash=h);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.hash=h}})});
+
 document.addEventListener('change',e=>{if(!e.target.closest('#ms'))return;const i=e.target.dataset.ms;if(i==null)return;const k=msk(phaseIdx(weekOf(daysPost())));S.ms[k]=S.ms[k]||{};S.ms[k][i]=e.target.checked;save()});
 $('#psel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;planK=b.dataset.k;renderRoadmap()});
 const painFill=()=>$('#pain').style.setProperty('--fill',$('#pain').value*10+'%');$('#pain').addEventListener('input',e=>{$('#painv').textContent=e.target.value;painFill()});
 $('#ci').addEventListener('submit',e=>{e.preventDefault();const t=today(),f=CIQ.map(q=>q[0]).filter(k=>{const x=$('#ci [name='+k+']');return !!(x&&x.checked)});
- const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);ciStat(S.ci[0]);$('#cid').open=false;renderRings();renderPill(1);gameCheck();$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
+ const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);ciStat(S.ci[0]);$('#cid').open=false;renderHome(S.ci[0]);renderPill(1);gameCheck();$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
  toast('Check-in saved.',()=>{S.ci=prev;save();renderToday();$('#cid').open=true})});
 let ONB=0;const ONBN=4;
 function onbCards(){['st','side','ps','gr','ibl'].forEach(id=>{const sel=$('#'+id);let box=sel.nextElementSibling;if(!box||!box.classList.contains('optl')){box=document.createElement('div');box.className='optl';sel.after(box);
@@ -2326,7 +2345,7 @@ function renderProgress(){$('#progeye').textContent=S.profile?'Week '+weekOf(day
  <h3 class="sech">Personal records</h3>${Object.keys(S.pr||{}).length?`<ul class="mlist">${Object.values(S.pr).sort((a,b)=>b.d.localeCompare(a.d)).map(p=>`<li><div class="prr"><span class="prb">PR</span><span class="mt"><b>${esc(p.n)}</b><span>${esc(fmtD(p.d))}</span></span><b>${esc(lb(p.w))}</b></div></li>`).join('')}</ul>`:`<p class="small muted">Log weights in your exercises. When you beat your best, it shows up here.</p>`}
  <h3 class="sech">Weekly recaps</h3>${[0,1,2,3].map(i=>addD(monOf(t),-7*i)).filter(mon=>addD(mon,6)>=S.profile.sd).map(mon=>`<div class="card" style="margin-bottom:var(--s3)">${recapHTML(weekStats(mon))}</div>`).join('')}`;
  const c2=$('#cdring2');if(c2&&$('#cdring')){renderCountdown();const sv=$('#cdring svg');c2.innerHTML=sv?sv.outerHTML:''}}
-$('#rings').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(g==='ci'){const d=$('#cid');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}else location.hash=g.slice(1)});
+
 $('#recap').addEventListener('click',e=>{if(!e.target.closest('[data-rcx]'))return;const w=new Date().getDay()===0?monOf(today()):addD(monOf(today()),-7);S.rcs=S.rcs||{};S.rcs[w]=1;save();renderRecap()});
 $('#tbstreak').addEventListener('click',()=>location.hash='progress');
 $('#progbody').addEventListener('click',async e=>{const b=e.target.closest('[data-badge]');if(!b)return;const B=BADGES.find(x=>x.id===b.dataset.badge);
