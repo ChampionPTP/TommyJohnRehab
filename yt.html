@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Exercise video</title>
+<!--
+  YouTube player wrapper for the iOS app. The app runs from capacitor://localhost, which
+  sends YouTube no referrer, and YouTube answers with "Error 153" instead of the video.
+  The app's player frame loads this page from the live site instead, so YouTube sees an
+  https address. Same approach as the Champion Training app. Starts muted so a patient's
+  music or podcast keeps playing; the player's speaker button turns sound on.
+-->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+(function(){
+  var m=/[?&]v=([\w-]{11})(?:&|$)/.exec(location.search);
+  if(!m){document.body.style.color='#9aa3b2';document.body.style.font='14px -apple-system,sans-serif';document.body.style.padding='16px';document.body.textContent='Video not found.';return;}
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1';
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.setAttribute('allowfullscreen','');
+  f.referrerPolicy='strict-origin-when-cross-origin';
+  f.title='Exercise video';
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
