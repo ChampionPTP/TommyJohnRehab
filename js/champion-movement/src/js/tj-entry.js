@@ -42,6 +42,10 @@ export function mountMovementTest(root, opts = {}) {
   if (!test) throw new Error(`Unknown test: ${testId}`);
   globalThis.__CHAMP_MOVEMENT_CONTEXT__ = {
     surgerySide: opts.surgerySide === 'left' || opts.surgerySide === 'right' ? opts.surgerySide : null,
+    // Only the surgical arm (after the first measure); otherArm = the other
+    // arm's last reading { flexionDeg, extensionDeg } to compare with.
+    onlySurgical: opts.onlySurgical === true && (opts.surgerySide === 'left' || opts.surgerySide === 'right'),
+    otherArm: opts.otherArm || null,
     doneLabel: opts.doneLabel || 'Done',
   };
   host.athlete = { id: 'tj-patient', name: opts.name || '', sport: opts.sport || 'baseball' };

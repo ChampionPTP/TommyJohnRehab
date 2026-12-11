@@ -7,7 +7,8 @@
 //   flexion   = most bent (held end range around the rep's peak)
 //   extension = most straight on the way back (positive = short of
 //               straight, negative = past straight / hyperextension)
-// A rep is counted only once each end has been held still for 3 seconds
+// A rep is counted only once each end has been held still for 2 seconds
+// (3 s until build 115; Anthony asked for 2 s on Dec 11 2026)
 // (bend, then straight), so the straightened position of the last rep is in
 // the recording before the runner stops.
 
@@ -201,7 +202,7 @@ export function formatLiveMetric(flexionDeg) {
  *   straighten -> stop -> hold 3 s ("Hold." ... then the rep is counted)
  * Leaving the bend before its 3 s is up does not count ("Try again.").
  */
-export const HOLD_MS = 3000;
+export const HOLD_MS = 2000;
 export const CUE_STRAIGHTEN = 'chime:go';
 const STILL_MS = 600;
 const STILL_RANGE_DEG = 8;
@@ -214,8 +215,8 @@ const STILL_RANGE_DEG = 8;
 // Time in the end zone (near the top of the bend / back near the start)
 // counts as well, so tracking jitter that keeps restarting the stillness
 // clock cannot hold a rep up forever.
-const SOFT_HOLD_MS = 2000;
-const ZONE_HOLD_MS = 5000;
+const SOFT_HOLD_MS = 1100;
+const ZONE_HOLD_MS = 4000;
 const ZONE_CREEP_DEG = 4;
 const ZONE_BAND_DEG = 8;       // "at the end" for zone time: this close to the furthest point reached
 const MEDIAN_FRAMES = 5;       // tracking spikes (one bad frame) are ignored
