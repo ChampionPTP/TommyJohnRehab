@@ -91,7 +91,7 @@ export const TEST_INTRO_CUES = {
     phone:  'Upright at chest height, about 6 ft away, shoulder to hip in frame',
     stance: 'Standing, tested side to the camera, arm hanging by your side, thumb forward',
     reps:   'Left arm first. 3 reps: bend all the way and hold 3 seconds, then straighten all the way and hold 3 seconds. Then the right arm.',
-    note:   'Keep your upper arm by your side. At each end, stop and hold still. A soft chime means you are holding; a ding after 3 seconds means move on.',
+    note:   'Keep your upper arm by your side. Bend and hold still until you hear the ding, then straighten and hold still until you hear the rep number.',
   },
 
   // Power tests

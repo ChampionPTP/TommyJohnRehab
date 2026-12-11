@@ -577,6 +577,16 @@ body:has(#v-ex:not([hidden])) footer.band{display:none}
 .ex-timer-fill{height:100%;width:0;border-radius:3px;background:var(--ink);transition:width .1s linear}
 .ex-timer-btn{width:100%;min-height:50px;font-size:17px;font-weight:700}.ex-timer .btn.primary{background:var(--action);color:#fff;box-shadow:0 8px 24px rgba(220,38,38,.22)}.ex-timer .btn.secondary{background:var(--surface-2);color:var(--ink)}
 .ex-timer-hint{font-size:13px;line-height:1.45;color:var(--ink-2);text-align:center}
+/* Timer on the exercise screen (Anthony 12-11, build 113: "spacing way off, too jumbled"):
+   no card, no repeated dose; the timer sits centered in the free space like the weight
+   number, and Start is a white capsule so Next stays the only red button. */
+#exbody .extools{margin-bottom:var(--s5)}
+#exbody .ex-timer{margin:auto 0;padding:0;background:none;border:0;gap:var(--s4)}
+#exbody .ex-timer .wt-head{display:none}
+#exbody .ex-timer-clock{font-size:112px}
+#exbody .ex-timer .btn.primary{background:#fff;color:#0a0c10;box-shadow:none}
+#exbody .ex-timer-btn{min-height:52px}
+#exbody .ex-timer-hint{margin:0}
 .ex-timer[data-state="ready"] .ex-timer-clock,.ex-timer[data-state="switch"] .ex-timer-clock{color:var(--ink-2)}
 .ex-timer[data-state="work"] .ex-timer-kicker,.ex-timer[data-state="done"] .ex-timer-kicker{color:#fff}
 .ex-timer[data-state="done"] .ex-timer-fill{background:var(--success-solid)}
