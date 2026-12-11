@@ -685,7 +685,7 @@ body.has-rest-bar .exnext{visibility:hidden}
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select>
       <span class="small muted">Your surgeon or operative report will say which. Each has its own timeline.</span></div></div>
     <div class="onbt" data-step="2"><div class="onbtt">When, and which arm?</div><p class=onbts>We count your weeks from the surgery date.</p></div>
-    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgery arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
+    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgical arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
       <select id="gr" required><option value="" disabled>Choose one</option><option value="pl">Palmaris longus (forearm/wrist)</option><option value="gr">Gracilis (hamstring, from the knee)</option><option value="al">Allograft (donor)</option></select>
       <span class="small muted">Your operative report or surgeon will know. It changes leg and wrist precautions.</span></div></div>
     <div class="onbt" data-step="3"><div class="onbtt">What do you play?</div><p class=onbts>Pitchers get long toss, then bullpens. Position players get their own throwing program.</p></div>
@@ -2508,7 +2508,7 @@ function renderMeasure(){stopMeasure();romTakeTest();const side=surgSide(),op=ro
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
  let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
  else if(op)note=`<p class="small muted" style="margin:var(--s3) 0 0">Measure your other arm once to set your goal. Bending is usually 140° to 155°.</p>`;
- return `<div class="card">${row('Surgery arm',op)}${row('Other arm',ot)}${note}</div>`}
+ return `<div class="card">${row('Surgical arm',op)}${row('Other arm',ot)}${note}</div>`}
 function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),ot=romLast('oth'),sd=S.profile&&parseD(S.profile.sd);
  const wk=r=>sd?weekOf(Math.max(0,Math.round((parseD(r.d)-sd)/864e5))):null;
  const mini=(label,val,goal,fmt,goalLab)=>{const v=D.map(val),lo=Math.min(...v,goal)-6,hi=Math.max(...v,goal)+4,W=320,H=118,L=18,Rr=46,X=i=>L+i*(W-L-Rr)/(D.length-1),Y=x=>10+(hi-x)*(H-34)/(hi-lo);
@@ -2594,7 +2594,7 @@ function tpEnd(frames,t0,t1,side,asp,ref,dir){const c=frames.filter(f=>f.t>=t0&&
 async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',sd=side==='L'?'left':'right',box=$('#msbody');
  box.innerHTML=`<div class="mscam"><video id="msv" playsinline muted autoplay></video><canvas id="msc"></canvas><div class="msang" id="msang" hidden></div>
  <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msbar" id="msbar" hidden><i></i></div><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
+ <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgical arm)':''}. The video stays on your phone.</p>`;
  box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());$('#msv').muted=true;
  MX={arm,side,phase:'setup',raf:0,stream:null,frames:[],smoother:tpSmoother(),picker:tpNearSide(),readySince:0,missSince:0,lastSeen:0,lastRec:0,valEma:null,held:{},recLM:null};const mx=MX;
  try{mx.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}catch(err){if(MX!==mx)return;return msFail('The camera didn\'t start. Allow camera access for this app in Settings, then try again.')}
@@ -2647,7 +2647,7 @@ function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REP
  const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
  S.rom=S.rom||[];S.rom=S.rom.filter(r=>!(r.d===rec.d&&r.arm===rec.arm));S.rom.push(rec);S.rom=S.rom.slice(-120);save();
  const op=romLast('op'),ot=romLast('oth');
- $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgery arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
+ $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgical arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
  <p class="small muted" style="margin:var(--s2) 0 0">Each rep, bend / straighten: ${rec.reps.map(r=>`${r[0]}° / ${r[1]}°`).join(' · ')}</p>${sp>8?`<p class="small cau">Your bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
  ${op&&ot?romCompare(op,ot):''}<div class="btnrow" style="margin-top:var(--s4)">${mx.arm==='op'&&!ot?`<button type="button" class="sec" data-mgo="oth">Measure other arm</button>`:`<button type="button" class="sec" data-again>Measure again</button>`}<button type="button" class="pri" data-mdone>Done</button></div>`;
  $('#msbody').querySelector('[data-mdone]').addEventListener('click',()=>goBack());const ag=$('#msbody [data-again]');if(ag)ag.addEventListener('click',renderMeasure);

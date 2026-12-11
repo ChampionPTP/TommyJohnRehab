@@ -3127,14 +3127,14 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
 
   // Elbow bend & straighten (Champion Tommy John app). When the host app
   // says which arm had surgery (globalThis.__CHAMP_MOVEMENT_CONTEXT__.
-  // surgerySide = 'left' | 'right'), arms are named "Surgery arm" and
+  // surgerySide = 'left' | 'right'), arms are named "Surgical arm" and
   // "Other arm" and straightening is compared with the 5° goal.
   function renderElbowResults() {
     const r = runState.result;
     const ctx = (typeof globalThis !== 'undefined' && globalThis.__CHAMP_MOVEMENT_CONTEXT__) || {};
     const surgery = ctx.surgerySide === 'left' || ctx.surgerySide === 'right' ? ctx.surgerySide : null;
     const other = surgery ? (surgery === 'left' ? 'right' : 'left') : null;
-    const armName = side => (surgery ? (side === surgery ? 'Surgery arm' : 'Other arm') : `${SIDE_LABEL[side].replace(' side', '')} arm`);
+    const armName = side => (surgery ? (side === surgery ? 'Surgical arm' : 'Other arm') : `${SIDE_LABEL[side].replace(' side', '')} arm`);
     const sideResult = side => r?.viewAnalysis?.[side]?.side || r?.[side] || null;
     const qualityReason = reason => ({
       required_arm_landmarks_not_visible: 'Shoulder, elbow or wrist not consistently visible',
