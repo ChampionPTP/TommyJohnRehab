@@ -486,7 +486,6 @@ main.swiping section{transition:none;animation:none}
 .exi.ssfirst::before{top:var(--s3);border-radius:2px 2px 0 0}.exi.sslast::before{bottom:var(--s3);border-radius:0 0 2px 2px}
 /* exercise screen */
 .exttl{font:var(--t-display);font-size:clamp(36px,9vw,48px);line-height:1.02;margin:var(--s2) 0 var(--s2)}
-.exact{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s5)}
 
 .play{width:32px;height:32px;border-radius:50%;background:var(--action);position:relative;flex:none}.play::after{content:'';position:absolute;left:12px;top:9px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
 button.hurts{background:none;min-height:44px;padding:0 var(--s1);color:var(--danger);text-decoration:underline;text-underline-offset:4px;box-shadow:none}
@@ -512,11 +511,10 @@ button.hurts:hover{background:none}
 .exhow{margin:0 0 var(--s4)}
 .exnext{position:sticky;bottom:calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom,0px) + var(--s3));margin-top:var(--s5);padding-top:var(--s3);text-align:center;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
 @media(min-width:769px){.exnext{bottom:var(--s4)}}
-.exnext p{margin:0 0 var(--s2)}
-.exgo{min-height:56px;font:800 24px/1 var(--font-display);letter-spacing:.02em}
+.exupr{display:flex;align-items:center;gap:var(--s2);min-height:32px;margin:0 0 var(--s2)}.exupr p{flex:1;margin:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exupr button.quiet{min-height:32px;padding:0 var(--s2) 0 0;font:var(--t-small);font-weight:600}.exupr button[hidden]+p{padding-left:0}
+.exbar{display:flex;align-items:center;gap:var(--s2)}.exbar .hurts{flex:none}
+.exgo{margin-left:auto;min-height:48px;padding:0 var(--s5);border-radius:var(--r-full);font:700 18px/1 var(--font);gap:var(--s2);white-space:nowrap}
 /* workout order explainer, weight log, first-run tour */
-.exflow{display:flex;align-items:flex-start;gap:var(--s2);margin:calc(-1 * var(--s2)) 0 var(--s4);color:var(--ink-2)}
-.exflow svg{flex:0 0 18px;width:18px;height:18px;margin-top:1px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .flowdemo{display:grid;gap:var(--s3);margin:var(--s4) 0;padding:var(--s4);border-radius:var(--r-md);background:var(--surface-2)}
 .flowdemo .fr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .flowdemo .fr>b{font:var(--t-caption);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);width:80px;white-space:nowrap}
@@ -831,7 +829,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 
 <section id="v-ex" class="band" hidden><div class="wrap exv" style="max-width:640px">
   <div id="exbody"></div>
-  <div class="exnext"><p class="small muted" id="exup"></p><button type="button" class="pri wide exgo" id="exgo">Next</button><button type="button" class="quiet" id="exprev">Previous</button></div>
+  <div class="exnext"><div class="exupr"><button type="button" class="quiet" id="exprev" aria-label="Previous exercise">‹ Back</button><p class="small muted" id="exup"></p></div><div class="exbar"><button type="button" class="vbtn" id="exvid"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="hurts" id="exhurt">This hurts</button><button type="button" class="pri exgo" id="exgo">Next</button></div></div>
 </div></section>
 
 <section id="v-roadmap" class="band" hidden><div class="wrap" style="max-width:900px">
@@ -2138,6 +2136,71 @@ const VID={hsb:[YT+'FLjg8q7_eNo'],hcr:[YT+'_Po5faFFgf4'],rdl:[YT+'XVebm1EI1Vo'],
  // Added 12-11 from Champion's video playlist (same movement, sometimes different equipment):
  h3e:[YT+'yWXmznEth6Q'],h2t:[YT+'4LUE9wsnp-0'],bw5:[YT+'6TomEZ_GsaU'],bw8:[YT+'Fb1-E4u94CQ'],h1e:[YT+'JrRigCibA6Q',YT+'cP7vMtDEEF0'],
  pw_cp:[YT+'rwTpPc-HfWc'],pw_sp:[YT+'4bDPBjpXAP8'],hbr:[YT+'z1dnlJUXBTY'],push:[YT+'ylOhszzHAZU'],pull:[YT+'KRDwJsQhmrs']};
+// Draft cues (Claude, 12-11) for exercises with no how-to text yet. Anthony to review.
+const CUES={
+h1a:'Stand facing a wall, elbow bent to 90° at your side. Press your fist gently forward into the wall. Hold, then relax. Light effort, no pain.',
+h1b:'Stand side-on to a wall with the back of your hand against it, elbow bent to 90°. Press gently outward. Hold, then relax.',
+h1c:'Stand with your palm against the wall or your other hand, elbow bent to 90°. Press gently inward toward your belly. Hold, then relax.',
+h1d:'Stand with your back to a wall, elbow bent to 90°. Press your elbow gently back into the wall. Hold, then relax.',
+h1e:'Rest your forearm on a table with your hand off the edge. Slowly bend your wrist up, then down, as far as is comfortable.',
+h1f:'Elbow at your side, bent to 90°. Slowly turn your palm up, then down. Keep your elbow still.',
+h1g:'Touch your thumb to each fingertip in turn, then squeeze a rolled towel with your fingers. Slow and controlled.',
+h1h:'Squeeze a rolled towel in your hand for a second, then let go. Firm but pain-free.',
+h2q:'Sit with your arm resting at the end of a table. Slowly bend and straighten the elbow through the range you have. No forcing.',
+h2a_er:'Band anchored at elbow height. Elbow tucked at your side, bent to 90°. Rotate your hand out away from your belly, then back slowly.',
+h2a_ir:'Band anchored at elbow height. Elbow tucked at your side, bent to 90°. Rotate your hand in toward your belly, then back slowly.',
+h2b:'Arm at about 45° out in front of you, thumb up. Raise to shoulder height, then lower slowly. Don\'t shrug.',
+h2c:'Palms facing in. Raise your arms out to the side to shoulder height, then lower slowly. Don\'t shrug.',
+h2d:'Elbow at your side. Curl the weight up slowly, then lower all the way down with control.',
+h2t:'Keep your elbow still at your side. Straighten the elbow fully, then bend it back slowly.',
+h2e:'Lie on your other side, towel under your elbow, elbow bent to 90°. Rotate your hand up toward the ceiling, then lower slowly.',
+h2f:'Lie face down, arm hanging, palm facing back. Raise your arm straight back toward your hip, squeezing your shoulder blade. Lower slowly.',
+h2g:'Lie face down, arm hanging. Raise your arm out to the side to shoulder height, squeezing your shoulder blade. Lower slowly.',
+h2h:'Lie face down, arm hanging, thumb up. Raise your arm up and out at about 45° from your head. Lower slowly.',
+h2i:'Lie face down, arm hanging. Pull your elbow up toward the ceiling, squeezing your shoulder blade. Lower slowly.',
+h2j:'Forearm on a table, palm up, hand off the edge. Curl the weight up with your wrist, then lower slowly.',
+h2k:'Forearm on a table, palm down, hand off the edge. Lift the back of your hand up, then lower slowly.',
+h2l_pro:'Elbow at your side, bent to 90°, holding a light hammer or weight. Slowly turn your palm down, then back to the middle.',
+h2l_sup:'Elbow at your side, bent to 90°, holding a light hammer or weight. Slowly turn your palm up, then back to the middle.',
+h2m:'Arm at your side, holding a hammer behind your hand. Tilt the wrist back toward the pinky side, then return slowly.',
+h2n:'Arm at your side, holding a hammer in front of your hand. Tilt the wrist up toward the thumb side, then return slowly.',
+h2o:'Squeeze a ball or putty with your whole hand. Hold a second, then let go.',
+h2p:'Squeeze the ball or putty with your fingertips only. Hold a second, then let go.',
+h3a_er:'Cable or band at elbow height, towel between elbow and side. Rotate your hand out, pause 2 seconds, then return slowly.',
+h3a_ir:'Cable or band at elbow height, towel between elbow and side. Rotate your hand in toward your belly, pause 2 seconds, then return slowly.',
+h3b:'Arm at about 45° in front, thumb up. Raise to shoulder height, pause 2 seconds, lower slowly.',
+h3c:'Palms in. Raise your arms out to the side to shoulder height, pause 2 seconds, lower slowly.',
+h3d:'Lie on your other side, towel under your elbow. Rotate your hand up, pause 2 seconds, lower slowly.',
+h3e:'Lie face down, arm hanging, palm facing back. Raise your arm straight back toward your hip, pause 2 seconds, lower slowly.',
+h3f:'Lie face down, arm hanging, palm down. Raise your arm out to the side to shoulder height, pause 2 seconds, lower slowly.',
+h3g:'Lie face down, arm hanging, thumb up. Raise your arm up at about 45° from your head, pause 2 seconds, lower slowly.',
+h3h:'Lie face down, elbows bent and tucked like a W. Squeeze your shoulder blades and lift your hands and elbows, pause 2 seconds, lower slowly.',
+bw1:'Elbow tucked at your side, bent to 90°. Rotate your hand out against the band, then back slowly.',
+bw2:'Elbow tucked at your side, bent to 90°. Rotate your hand in against the band, then back slowly.',
+bw3:'Arm out to the side at shoulder height, elbow bent to 90°. Rotate your hand up and back, then return slowly.',
+bw4:'Arm out to the side at shoulder height, elbow bent to 90°. Rotate your hand forward and down, then return slowly.',
+bw5:'Arms straight out in front. Pull the band apart out to a T, squeezing your shoulder blades. Return slowly.',
+bw6:'Arms straight and angled up. Pull the band up and out into a Y. Return slowly.',
+bw7:'Arms straight out in front. Pull straight up overhead into an I. Return slowly.',
+bw8:'Band anchored behind you. Arms out to the side, slight elbow bend. Bring your hands together in front, then open slowly.',
+bw9:'Band under your foot or anchored low. Arm straight, thumb up. Raise to shoulder height or higher if comfortable, lower slowly.',
+pw_cp:'Two hands on the plyo ball at your chest. Step and push the ball into the wall, catch it and repeat.',
+pw_od:'Two hands, ball overhead against the wall. Dribble it quickly with small pushes, arms nearly straight.',
+pw_sp:'Ball at your chest like a shot put. Turn your hips and push it into the wall, elbow behind the ball.',
+pw_d90:'Throwing arm at 90/90 (elbow at shoulder height, bent 90°). Dribble the ball against the wall with quick small pushes.',
+pw_wf:'Elbow bent and still. Flip the ball into the wall with a quick wrist snap and catch it.',
+pw_sad:'Arm straight out to the side at shoulder height. Dribble the ball on the wall with quick small pushes.',
+pw_tf:'On hands and knees. Throwing arm straight out to the side in a T. Flip the ball up with a quick shoulder rotation and catch it.',
+pw_rev:'Back to the wall. Rotate and throw the ball backward into the wall with your throwing arm, then catch it on the rebound.',
+pw_rock:'Feet set like your throwing stance. Rock back onto your back leg, then forward, and throw the 7 oz ball into the wall.',
+pw_sb:'Step behind with your back foot, then throw the ball into the wall with a full, relaxed arm action.',
+pt1:'Stand sideways to the target. Turn into your throwing position, pause, then throw the ball with an easy arm.',
+pt2:'Step behind with your back foot and throw the ball with an easy, relaxed arm.',
+hcr:'Lie on your back, heels on a stability ball. Lift your hips, then roll the ball in with your heels and back out. Hips stay up.',
+hsb:'Lie on your back, one knee bent, other leg straight. Push through the heel to lift your hips, then lower slowly.',
+ube:'Light weight. Arm bike for 5–10 minutes, then rows and lat pulldowns with slow, controlled reps.',
+mob:'A gentle full-body routine: hips, upper back and shoulders. Move slowly and stay within a pain-free range.',
+};
 // Turn a link into something the player can show. k: yt | vimeo | file.
 const VSITE='https://tommyjohnrehab.netlify.app';
 function vParse(u){u=String(u||'').trim();if(!u)return null;let m=u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
@@ -2159,7 +2222,7 @@ function vFrame(id,i){const V=vids(id),v=V[i];if(!v)return `<div class="xvid non
 function openInfo(id,tab){const e=EXR[id];if(!e)return;const V=vids(id),t=tab||'v';
  openModal('Exercise info',`<p class="eyebrow xname">${esc(e[1])}</p><div class="gseg xtabs" role="tablist"><button type="button" role="tab" data-xtab="v" aria-selected="${t==='v'}">Video</button><button type="button" role="tab" data-xtab="c" aria-selected="${t==='c'}">Cues</button></div>
  <div class="xpane" data-xp="v"${t==='v'?'':' hidden'}>${vFrame(id,0)}${V.length>1?`<div class="xmore">${V.map((q,i)=>`<button type="button" class="chip" data-vsel="${i}" aria-pressed="${!i}">Video ${i+1}</button>`).join('')}</div>`:''}</div>
- <div class="xpane" data-xp="c"${t==='c'?'':' hidden'}><p class="xdose">${esc(e[2])}</p>${e[3]?`<p class="xcue">${esc(e[3])}</p>`:'<p class="small muted">Cues for this exercise are coming with the video.</p>'}</div>`);$('#vm').classList.add('xinfo')}
+ <div class="xpane" data-xp="c"${t==='c'?'':' hidden'}><p class="xdose">${esc(e[2])}</p>${(e[3]||CUES[id])?`<p class="xcue">${esc(e[3]||CUES[id])}</p>`:'<p class="small muted">Cues for this exercise are coming with the video.</p>'}</div>`);$('#vm').classList.add('xinfo')}
 function vPlay(box,i){if(!box)return;const id=box.dataset.vplay,v=vids(id)[i];if(!v)return;box.dataset.vi=i;const n=(EXR[id]||[])[1]||'Exercise video';
  box.innerHTML=v.k==='file'?`<video src="${esc(v.src)}" controls playsinline muted autoplay title="${esc(n)}"></video>`:`<iframe src="${esc(vEmbed(v))}" title="${esc(n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
 function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/7),p=PH[phaseIdx(weekOf(d))],st=stage(),B=[];
@@ -2248,14 +2311,13 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
  EXI=Math.min(EXI,EXS.length-1);const x=EXS[EXI],e=x.e;EXR[e[0]]=e;const allDone=!EXS.some(stepOpen);
  const ss=x.grp.length>1&&x.b.grp,lab=exLabel(x.b,x.id),kind=x.b.h.replace(/:.*/,'');
  const eye=ss?`${kind} · Superset ${lab}`:x.b.grp?`${kind} · ${lab}`:`${kind} · ${x.b.it.filter(e=>!atPT(e)).findIndex(q=>q[0]===x.id)+1} of ${x.b.it.filter(e=>!atPT(e)).length}`;
- $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>${exFlow(x)}
-  <div class="exact"><button type="button" class="vbtn" data-info="${x.id}"><span class="vpl" aria-hidden="true"></span>${vids(x.id).length?'Video':'Video soon'}</button><button type="button" class="hurts" id="exhurt">This hurts</button></div>
+ $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>
   ${ss?`<div class="sstiles">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]);return `<button type="button" class="sst${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}"><b>${qi}</b><span>${esc(q[1])}</span></button>`}).join('')}</div>`:''}
   ${x.sets>1?`<div class="setrow"><h3>Set ${x.set} of ${x.sets}</h3><div class="setdots">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}">${setsDone(x.id)>k&&k+1!==x.set?'✓':k+1}</span>`).join('')}</div></div>`:''}
   ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}`;tMount(x);
  const nx=EXS.slice(EXI+1).find(stepOpen);
  $('#exup').textContent=allDone?'Everything on today\'s plan is done.':nx?`Up next: ${nx.e[1]}${nx.sets>1?` · set ${nx.set}`:''}`:'Last one for today.';
- $('#exgo').textContent=allDone?'Back to today\'s plan':nx?'Next':'Finish';$('#exprev').hidden=EXI===0;
+ $('#exgo').innerHTML=allDone?'Back to plan':nx?'Next <span aria-hidden="true">→</span>':'Finish';$('#exprev').hidden=EXI===0;$('#exvid').dataset.info=x.id;
  if(JUST&&JUST.id===x.id){const d=$('#exbody').querySelectorAll('.setdots span');d[JUST.k]&&d[JUST.k].classList.add('jf');d[x.set-1]&&d[x.set-1].classList.add('jn')}JUST=null;
  if(anim){const w=$('#exbody');w.classList.remove('nav-push','nav-pop');void w.offsetWidth;w.classList.add(anim)}}
 function exMark(id,n){const t=today();S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};{const pv=S.sets[t][id]||0;if(n>pv&&n<99)setsAdd(n-pv)}S.sets[t][id]=n;S.checks[t]=S.checks[t]||{};const x=EXS.find(q=>q.id===id);S.checks[t][id]=!!x&&n>=x.sets;
@@ -2304,12 +2366,6 @@ function restGo(sec,nx){if(!sec||!window.ChampTimer||!ChampTimer.restTimerOn())r
   onSkip(){restEnd()},onRestEnd(){restEnd()}};ChampTimer.showRestBar(st)}
 function restEnd(){if(window.ChampTimer)ChampTimer.endRest()}
 // ---------- how the workout runs (order explainer) ----------
-const LOOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
-function exFlow(x){const R=Math.max(...x.grp.map(q=>nSets(q[2]))),rd=R>1?` Round ${Math.min(x.set,R)} of ${R}.`:'';let t;
- if(x.grp.length>1&&x.b.grp){const L=x.grp.map(q=>exLabel(x.b,q[0])).join(' → ');t=`Superset: one set of ${L}, then back to ${exLabel(x.b,x.grp[0][0])} for the next round.${rd}`}
- else if(x.grp.length>1)t=`Circuit: one set of each of the ${x.grp.length} exercises in this block, then round 2.${rd}`;
- else if(x.sets>1)t=`Do all ${x.sets} sets of this one, then move on.`;else return '';
- return `<p class="small exflow">${LOOP}<span>${esc(t)}</span></p>`}
 function howModal(go){const r=(n,a)=>`<div class="fr"><b>${n}</b>${a.map((l,i)=>`<i${i===0&&n==='Round 1'?' class="a"':''}>${l}</i>${i<a.length-1?'<span class="ar">→</span>':''}`).join('')}</div>`;
  openModal('How the workout runs',`<p style="margin-top:0">Go <b>across, not down</b>. Do one set of each exercise in a group, then come back for round 2.</p>
  <div class="flowdemo">${r('Round 1',['1A','1B'])}${r('Round 2',['1A','1B'])}${r('Then',['2A','2B','2C'])}</div>
@@ -2385,9 +2441,10 @@ function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(
  clearInterval(tourSoon.t);tourSoon.t=0;if(!S.tourDone)setTimeout(tour,500)},400)}
 let JUST=null,EXBUSY=false; // the set just ticked, so renderEx can play it; a tick playing before the slide
 $('#exprev').addEventListener('click',()=>{if(EXI<=0)return;EXI--;const x=EXS[EXI];exMark(x.id,Math.min(setsDone(x.id),x.set-1));S.exAt={d:today(),id:x.id,set:x.set};save();scrollTo(0,0);renderEx('nav-pop')});
-$('#exbody').addEventListener('click',e=>{const inf=e.target.closest('[data-info]');if(inf)return openInfo(inf.dataset.info);
- const g=e.target.closest('[data-goex]');if(g){const i=EXS.findIndex(q=>q.id===g.dataset.goex&&stepOpen(q));const j=i>=0?i:EXS.findIndex(q=>q.id===g.dataset.goex);if(j>=0&&j!==EXI){const a=j>EXI?'nav-push':'nav-pop';EXI=j;S.exAt={d:today(),id:EXS[j].id,set:EXS[j].set};save();renderEx(a)}return}
- if(e.target.closest('#exhurt')){const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)}});
+$('#exvid').addEventListener('click',e=>openInfo(e.currentTarget.dataset.info));
+$('#exhurt').addEventListener('click',()=>{const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)});
+$('#exbody').addEventListener('click',e=>{
+ const g=e.target.closest('[data-goex]');if(g){const i=EXS.findIndex(q=>q.id===g.dataset.goex&&stepOpen(q));const j=i>=0?i:EXS.findIndex(q=>q.id===g.dataset.goex);if(j>=0&&j!==EXI){const a=j>EXI?'nav-push':'nav-pop';EXI=j;S.exAt={d:today(),id:EXS[j].id,set:EXS[j].set};save();renderEx(a)}return}});
 $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-skipex]');if(!k)return;const id=k.dataset.skipex,t=today();S.skip=S.skip||{};S.skip[t]=S.skip[t]||{};S.skip[t][id]=true;for(const d of Object.keys(S.skip).sort().slice(0,-14))delete S.skip[d];save();closeModal();
  const fi=EXS.findIndex((q,i)=>i>EXI&&stepOpen(q)),f2=fi<0?EXS.findIndex(stepOpen):fi;if(f2<0){S.exAt=null;hepFinish();location.hash='plan';return}EXI=f2;S.exAt={d:today(),id:EXS[f2].id,set:EXS[f2].set};save();renderEx('nav-push');
  toast('Skipped for today.',()=>{delete S.skip[t][id];save();renderEx()})});
