@@ -36,7 +36,7 @@ const FRAME_EDGE = 0.03;
 // Rep detector (elbow flexion, degrees from the start).
 const REP_VISIBILITY = 0.3;
 const DETECTOR_BASELINE_FRAMES = 4;
-const DETECTOR_BASELINE_SPREAD_DEG = 4;
+const DETECTOR_BASELINE_SPREAD_DEG = 6;
 const DETECTOR_MIN_ADVANCE_DEG = 15;
 const DETECTOR_MIN_PEAK_DEG = 30;
 // Back near the start: within the larger of 12° or 15% of the rep's bend...
@@ -198,59 +198,63 @@ export function formatLiveMetric(flexionDeg) {
  * Leaving the bend before its 3 s is up does not count ("Try again.").
  */
 export const HOLD_MS = 3000;
+export const CUE_HOLD = 'chime:hold';
+export const CUE_STRAIGHTEN = 'chime:go';
+export const CUE_RETRY = 'chime:retry';
 const STILL_MS = 600;
 const STILL_RANGE_DEG = 6;
-const STILL_SMOOTHING = 0.45;   // steadier signal for 'has it stopped?' (tracking jitter is ±3°)
-const HOLD_DRIFT_DEG = 7;      // wobble allowed around the held angle
-const HOLD_CREEP_DEG = 4;      // further into the range than this = still moving
-const TOP_BAND_DEG = 12;       // "at the bend" = within this of the most bent so far
-const CUE_HOLD = 'Hold.';
-const CUE_STRAIGHTEN = 'Straighten.';
-const CUE_RETRY = 'Try again.';
+const MEDIAN_FRAMES = 5;       // tracking spikes (one bad frame) are ignored
+const HOLD_CREEP_DEG = 6;      // further into the range than this = still moving: restart
+const HOLD_LEAVE_DEG = 14;     // this far back out of the range = left the end
+const TOP_BAND_DEG = 15;       // "at the bend" = within this of the most bent so far
+const MAX_TICK_GAP_MS = 250;   // a stalled camera frame does not count as held time
+const SHOULDER_SHIFT_FRAMES = 4;
 
 export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
   const aspect = aspectOf(videoAspect);
   let samples = [];
   let baseline = null, baseShX = null, baseShY = null;
-  let ema = 0, slow = null, state = 'idle', activeFrames = 0, count = 0;
+  let ema = 0, state = 'idle', activeFrames = 0, count = 0;
   let activeStartT = null, peak = null, peakExcursion = -Infinity;
-  let win = [], holdStartT = null, holdAnchor = null, holdCued = false, holdLeftMs = null;
+  let raw = [], win = [], anchor = null, heldMs = 0, lastT = null, holdCued = false, shiftFrames = 0;
   let bendSign = 0;
   let cues = [];
   const completedReps = [];
   let examinedFrames = 0, lostArmFrames = 0, postureResets = 0, bendStarts = 0, shortHolds = 0;
 
-  const clearHold = () => { holdStartT = null; holdAnchor = null; holdLeftMs = null; };
+  const clearHold = () => { anchor = null; heldMs = 0; };
   const toIdle = () => {
     state = 'idle'; activeFrames = 0; activeStartT = null; peak = null; peakExcursion = -Infinity;
     clearHold(); holdCued = false;
   };
   const relearn = () => {
-    samples = []; baseline = null; baseShX = null; baseShY = null; ema = 0; slow = null; win = [];
+    samples = []; baseline = null; baseShX = null; baseShY = null; ema = 0; raw = []; win = []; shiftFrames = 0;
     toIdle();
   };
   const nowOf = frame => (Number.isFinite(frame?.t) ? frame.t
     : (typeof performance !== 'undefined' ? performance.now() : Date.now()));
 
-  // dir +1 = holding the bend (more bend = creeping), -1 = holding straight.
-  // Returns true once the end has been held for HOLD_MS.
-  const holdAt = (now, dir) => {
+  // dir +1 = holding the bend, -1 = holding straight. True once held HOLD_MS.
+  // The clock starts when the elbow stops (readings steady for STILL_MS),
+  // keeps running through tracking jitter, restarts if the arm creeps further
+  // into the range, and stops if the arm clearly leaves the end.
+  const holdAt = (now, dt, dir, v) => {
     const span = win.length ? now - win[0].t : 0;
     const vals = win.map(w => w.v);
-    const still = span >= STILL_MS * 0.8 && Math.max(...vals) - Math.min(...vals) <= STILL_RANGE_DEG;
-    // Last few readings, so one jittery frame does not restart the hold.
-    const tail = vals.slice(-3), cur = tail.reduce((x, y) => x + y, 0) / tail.length;
-    if (holdStartT === null) {
+    if (anchor === null) {
+      const still = span >= STILL_MS * 0.8 && Math.max(...vals) - Math.min(...vals) <= STILL_RANGE_DEG;
       if (!still) return false;
-      holdStartT = win[0].t;                       // when the elbow stopped
-      holdAnchor = vals.reduce((a, b) => a + b, 0) / vals.length;
+      anchor = vals.reduce((x, y) => x + y, 0) / vals.length;
+      heldMs = span;                                  // it stopped at the start of the window
       if (!holdCued) { holdCued = true; cues.push(CUE_HOLD); }
-    } else if ((cur - holdAnchor) * dir > HOLD_CREEP_DEG || Math.abs(cur - holdAnchor) > HOLD_DRIFT_DEG) {
-      clearHold();                                 // still moving toward the end, or left it
-      return false;
+    } else if ((v - anchor) * dir > HOLD_CREEP_DEG) {
+      anchor = v; heldMs = 0;                         // still moving toward the end
+    } else if (Math.abs(v - anchor) > HOLD_LEAVE_DEG) {
+      clearHold(); return false;                      // left the end
+    } else {
+      heldMs += dt;
     }
-    holdLeftMs = Math.max(0, HOLD_MS - (now - holdStartT));
-    return now - holdStartT >= HOLD_MS;
+    return heldMs >= HOLD_MS;
   };
 
   return {
@@ -276,16 +280,25 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
         }
         return count;
       }
+      // Stepping or turning (the shoulder moves a lot for several frames)
+      // relearns the start, but only between reps: a jumpy shoulder point
+      // during a 3-second hold must not throw the rep away (build 112).
       if (Math.abs(pose.shX - baseShX) > MAX_REP_SHOULDER_SHIFT || Math.abs(pose.shY - baseShY) > MAX_REP_SHOULDER_SHIFT) {
-        postureResets++;
-        relearn();
-        return count;
-      }
+        if (state === 'idle' && ++shiftFrames >= SHOULDER_SHIFT_FRAMES) {
+          postureResets++;
+          relearn();
+          return count;
+        }
+      } else shiftFrames = 0;
       const now = nowOf(frame);
+      const dt = lastT === null ? 0 : Math.max(0, Math.min(MAX_TICK_GAP_MS, now - lastT));
+      lastT = now;
       const excursion = pose.angle - baseline;
       ema = DETECTOR_SMOOTHING * excursion + (1 - DETECTOR_SMOOTHING) * ema;
-      slow = slow === null ? excursion : STILL_SMOOTHING * excursion + (1 - STILL_SMOOTHING) * slow;
-      win.push({ t: now, v: slow });
+      raw.push(excursion);
+      if (raw.length > MEDIAN_FRAMES) raw.shift();
+      const v = median(raw);
+      win.push({ t: now, v });
       while (win.length > 2 && now - win[1].t >= STILL_MS) win.shift();
 
       if (state === 'idle') {
@@ -309,7 +322,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
         }
         const atTop = peakExcursion >= DETECTOR_MIN_PEAK_DEG && ema >= peakExcursion - TOP_BAND_DEG;
         if (!atTop) { clearHold(); return count; }
-        if (holdAt(now, 1)) {
+        if (holdAt(now, dt, 1, v)) {
           state = 'down'; clearHold(); holdCued = false; win = [];
           cues.push(CUE_STRAIGHTEN);
         }
@@ -318,7 +331,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
 
       // state === 'down': straightening, then holding straight.
       if (ema > returnBand) { clearHold(); return count; }
-      if (holdAt(now, -1)) {
+      if (holdAt(now, dt, -1, v)) {
         if (activeFrames >= DETECTOR_MIN_ACTIVE_FRAMES && peakExcursion >= DETECTOR_MIN_PEAK_DEG) {
           count++;
           if (peak) completedReps.push({
@@ -334,13 +347,13 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
       }
       return count;
     },
-    /** One spoken cue the runner says after the rep number, or null. */
+    /** One cue for the runner, or null. 'chime:*' cues are sounds, not speech. */
     takeCue() { return cues.length ? cues.shift() : null; },
     /** On-screen line while recording ('' = the test's usual line). */
     get liveStatus() {
       if (count >= TARGET_REPS) return '';
-      if (holdStartT !== null && holdLeftMs !== null) {
-        const s = Math.max(1, Math.ceil(holdLeftMs / 1000));
+      if (anchor !== null) {
+        const s = Math.max(1, Math.ceil((HOLD_MS - heldMs) / 1000));
         return state === 'bend' ? `Hold the bend… ${s}` : `Hold it straight… ${s}`;
       }
       if (state === 'bend') return 'Bend all the way, then hold still';

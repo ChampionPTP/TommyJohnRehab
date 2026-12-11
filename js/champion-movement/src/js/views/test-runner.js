@@ -42,7 +42,7 @@ import * as elbowRom       from '../analyzers/elbow-rom.js';
 import { formatElbowExtension, ELBOW_EXTENSION_MATCH_DEG, ELBOW_FLEXION_MATCH_DEG } from '../movement/elbow-rom-measurement.js';
 import { openFeedbackSheet } from './feedback.js';
 import { summarizeTestResult } from '../feedback/feedback.js';
-import { speak, primeSpeech, beginTestAudio, isAudioEnabled, setAudioEnabled, cancelSpeech, isSpeaking, audioDiagLine } from '../speech.js';
+import { speak, playChime, primeSpeech, beginTestAudio, isAudioEnabled, setAudioEnabled, cancelSpeech, isSpeaking, audioDiagLine } from '../speech.js';
 import { watchCameraFeed } from '../camera-watchdog.js';
 import {
   MOVEMENT_COMMON_PROMPTS, MOVEMENT_SPEECH_RATE, ORIENTATION_RESPONSE_MS,
@@ -2691,7 +2691,8 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
                 // lifting knee, the hand-over to internal rotation). Other
                 // detectors don't have it.
                 const detectorCue = runState.repDetector.takeCue?.();
-                if (detectorCue) captureSpeak(detectorCue, false, { rate: MOVEMENT_SPEECH_RATE });
+                if (detectorCue?.startsWith?.('chime:')) playChime(detectorCue.slice(6));
+                else if (detectorCue) captureSpeak(detectorCue, false, { rate: MOVEMENT_SPEECH_RATE });
                 // Elbow test: show the 3-second hold countdown at each end.
                 const liveLine = runState.repDetector.liveStatus;
                 if (typeof liveLine === 'string') statusBar.textContent = liveLine || test.goStatus || statusBar.textContent;

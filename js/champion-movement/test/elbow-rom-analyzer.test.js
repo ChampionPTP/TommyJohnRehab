@@ -128,7 +128,7 @@ test('a rep is counted only after the arm has been still at straight for 3 secon
   assert.ok(countedAt - stoppedAt >= elbow.HOLD_MS - 700, `counted ${countedAt - stoppedAt} ms after the arm stopped`);
 });
 
-test('leaving the bend before 3 seconds does not count, and says try again', () => {
+test('leaving the bend before 3 seconds does not count, and plays the try-again sound', () => {
   const frames = []; let t = 0; const dt = 80;
   const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg) }); t += dt; } };
   const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
@@ -137,13 +137,32 @@ test('leaving the bend before 3 seconds does not count, and says try again', () 
   const cues = [];
   for (const f of frames) { det.tick(f.lm, null, f); let c; while ((c = det.takeCue())) cues.push(c); }
   assert.equal(det.count, 0);
-  assert.deepEqual(cues, ['Hold.', 'Try again.']);
+  assert.deepEqual(cues, ['chime:hold', 'chime:retry']);
 });
 
-test('cues for one rep: hold, straighten, hold', () => {
+test('cues for one rep: hold chime, go chime, hold chime', () => {
   const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
   const cues = [];
   for (const f of session({ reps: 1 })) { det.tick(f.lm, null, f); let c; while ((c = det.takeCue())) cues.push(c); }
   assert.equal(det.count, 1);
-  assert.deepEqual(cues, ['Hold.', 'Straighten.', 'Hold.']);
+  assert.deepEqual(cues, ['chime:hold', 'chime:go', 'chime:hold']);
+});
+
+test('real-world tracking (jitter, a jumpy shoulder point, arm swing after straightening) still counts 3 reps', () => {
+  const run = () => {
+    let t = 0; const fr = []; const noise = 0.005;
+    const push = (deg, shx, upper = 0) => { fr.push({ t, lm: pose(deg, { noise, shoulderX: shx, upperFwdDeg: upper }) }); t += 70 + Math.random() * 40; };
+    const hold = (deg, ms, shx = 0.5, osc = 0) => { const t0 = t; while (t - t0 < ms) { const e = (t - t0) / 1000; push(deg + osc * Math.exp(-e * 1.5) * Math.sin(e * 7.5), shx + (Math.random() < 0.03 ? 0.1 : 0)); } };
+    const move = (a, b, ms, shA, shB, upA, upB) => { const t0 = t; while (t - t0 < ms) { const k = (t - t0) / ms; push(a + (b - a) * k, shA + (shB - shA) * k, upA + (upB - upA) * k); } };
+    hold(4, 1000);
+    for (let r = 0; r < 3; r++) { move(4, 145, 1000, 0.5, 0.47, 0, 12); hold(145, 4200, 0.47); move(145, 4, 1000, 0.47, 0.5, 12, 0); hold(4, 4500, 0.5, 7); }
+    return fr;
+  };
+  let full = 0;
+  for (let i = 0; i < 10; i++) {
+    const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
+    for (const f of run()) det.tick(f.lm, null, f);
+    if (det.count === 3) full++;
+  }
+  assert.ok(full >= 9, `only ${full}/10 sessions counted all 3 reps`);
 });
