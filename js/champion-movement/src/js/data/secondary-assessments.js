@@ -173,8 +173,8 @@ export const SECONDARY_ASSESSMENT_TESTS = Object.freeze([
     hasSides: true,
     captureMode: 'reps',
     targetReps: 3,
-    // Each rep holds both ends, so allow longer than a squat set.
-    captureMs: 40000,
+    // Each rep holds both ends for 3 s (Anthony, Dec 11 2026), so allow a minute.
+    captureMs: 60000,
     captureRecordingInferenceIntervalMs: 80,
     captureCalibrationMs: 800,
     requiresHeelConfirmation: false,
@@ -186,9 +186,9 @@ export const SECONDARY_ASSESSMENT_TESTS = Object.freeze([
     requiresLevelPhone: false,
     startPositionHint: 'Arm hanging by your side, thumb forward. Then hold still.',
     startSearchTrackerResetMs: 10000,
-    goStatus: 'GO — bend your elbow all the way, then straighten it all the way. Three reps.',
+    goStatus: 'GO — bend all the way and hold 3 s, then straighten all the way and hold 3 s. Three reps.',
     openingPrompt: 'Stand with your left side to the camera. Let your arm hang, thumb forward.',
-    attemptPrompt: 'Bend all the way, then straighten all the way. Three times.',
+    attemptPrompt: 'Bend all the way and hold for three seconds. Then straighten all the way and hold. Three times.',
     sideSwitchPrompt: 'Now switch. Right side to the camera.',
     setupPrompts: Object.freeze({
       left: 'Left side to the camera. Let your arm hang, thumb forward.',

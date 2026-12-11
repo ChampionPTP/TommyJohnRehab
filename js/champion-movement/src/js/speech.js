@@ -102,7 +102,13 @@ export function speak(text, interrupt = false, options = {}) {
   if (!_enabled) { note('off', text); return; }
   if (playFiles(String(text), interrupt, options)) { note('play file', text); return; }
   if (playClips(String(text), interrupt, options)) { note('play', text); return; }
-  if (!phoneVoiceAllowed()) { playClipsWhenReady(String(text), interrupt, options); return; }
+  // Dec 11, 2026 (TJ build 109, "two people talking over each other"):
+  // the phone's own voice (a different speaker) could say a cue while the
+  // recorded clips were still loading, and the next cue then played as a
+  // clip on top of it. Every elbow-test line is recorded, so a cue now waits
+  // for its clip; the phone voice is only for a line that has no recording.
+  const unrecorded = !!_manifest?.clips && clipKeysForLine(String(text)).some(k => !_manifest.clips[k]);
+  if (!phoneVoiceAllowed() || !unrecorded || clipsPlaying()) { playClipsWhenReady(String(text), interrupt, options); return; }
   if (!window.speechSynthesis) { options.onEnd?.(); return; }
   _stats.phoneVoice++;
   if (interrupt) { stopClips(); window.speechSynthesis.cancel(); }
@@ -145,7 +151,12 @@ export function isSpeaking() {
 // cue now waits briefly for its clip instead, and is skipped if the clip
 // cannot play; the same words are always on screen.
 function inNativeShell() {
-  try { return !!window.Capacitor?.isNativePlatform?.(); } catch { return false; }
+  // The elbow test is its own page inside the TJ app: also trust the app's
+  // own address (capacitor://) in case the bridge is not there yet.
+  try {
+    if (window.Capacitor?.isNativePlatform?.()) return true;
+    return /^(capacitor|ionic):$/.test(location.protocol) || !!window.webkit?.messageHandlers?.bridge;
+  } catch { return false; }
 }
 export function phoneVoiceAllowedFor(nativeShell) { return !nativeShell; }
 function phoneVoiceAllowed() { return phoneVoiceAllowedFor(inNativeShell()); }
@@ -553,11 +564,18 @@ function runFiles() {
       note('file stalled', item.text);
       after();
     }, (Number.isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 6000) + 2500);
+    for (const other of _fileEls.values()) {
+      if (other !== a && !other.paused) { try { other.pause(); } catch { /* ignore */ } }
+    }
     try { a.currentTime = 0; } catch { /* not loaded yet */ }
     let started;
     try { started = a.play(); } catch (e) { started = Promise.reject(e); }
     Promise.resolve(started).catch((e) => {
       if (item.done || _fileQueue[0] !== item) return;      // stopped on purpose
+      // iOS can reject play() (AbortError) for a file that then plays anyway.
+      // Replaying that cue through the engine made two voices at once.
+      if (!a.paused || e?.name === 'AbortError') { note('file play warning ' + (e?.name || ''), item.text); return; }
+      try { a.pause(); } catch { /* ignore */ }
       // The phone refused. Hand this cue, and every later one, to the engine.
       _fileRefused = String(e?.name || e || 'refused').slice(0, 40);
       note('file refused ' + _fileRefused, item.text);
@@ -589,7 +607,8 @@ function playFiles(text, interrupt, options) {
     }
   }
   if (!steps.length) return false;
-  if (interrupt) stopClips();
+  if (interrupt) { stopClips(); cancelPhoneVoice(); }
+  else if (phoneVoiceSpeaking()) return false;
   _stats.clips++;
   _stats.files++;
   _fileQueue.push({ text, steps, onEnd: options.onEnd, done: false, el: null, timer: null });
@@ -608,7 +627,7 @@ function playClips(text, interrupt, options) {
     return false;
   }
   if (interrupt) { stopClips(); cancelPhoneVoice(); }
-  else if (phoneVoiceSpeaking()) return false;   // keep order behind the phone voice
+  else if (phoneVoiceSpeaking() || _fileQueue.length) return false;   // one voice at a time, in order
   _stats.clips++;
   const now = ctx.currentTime + 0.02;
   const queuedEnd = _queue.reduce((m, q) => Math.max(m, q.end), 0);

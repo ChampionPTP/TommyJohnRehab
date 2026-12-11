@@ -69,8 +69,26 @@ export async function releasePoseLandmarker() {
 // two GPU-delegate landmarkers cannot coexist. Callers must not run
 // detectForVideo on the old instance after calling this.
 export async function resetPoseLandmarker() {
+  // A tracker that was warmed up and never used has no lock to clear: use it.
+  if (_unused && (cachedVideo || loadingVideo)) {
+    try { const lm = await (cachedVideo || loadingVideo); if (_unused && lm) { _unused = false; return lm; } } catch { /* rebuild below */ }
+  }
+  _unused = false;
   await releasePoseLandmarker();
   return getPoseLandmarker();
+}
+
+// Dec 11, 2026 (TJ build 109: "took 5-7 seconds to pick my body up"): the
+// pose model was only downloaded and started once the camera was on. The
+// test page now starts it while the athlete reads the instructions and sets
+// the phone down, and the camera step picks up the ready tracker.
+let _unused = false;
+export function warmPoseLandmarker() {
+  if (cachedVideo || loadingVideo) return loadingVideo || Promise.resolve(cachedVideo);
+  _unused = true;
+  const p = getPoseLandmarker();
+  p.catch(() => { _unused = false; loadingVideo = null; });
+  return p;
 }
 
 // Separate IMAGE-mode landmarker (Full model) — kept around in case any caller

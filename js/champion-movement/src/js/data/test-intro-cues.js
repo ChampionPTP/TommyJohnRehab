@@ -90,8 +90,8 @@ export const TEST_INTRO_CUES = {
   elbow_rom: {
     phone:  'Upright at chest height, about 6 ft away, shoulder to hip in frame',
     stance: 'Standing, tested side to the camera, arm hanging by your side, thumb forward',
-    reps:   'Left arm first. 3 reps: bend all the way, then straighten all the way. Then the right arm.',
-    note:   'Keep your upper arm by your side. Pause for a moment at each end so the camera can measure it.',
+    reps:   'Left arm first. 3 reps: bend all the way and hold 3 seconds, then straighten all the way and hold 3 seconds. Then the right arm.',
+    note:   'Keep your upper arm by your side. At each end, stop and hold still: the rep counts after 3 seconds.',
   },
 
   // Power tests

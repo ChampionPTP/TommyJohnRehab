@@ -12,6 +12,7 @@
 import { renderTestRunner } from './views/test-runner.js';
 import { host } from './host/host.js';
 import { secondaryAssessmentTest } from './data/secondary-assessments.js';
+import { warmPoseLandmarker } from './pose/loader.js';
 
 export function compactElbowResult(record) {
   const side = s => {
@@ -63,5 +64,7 @@ export function mountMovementTest(root, opts = {}) {
   const onHash = () => { if (/^#\/(assessments|athletes)/.test(location.hash)) end(host.assessment?.secondaryAssessments?.[test.resultKey] ? 'done' : 'cancel'); };
   window.addEventListener('hashchange', onHash);
   cleanup = renderTestRunner(root, 'tj-patient', 'tj-assessment', testId);
+  // Start the pose model now, not when the camera opens (build 109: slow pick-up).
+  setTimeout(() => { try { warmPoseLandmarker()?.catch?.(() => {}); } catch { /* the camera step loads it */ } }, 300);
   return () => end('cancel');
 }
