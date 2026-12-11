@@ -659,7 +659,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .hring .u{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute)}.hring .n{font-family:var(--font-display);font-weight:800;font-size:52px;line-height:1}
 .hmsg{flex:1;min-width:0}.hmsg h3{font-size:20px;margin:0 0 var(--s2)}.hmsg p{margin:0;color:rgba(255,255,255,.72);font-size:15px;line-height:1.4}
-.hcirow{display:flex;gap:var(--s4);align-items:center}.hci.htch{color:var(--mute);font-weight:500}
+.hcirow{display:flex;gap:var(--s4);align-items:center}.htile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .18s ease}.htile.hold{transform:scale(.96)}
 .htile{display:block;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;text-decoration:none;cursor:pointer;width:100%}.htile .hk{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:4px}
 .htile h3.hbig{font:var(--t-title);font-size:40px;line-height:.95;margin:0 0 4px}.hgain{display:flex;gap:var(--s4)}.hgain b{display:block;font:var(--t-title);font-size:32px;color:var(--success)}.hgain span{font-size:13px;color:var(--mute)}
 .hmsg .hci{display:inline-flex;gap:6px;margin-top:var(--s3);font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
@@ -1982,7 +1982,14 @@ function apptEdit(){const a=S.appt||{},who=a.who||'PT';openModal('Next visit',`<
  <div class="field"><label for="apd">Date</label><input type="date" id="apd" required min="${today()}" value="${esc(a.d&&a.d>=today()?a.d:'')}"></div><div class="field"><label for="apt">Time (optional)</label><input type="time" id="apt" value="${esc(a.tm||'')}"></div>
  <div class="field"><label for="apq">What to ask (optional)</label><input type="text" id="apq" maxlength="120" placeholder="Can the brace open to 0–90°?" value="${esc(a.ask||'')}"></div>
  <button class="pri wide" type="submit">Save visit</button>${a.d?'<button type="button" class="quiet wide" data-appt-clear style="margin-top:var(--s2)">Remove visit</button>':''}</form>`);$('#vmb').dataset.who=who}
-document.addEventListener('click',e=>{if(e.target.closest('[data-tile-pick]')){tilePick();return}if(e.target.closest('[data-appt-edit]')){apptEdit();return}
+let TLP=null,TLPfired=0;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.htile');if(!t)return;const x=e.clientX,y=e.clientY;t.classList.add('hold');
+ const end=()=>{clearTimeout(TLP&&TLP.tm);t.classList.remove('hold');removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);TLP=null};
+ const mv=ev=>{if(Math.abs(ev.clientX-x)>10||Math.abs(ev.clientY-y)>10)end()};
+ TLP={tm:setTimeout(()=>{TLPfired=Date.now();end();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}tilePick()},550)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.htile'))e.preventDefault()});
+document.addEventListener('click',e=>{if(e.target.closest('.htile')&&Date.now()-TLPfired<800){e.preventDefault();e.stopPropagation();return}if(e.target.closest('[data-tile-pick]')){tilePick();return}if(e.target.closest('[data-appt-edit]')){apptEdit();return}
  const tb=e.target.closest('#vmb [data-tile]');if(tb){S.tile=tb.dataset.tile;save();closeModal();renderToday();if(S.tile==='appt'&&!apptNext())apptEdit();return}
  const w=e.target.closest('#vmb [data-appt-who]');if(w){$('#vmb').dataset.who=w.dataset.apptWho;$('#vmb').querySelectorAll('[data-appt-who]').forEach(b=>{const on=b===w;b.setAttribute('aria-selected',on)});return}
  if(e.target.closest('#vmb [data-appt-clear]')){const prev=S.appt;S.appt=null;save();closeModal();renderToday();toast('Visit removed.',()=>{S.appt=prev;save();renderToday()})}});
@@ -1996,7 +2003,7 @@ function renderHome(ci){const pre=preOpDays();['#hstats','#hsrow','#hsess'].forE
  const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],g=typeof p.goal==='function'?p.goal():p.goal;
  $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  $('#hring').innerHTML=homeRing(wkN(d));
- $('#hmsg').innerHTML=ci?`${tileHTML(p,g)}<div class="hcirow"><button type="button" class="hci" data-hci>✓ Checked in · Edit</button><button type="button" class="hci htch" data-tile-pick>Change</button></div>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in</button>`;
+ $('#hmsg').innerHTML=ci?`${tileHTML(p,g)}<div class="hcirow"><button type="button" class="hci" data-hci>✓ Checked in · Edit</button></div>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in</button>`;
  // stats: brace range while the brace limits motion, else bend; straighten; streak
  const B=braceNow(),M=romLast('op'),O=romLast('oth'),st=streak(),lim=B&&!(B[0]<=0&&B[1]>=145);
  // last reading big, goal underneath in small text (goal = other arm, else typical range). Extension uses PT notation: -10° = 10° short of straight.
@@ -2465,6 +2472,7 @@ const TOUR=[
  {v:'today',s:'#hsess',t:'Today\'s rings',b:'Close each ring by doing today\'s program and your check-in. Tap a ring to jump there.'},
  {v:'today',s:'#hstats',t:'Elbow motion',b:'Your brace setting and how far your elbow should bend this week. Tap the dial for details.'},
  {v:'today',s:'#hmsg',t:'Daily check-in',b:'Tap here once a day to rate your pain and answer a few quick questions. If something needs attention, the app tells you what to do.'},
+ {v:'today',s:'#hmsg',t:'Make this tile yours',b:'After you check in, this spot shows your next PT or surgeon visit. Press and hold it to show something else instead: your countdown to throwing, your day of the comeback, your phase, or your gains since surgery.'},
  {v:'plan',s:'#plstart',t:'Today\'s workout',b:'Tap Start workout and the app walks you through one set at a time. You go across, not down: one set of each exercise in a group, then round 2.'},
  {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it, a video, and the weight you used, which the app charts over time. Tap the circle to check it off.'},
  {s:TABSEL('program'),t:'Throwing',b:'Locked until your plan reaches throwing and your surgeon clears you. Then it guides you session by session.'},
