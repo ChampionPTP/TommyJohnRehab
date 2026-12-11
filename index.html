@@ -764,7 +764,7 @@ body.has-rest-bar .exnext{visibility:hidden}
       <span class="small muted">Your operative report or surgeon will know. It changes leg and wrist precautions.</span></div></div>
     <div class="onbt" data-step="3"><div class="onbtt">What do you play?</div><p class=onbts>Pitchers get long toss, then bullpens. Position players get their own throwing program.</p></div>
     <div data-step="3"><div class="field"><label for="ps">Your sport role</label>
-      <select id="ps"><option value="p">Pitcher (baseball)</option><option value="c">Catcher</option><option value="if">Infielder</option><option value="of">Outfielder</option><option value="o">Other sport or non-thrower</option></select>
+      <select id="ps"><option value="p">Pitcher (baseball)</option><option value="c">Catcher</option><option value="if">Infielder</option><option value="of">Outfielder</option></select>
       <span class="small muted">Picks your throwing program. Softball players: pick your position. Catchers, infielders and outfielders in baseball and softball share the same programs.</span></div><div class="field" id="iblf"><label for="ibl">Internal brace throwing program</label>
       <select id="ibl"><option value="">Not sure (6-month, the standard)</option><option value="6">6-month program</option><option value="5">5-month program</option></select>
       <span class="small muted">Ask your PT which one you're on. The 6-month program has a longer long-toss phase.</span></div><div class="field"><label for="tw">Week your surgeon plans to start throwing (optional)</label><input type="number" id="tw" min="8" max="40" inputmode="numeric" placeholder="Leave blank for the default">
@@ -2094,12 +2094,15 @@ $('#src').innerHTML=SRC.map(s=>`<li style="margin-bottom:10px">${esc(s[1])} ${s[
 
 // ---------- plan (today's exercises) ----------
 const BW=[['bw1','Band outward rotation (ER) at 0°','2×10',''],['bw2','Band inward rotation (IR) at 0°','2×10',''],['bw3','Band outward rotation (ER) at 90°','2×10',''],['bw4','Band inward rotation (IR) at 90°','2×10',''],['bw5','Band T','2×10',''],['bw6','Band Y','2×10',''],['bw7','Band I','2×10',''],['bw8','Band pec fly','2×10',''],['bw9','Band shoulder flexion','2×10','']];
-// 4-week plyo program (Anthony, Dec 11): weeks 5-8 of Champion's 8-week plyo sheet, for every surgery, the 4 weeks before throwing,
-// 3 times a week on arm care days. Each drill two-handed, then one-handed. The sheet gives no reps: 2×10 is our estimate.
-const PLD={er0:['pw_er0','Wall dribbles, arm at your side (ER at 0°)','2×10','Two hands, then one hand.'],er90:['pw_er90','Wall dribbles, arm at 90° (ER at 90°)','2×10','Two hands, then one hand.'],
- circ:['pw_circ','Wall dribble circles','2×10','Two hands, then one hand.'],rev:['pw_rev','Reverse throws (1 lb ball)','2×10',''],hk:['pw_hk','Half-kneeling throws (9 oz ball)','2×10',''],
- rock:['pw_rock','Rocker throws (9 oz ball)','2×10',''],wf:['pw_wf','Wrist flips','2×10',''],tf:['pw_tf','T flips','2×10','']};
-const PLW=[['er0','circ','wf','tf'],['er90','circ','rev','wf','tf'],['er90','circ','rev','hk','wf','tf'],['er90','circ','rev','rock','wf','tf']].map(w=>w.map(k=>PLD[k]));
+// 4-week plyo program (Anthony, Dec 11), for every surgery, the 4 weeks before throwing, 3 times a week on arm care days.
+// Week 1 chest pass, overhead dribbles, shot put; week 2 adds a 3rd set; week 3 adds two pairs; week 4 adds reverse throws and
+// rocker throws (day 1), then rocker + step-behind throws (days 2-3, 10 each = 2x10 total).
+const PLD={cp:['pw_cp','Chest pass','2×12',''],od:['pw_od','Overhead dribbles','2×12',''],sp:['pw_sp','Shot put','2×10',''],
+ d90:['pw_d90','90/90 dribbles','2×20',''],wf:['pw_wf','Wrist flips','2×20',''],sad:['pw_sad','Straight-arm wall dribbles','2×5',''],tf:['pw_tf','All-fours T-flips','2×20',''],
+ rev:['pw_rev','Reverse throws','2×10',''],rock:['pw_rock','Rocker throws (7 oz ball)','1×10',''],sb:['pw_sb','Step-behind throws','1×10','']};
+const pl3=e=>[e[0],e[1],e[2].replace(/^2×/,'3×'),e[3]];
+function plyoGrp(w,day){const P=PLD,base=w===0?[[P.cp],[P.od],[P.sp]]:[[pl3(P.cp)],[pl3(P.od)],[pl3(P.sp)]];
+ if(w>=2)base.push([P.d90,P.wf],[P.sad,P.tf]);if(w>=3){base.push([P.rev],[P.rock]);if(day>1)base.push([P.sb])}return base}
 const PRE=[['pt1','Standing turn throws with a pause','×5',''],['pt2','Step-behind throws','×5','']];
 // Champion exercise video library (exercise name -> YouTube), same exercise only
 const YT='https://www.youtube.com/watch?v=',PRO=YT+'oDVIGcaS4tc',SUP=YT+'__TSVq20QJk',ER0=YT+'mPtuBmihcYo',IR0=YT+'UKOCOpIioqU',FC=YT+'t1AgZI53wCg',LR=YT+'h_Scp2WT5_8',SLER=YT+'r2dSaAwBhK4',PT_=YT+'OJ0x1pqceog',PY=YT+'Ezax5o39heU';
@@ -2119,7 +2122,8 @@ function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/
   B.push({h:t,note:H.freq+' '+H.goal,it,grp,hep:H})};
  if(st==='early')hep('Home program');
  else{if(st!=='plyo'||due)B.push({h:'Band warm-up',note:'Before every session.',it:BW});
-  if(st==='plyo'){const pw=Math.max(0,Math.min(3,c-plyoStart()));if(due)B.push({h:'Plyometrics',note:`Week ${pw+1} of 4. Each drill two-handed, then one-handed.`,it:PLW[pw]})}
+  if(st==='plyo'){const pw=Math.max(0,Math.min(3,c-plyoStart()));if(due){const ws=addD(S.profile.sd,7*c),t=today();let day=1;for(let x=ws;x<t;x=addD(x,1))if(acDone(x))day++;
+   const grp=plyoGrp(pw,Math.min(3,day));B.push({h:'Plyometrics',note:`Week ${pw+1} of 4${pw===3?`, day ${Math.min(3,day)} of 3`:''}.`,it:grp.flat(),grp})}}
   else{B.push({h:'Pre-throw plyos',note:'Right before you throw.',it:PRE});B.push({h:'Throwing',tile:1})}
   hep('Arm care')}
  if(gr()==='gr'&&PK!=='ib'){const hm=HAM.filter(e=>c>=e[4]&&c<e[5]).map(e=>e[0]==='hsi'?[e[0],e[1],`${c-1} sets of 30 sec in each position`,e[3]]:e);if(hm.length)B.push({h:'Hamstring graft',note:'No hamstring strengthening with weights before week 6, to protect where the tendon was taken. Isometrics add one set each week.',it:hm})}
