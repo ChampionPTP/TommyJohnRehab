@@ -1,8 +1,11 @@
 // Champion movement test → Tommy John app.
 // Load in index.html (classic script):  <script src="js/champion-movement/tj-bridge.js"></script>
 //
-//   ChampMovement.openElbowTest({ surgerySide: 'L' | 'R', returnTo: '#measure' })
+//   ChampMovement.openElbowTest({ surgerySide: 'L' | 'R', returnTo: '#measure', other: { flex, ext } })
 //       Opens the elbow test (the Training app's movement test, full screen).
+//       With `other` (the other arm's last reading), only the surgical arm is
+//       measured and compared with it (Anthony, Dec 11 2026: after the very
+//       first measure, only the surgical arm).
 //       The app comes back to index.html + returnTo when the athlete is done.
 //   ChampMovement.takeElbowResult()
 //       The result saved by the last test, or null. Clears it, so call once.
@@ -19,6 +22,10 @@
     var ret = location.pathname.split('/').pop() || 'index.html';
     var url = BASE + 'elbow-test.html?surgery=' + encodeURIComponent(full(opts.surgerySide))
       + '&return=' + encodeURIComponent('../../' + ret + (opts.returnTo || '#measure'));
+    var o = opts.other;
+    if (full(opts.surgerySide) && o && isFinite(o.flex) && isFinite(o.ext)) {
+      url += '&only=1&oflex=' + encodeURIComponent(Math.round(o.flex)) + '&oext=' + encodeURIComponent(Math.round(o.ext));
+    }
     location.href = url;
   }
   function takeElbowResult() {

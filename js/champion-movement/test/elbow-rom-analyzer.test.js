@@ -111,7 +111,7 @@ test('a pause halfway down is one rep, and a small wiggle is not a rep', () => {
   assert.equal(det.count, 1);
 });
 
-test('a rep is counted only after the arm has been still at straight for 3 seconds', () => {
+test('a rep is counted only after the arm has been still at straight for the full hold', () => {
   const frames = []; let t = 0; const dt = 80;
   const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg) }); t += dt; } };
   const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
@@ -128,11 +128,11 @@ test('a rep is counted only after the arm has been still at straight for 3 secon
   assert.ok(countedAt - stoppedAt >= elbow.HOLD_MS - 700, `counted ${countedAt - stoppedAt} ms after the arm stopped`);
 });
 
-test('leaving the bend before 3 seconds does not count, and makes no sound', () => {
+test('leaving the bend after a brief pause does not count, and makes no sound', () => {
   const frames = []; let t = 0; const dt = 80;
   const hold = (deg, ms) => { for (let k = 0; k < ms / dt; k++) { frames.push({ t, lm: pose(deg) }); t += dt; } };
   const move = (a, b, ms) => { const n = ms / dt; for (let k = 1; k <= n; k++) { frames.push({ t, lm: pose(a + (b - a) * k / n) }); t += dt; } };
-  hold(5, 800); move(5, 140, 900); hold(140, 1200); move(140, 5, 900); hold(5, 4000);
+  hold(5, 800); move(5, 140, 900); hold(140, 500); move(140, 5, 900); hold(5, 4000);
   const det = elbow.createRepDetector({ side: 'left', videoAspect: ASPECT });
   const cues = [];
   for (const f of frames) { det.tick(f.lm, null, f); let c; while ((c = det.takeCue())) cues.push(c); }
@@ -168,11 +168,11 @@ const realWorld = (noise, holdMs) => test(`real-world tracking (noise ${noise}, 
   }
   assert.ok(full >= 9, `only ${full}/10 sessions counted all 3 reps`);
 });
-realWorld(0.005, 4000);
-// Build 114 (Anthony): no reps at all when the athlete counts 3 s on their
-// own, which is often a bit under 3 s, with jumpier tracking.
-realWorld(0.005, 2400);
-realWorld(0.01, 2400);
+realWorld(0.005, 3000);
+// Build 114: athletes count the hold on their own, often a bit short, and
+// tracking can be jumpy. 2 s holds since build 116 (Anthony).
+realWorld(0.005, 1500);
+realWorld(0.01, 1500);
 
 test('the saved-clip analysis measures reps after priming with the start position (page clock in minutes)', () => {
   const realPerf = globalThis.performance;

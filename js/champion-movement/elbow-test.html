@@ -34,6 +34,11 @@
     const RESULT_KEY = 'champ.movement.elbow.pending';
     const q = new URLSearchParams(location.search);
     const surgery = q.get('surgery');
+    // After the first measure the app sends the other arm's last reading:
+    // only the surgical arm is tested, and compared with that reading.
+    const oflex = Number(q.get('oflex')), oext = Number(q.get('oext'));
+    const onlySurgical = q.get('only') === '1' && (surgery === 'left' || surgery === 'right')
+      && q.get('oflex') !== null && q.get('oext') !== null && Number.isFinite(oflex) && Number.isFinite(oext);
     const back = q.get('return') || '../../index.html#measure';
     const leave = () => { location.replace(back); };
     document.getElementById('back-btn').addEventListener('click', leave);
@@ -41,6 +46,8 @@
       mountMovementTest(document.getElementById('view'), {
         testId: 'elbow_rom',
         surgerySide: surgery === 'left' || surgery === 'right' ? surgery : null,
+        onlySurgical,
+        otherArm: onlySurgical ? { flexionDeg: oflex, extensionDeg: oext } : null,
         doneLabel: 'Done',
         onResult: (result) => {
           try { localStorage.setItem(RESULT_KEY, JSON.stringify({ ...result, surgerySide: surgery || null })); }

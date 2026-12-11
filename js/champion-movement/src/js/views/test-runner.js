@@ -315,10 +315,10 @@ INSTRUCTIONS.elbow_rom = {
     'Clear the space behind you — a plain wall is best.',
     'Stand with the tested side facing the phone. Your shoulder, elbow, wrist and hip must be in frame.',
     'Let that arm hang by your side, thumb pointing forward. Keep your upper arm by your side the whole time.',
-    'Bend and straighten your arm three times. Hold at each end for 3 seconds. Your non-surgical arm goes first.',
+    'Bend and straighten your arm three times. Hold at each end for 2 seconds.',
   ],
   movement: [
-    'Keep your upper arm by your side. Hold at each end for 3 seconds.',
+    'Keep your upper arm by your side. Hold at each end for 2 seconds.',
   ],
 };
 
@@ -374,10 +374,14 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
   const isSecondary = !!secondaryTest;
   // Side order. Elbow test (Anthony, Dec 11 2026): always the non-surgical
   // arm first, when the host says which arm had surgery.
+  // After the first measure the TJ app tests only the surgical arm.
   const surgerySideCtx = globalThis.__CHAMP_MOVEMENT_CONTEXT__?.surgerySide;
-  const FIRST_SIDE = test.nonSurgicalSideFirst && (surgerySideCtx === 'left' || surgerySideCtx === 'right')
-    ? (surgerySideCtx === 'left' ? 'right' : 'left') : 'left';
-  const SECOND_SIDE = FIRST_SIDE === 'left' ? 'right' : 'left';
+  const onlySurgicalCtx = test.nonSurgicalSideFirst && globalThis.__CHAMP_MOVEMENT_CONTEXT__?.onlySurgical === true
+    && (surgerySideCtx === 'left' || surgerySideCtx === 'right');
+  const FIRST_SIDE = onlySurgicalCtx ? surgerySideCtx
+    : test.nonSurgicalSideFirst && (surgerySideCtx === 'left' || surgerySideCtx === 'right')
+      ? (surgerySideCtx === 'left' ? 'right' : 'left') : 'left';
+  const SECOND_SIDE = onlySurgicalCtx ? null : (FIRST_SIDE === 'left' ? 'right' : 'left');
   // A test line can be one string, or one per side ({ left, right }).
   const lineFor = (line, side) => (line && typeof line === 'object' ? line[side] : line);
   const timedHold = test.captureMode === 'timed_hold';
@@ -3146,6 +3150,11 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
     const ctx = (typeof globalThis !== 'undefined' && globalThis.__CHAMP_MOVEMENT_CONTEXT__) || {};
     const surgery = ctx.surgerySide === 'left' || ctx.surgerySide === 'right' ? ctx.surgerySide : null;
     const other = surgery ? (surgery === 'left' ? 'right' : 'left') : null;
+    // Surgical arm only (after the first measure): the other arm's numbers
+    // come from its last reading in the app.
+    const onlyArm = surgery && ctx.onlySurgical === true ? surgery : null;
+    const otherArm = onlyArm && ctx.otherArm && Number.isFinite(ctx.otherArm.flexionDeg) && Number.isFinite(ctx.otherArm.extensionDeg)
+      ? ctx.otherArm : null;
     const armName = side => (surgery ? (side === surgery ? 'Surgical arm' : 'Other arm') : `${SIDE_LABEL[side].replace(' side', '')} arm`);
     const sideResult = side => r?.viewAnalysis?.[side]?.side || r?.[side] || null;
     const qualityReason = reason => ({
@@ -3153,11 +3162,13 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
       arm_too_small_in_frame: 'Arm too small in the frame — move the phone closer',
     }[reason] || reason || 'Not enough clear arm landmarks');
     const val = (side, k) => {
+      if (onlyArm && side === other) return otherArm ? otherArm[k] : null;
       const res = sideResult(side);
       const v = res?.measurement?.[k] ?? res?.metrics?.[k];
       return Number.isFinite(v) ? v : null;
     };
     const complete = ['left', 'right'].every(s => Number.isFinite(val(s, 'flexionDeg')) && Number.isFinite(val(s, 'extensionDeg')));
+    const onlyArmDone = onlyArm && Number.isFinite(val(onlyArm, 'flexionDeg')) && Number.isFinite(val(onlyArm, 'extensionDeg'));
     const fmtDeg = v => (Number.isFinite(v) ? `${Math.round(v)}°` : '—');
 
     let headline, rubric, heroNum, heroLabel, tone;
@@ -3172,9 +3183,12 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
       const d = Math.abs(val('left', 'extensionDeg') - val('right', 'extensionDeg'));
       heroNum = fmtDeg(d); heroLabel = 'SIDE DIFFERENCE'; tone = 'success';
       rubric = 'Both arms measured. The side difference is in how straight each elbow gets.';
+    } else if (onlyArmDone) {
+      heroNum = `${Math.round(val(onlyArm, 'flexionDeg'))}°`; heroLabel = 'BEND'; tone = 'success';
+      rubric = 'Surgical arm measured.';
     } else {
       heroNum = '—'; heroLabel = 'NEEDS ANOTHER TRY'; tone = 'warn';
-      rubric = 'One or both arms did not have enough clear frames. Redo that arm.';
+      rubric = onlyArm ? 'Not enough clear frames of your arm. Try again.' : 'One or both arms did not have enough clear frames. Redo that arm.';
     }
     headline = 'Elbow Bend & Straighten';
 
@@ -3212,7 +3226,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
           `Most common issue: ${qualityReason(diagnostics.mostCommonRejection)}`),
       );
     };
-    const order = surgery ? [surgery, other] : ['left', 'right'];
+    const order = onlyArm ? [onlyArm] : surgery ? [surgery, other] : ['left', 'right'];
 
     viewEl.append(
       el('div', { class: 'reveal' },
