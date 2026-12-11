@@ -612,8 +612,8 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hmile .ic svg{width:20px;height:20px;fill:none;stroke:#e8b931;stroke-width:2}.hmile b{display:block;font-size:15px}.hmile span.s{font-size:13px;color:rgba(255,255,255,.6)}.hmile .chev{margin-left:auto;color:rgba(255,255,255,.5)}
 #cid:not([open]){display:none}
 /* Program remodel (Dec 2026): P1 week strip + superset cards, P2 you-are-here, P3 throwing countdown */
-#v-plan,#v-roadmap,#v-throwing{position:relative;isolation:isolate}
-#v-plan::before,#v-roadmap::before,#v-throwing::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-plan,#v-roadmap,#v-throwing,#v-progress,#v-trophy,#v-cal{position:relative;isolation:isolate}
+#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-progress::before,#v-trophy::before,#v-cal::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 #v-throwing.gold::before{background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 120% 50% at 50% 95%,rgba(232,185,49,.16),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 .wkstrip{display:flex;padding:12px 10px;margin:0}.wkc{flex:1;text-align:center}.wkc span{display:block;font-size:12px;color:rgba(255,255,255,.55)}
 .wkc i{display:grid;place-items:center;width:32px;height:32px;margin:8px auto 0;border-radius:50%;background:rgba(255,255,255,.08);font-style:normal;font-weight:700;font-size:14px;color:#fff}
@@ -631,6 +631,35 @@ body.has-rest-bar .exnext{visibility:hidden}
 .thring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.thring .u{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute)}.thring .n{font-family:var(--font-display);font-weight:800;font-size:60px;line-height:1}
 .thcdt{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:30px;margin-top:var(--s3)}.thcd p{color:rgba(255,255,255,.65);font-size:14px;line-height:1.45;margin:6px auto 0;max-width:34ch}
 .thfirst{padding:16px}.thfirst .thbig{color:#e8b931}.thplans{margin-top:10px;padding:2px 16px}.thplans>div{padding:12px 0}.thplans>div+div{border-top:1px solid rgba(255,255,255,.1)}.thplans b{display:block;font-size:15px}.thplans span{font-size:12.5px;color:rgba(255,255,255,.55)}
+/* Progress redesign (Dec 2026): lifetime hero, wins ladder, trophy case, flame week strip, calendar */
+.pgtitle{font:var(--t-title);font-size:40px;text-transform:uppercase;margin:var(--s2) 0 var(--s4);letter-spacing:.01em}.pggold{color:#e8b931}
+.pghero{padding:16px 16px 4px}.pghero .eyebrow{margin:0}.pgbig{display:flex;align-items:flex-end;gap:10px;margin-top:6px}.pgbig b{font:800 76px/.85 var(--font-display);color:#e8b931}.pgbig span{font-size:14px;color:rgba(255,255,255,.6);padding-bottom:6px;line-height:1.35}
+.pggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid rgba(255,255,255,.1)}.pggrid>div{padding:10px 0 12px;min-width:0}.pggrid>div:not(:nth-child(3n+1)){padding-left:12px;border-left:1px solid rgba(255,255,255,.1)}.pggrid>div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
+.pggrid b{display:block;font:800 26px/1.1 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pggrid span{font-size:12px;color:rgba(255,255,255,.6)}
+.pgsec{display:flex;justify-content:space-between;align-items:baseline;margin:var(--s5) 0 var(--s3);font:600 15px/1.2 var(--font);color:#fff;text-decoration:none}.pgsec span+span{font-size:13px;font-weight:500;color:rgba(255,255,255,.65)}h3.pgsec{margin-top:var(--s5)}
+.wins{display:block;color:inherit;text-decoration:none}.wins ul{list-style:none;margin:0;padding:0}
+.wins li{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;position:relative}.wins li.nx{opacity:.55}
+.wins li:not(:last-child)::after{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:#e8b931}.wins li.nx::after{background:rgba(255,255,255,.35)}
+.wi{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e8b931;position:relative;z-index:1}.wi.dim{background:var(--bg,#0a0c10);border:1.5px dashed rgba(255,255,255,.4)}
+.wgl{width:22px;height:22px;fill:none;stroke:#3b2a00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wi.dim .wgl{stroke:rgba(255,255,255,.6)}.wpr{font:800 10px/1 var(--font);color:#3b2a00}.wlv{font:800 18px/1 var(--font-display);color:#3b2a00}
+.wt{flex:1;min-width:0;padding-top:1px}.wt b{display:block;font-size:15px}.wt span{font-size:13px;color:rgba(255,255,255,.6)}.wd{font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;padding-top:3px}
+.tcrow{display:flex;align-items:center;gap:10px;padding:12px 16px}.tcrow b{font-size:15px}.tcrow span{font-size:14px;color:rgba(255,255,255,.6)}.tcrow .chev{margin-left:auto}
+.medal .m1{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.15);stroke-width:.8}.medal .m2{fill:none;stroke:rgba(255,255,255,.08);stroke-width:.6}.medal .mg{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.medal.on .m1{fill:#e8b931;stroke:#fde68a}.medal.on .m2{stroke:rgba(0,0,0,.22)}.medal.on .m3{fill:rgba(255,255,255,.35)}.medal.on .mg{stroke:#3b2a00}.medal.next .m1{stroke:#e8b931;fill:rgba(232,185,49,.06)}.medal.next .mg{stroke:#e8b931}
+.tcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px;padding:16px 6px}.tcell{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;padding:0 2px;cursor:pointer}
+.tcell b{font-size:12.5px;font-weight:600;line-height:1.2;margin-top:4px}.tcell span{font-size:11px;color:rgba(255,255,255,.6)}.tcell:not(.on):not(.can) b{color:rgba(255,255,255,.45)}.tcell.can span{color:#e8b931}
+.wkfl{padding:12px 12px 14px;margin:0}.wkfh{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.65)}.wkfh .lnk{color:var(--link,#7cb4ff)}.wkfr{display:flex;margin-top:8px}
+.wkf{flex:1;text-align:center}.wkf span{display:block;font-size:11px;color:rgba(255,255,255,.45)}.wkf i{display:grid;place-items:center;width:34px;height:34px;margin:6px auto 0;border-radius:50%;background:rgba(255,255,255,.06)}
+.wkf i svg{width:18px;height:18px;fill:#fff}.wkf.k-ok i{background:var(--action)}.wkf.k-ps i{background:rgba(148,163,184,.18)}.wkf.k-ps i svg{width:14px;height:14px;fill:#94a3b8}.wkf.k-pt i{box-shadow:inset 0 0 0 2px rgba(220,38,38,.7)}
+.wkf.now:not(.k-ok) i{box-shadow:inset 0 0 0 2px #fff}.wkf.k-pre i{background:none;border:1px dashed rgba(255,255,255,.2)}
+.calk2{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.6)}.calk2 span{display:inline-flex;align-items:center;gap:5px}.calk2 svg{width:14px;height:14px;fill:var(--action)}.calk2 span:nth-child(2) svg{fill:#94a3b8}
+.calk2 i{width:12px;height:12px;border-radius:4px;display:inline-block}.ck-pt{box-shadow:inset 0 0 0 2px rgba(220,38,38,.7)}.ck-th{background:#e8b931;border-radius:50%!important;width:7px!important;height:7px!important}
+.calm{margin-top:var(--s5)}.calmh{display:flex;justify-content:space-between;align-items:baseline}.calmh b{font-size:17px}.calmh span{font-size:12.5px;color:rgba(255,255,255,.6)}
+.calmg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}.cmh{text-align:center;font-size:11px;color:rgba(255,255,255,.4)}
+.cmd{height:40px;border-radius:12px;display:grid;place-items:center;position:relative;background:none;border:0;color:rgba(255,255,255,.4);font:500 12.5px/1 var(--font);padding:0;cursor:pointer}.cmd em{font-style:normal}
+.cmd svg{width:17px;height:17px;fill:#fff}.cmd.k-ok{background:rgba(220,38,38,.9)}.cmd.k-ps{background:rgba(148,163,184,.15)}.cmd.k-ps svg{width:14px;height:14px;fill:#94a3b8}.cmd.k-pt{box-shadow:inset 0 0 0 2px rgba(220,38,38,.7);color:#fff}
+.cmd.k-miss,.cmd.k-td{color:rgba(255,255,255,.75)}.cmd.now{box-shadow:inset 0 0 0 2px #fff;color:#fff}.cmd.k-fut,.cmd.k-pre{opacity:.5;cursor:default}.cthr{position:absolute;bottom:3px;left:50%;margin-left:-2.5px;width:5px;height:5px;border-radius:50%;background:#e8b931}
+.ddl{list-style:none;margin:0;padding:0}.ddl li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ddl b{font-size:15px}.ddl span{color:var(--mute);text-align:right}
 /* Throwing P4 */
 .thcal{padding:12px 12px 10px;cursor:pointer;margin-bottom:var(--s3)}.thcalh{font-size:13px;color:rgba(255,255,255,.65)}.thcall{font-size:13px;color:var(--link,#7cb4ff)}
 .thwk{display:flex;margin-top:8px}.thd{flex:1;text-align:center}.thd span{display:block;font-size:11px;color:rgba(255,255,255,.55)}.thd b{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.55);margin-top:4px}
@@ -690,7 +719,9 @@ body.has-rest-bar .exnext{visibility:hidden}
   </form>
 </div></section>
 
-<section id="v-progress" class="band" hidden><div class="wrap"><p class="eyebrow" id="progeye"></p><div class="gtitle" style="font:var(--t-title);font-size:40px;text-transform:uppercase;margin:var(--s2) 0 var(--s5)">Progress</div><div id="progbody"></div></div></section>
+<section id="v-progress" class="band" hidden><div class="wrap"><p class="eyebrow" id="progeye"></p><div class="gtitle pgtitle">Progress</div><div id="progbody"></div></div></section>
+<section id="v-trophy" class="band" hidden><div class="wrap"><p class="eyebrow pggold" id="tropeye"></p><div class="gtitle pgtitle">Trophy case</div><div id="tropbody"></div></div></section>
+<section id="v-cal" class="band" hidden><div class="wrap"><p class="eyebrow" id="caleye"></p><div class="gtitle pgtitle">Calendar</div><div id="calbody"></div></div></section>
 <section id="v-today" class="band" hidden><div class="wrap">
   <p class="eyebrow tdate" id="tdate"></p><h2 class="greet" id="greet">Today</h2>
   <div class="card recap" id="recap" hidden></div>
@@ -1999,11 +2030,36 @@ const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap
 const lockMsg=()=>`You're in week ${weekOf(daysPost())}. Throwing starts around week ${itStart()} on your plan, and only once your surgeon clears you.`;
 function thTile(){const keys=progKeys(),k=keys.join('+'),F=flatS(keys);S.tp=S.tp||{};const ix=Math.min(S.tp[k]||0,F.length-1),c=F[ix];
  return `<section class="blk"><h3 class="blkh">Throwing</h3><ul class="mlist" style="margin-top:var(--s3)"><li><a href="#throwing"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2 2 2.8 4.2 2.8 6.5s-.8 4.5-2.8 6.5M17.5 5.5c-2 2-2.8 4.2-2.8 6.5s.8 4.5 2.8 6.5"/></svg></span><span class="mt"><b>Next session: ${esc(c.ph)}${c.wk?' · '+esc(c.wk):''}</b><span>Throwing days only, never two days in a row</span></span><span class="chev" aria-hidden="true">›</span></a></li></ul></section>`}
-function wkDays(){const box=$('#wkdays');if(!box)return;const t=today(),mon=monOf(t),st=stage(),nm=st==='early'?'Home program':'Arm care';
- box.innerHTML=`<div class="hgl wkstrip">${[...Array(7)].map((_,i)=>{const d=addD(mon,i),ok=dayOK(d),pre=d<S.profile.sd,past=d<t,td=d===t,thr=S.thlog.some(l=>l.date===d);
-  return `<div class="wkc${td?' now':''}${ok?' ok':''}${pre?' pre':''}" title="${esc((pre?'Before surgery':nm)+(thr?' · throwing':''))}"><span>${'MTWTFSS'[i]}</span><i>${ok?'✓':td?'•':''}</i></div>`}).join('')}</div>`;
+const SHIELD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z"/></svg>';
+// What a day looks like on the streak calendars: ok (counted), ps (rest-day pass), pt (part done), miss, td (today, not done yet), pre (before surgery), fut
+function dayKind(d,pass){const A=S.act||{},t=today();if(d>t)return 'fut';if(d<S.profile.sd)return 'pre';if(dayOK(d))return 'ok';if(d===t)return A[d]?'pt':'td';
+ if(pass&&pass.includes(d))return 'ps';const ds=[...Array(7)].map((_,i)=>addD(monOf(d),i)).filter(x=>x<t&&x>=S.profile.sd);if(ds.length>1&&ds.filter(x=>!dayOK(x)).length===1)return 'ps';return A[d]?'pt':'miss'}
+function dayIc(k,d){return k==='ok'?FLAME:k==='ps'?SHIELD:`<em>${parseD(d).getDate()}</em>`}
+function wkDays(){const box=$('#wkdays');if(!box)return;const t=today(),mon=monOf(t),P=streak().pass;
+ box.innerHTML=`<a class="hgl wkfl" href="#cal" aria-label="This week. Open your calendar"><div class="wkfh"><span>This week</span><span class="lnk">Calendar ›</span></div><div class="wkfr">${[...Array(7)].map((_,i)=>{const d=addD(mon,i),k=dayKind(d,P);
+  return `<div class="wkf k-${k}${d===t?' now':''}"><span>${'MTWTFSS'[i]}</span><i>${k==='ok'?FLAME:k==='ps'?SHIELD:''}</i></div>`}).join('')}</div></a>`;
  {const n=[...Array(7)].filter((_,i)=>dayOK(addD(mon,i))).length,sofar=[...Array(7)].filter((_,i)=>{const d=addD(mon,i);return d<=t&&d>=S.profile.sd}).length;
   $('#plwk').innerHTML=`<span>Today · ${parseD(t).toLocaleDateString('en-US',{weekday:'long'})}</span><span>${n} of ${sofar} day${sofar===1?'':'s'} this week</span>`}}
+// Calendar: every month back to surgery day, newest on top (opened from the week strip on Program)
+function renderCal(){if(!S.profile)return;const t=today(),st=streak(),P=st.pass,sd=S.profile.sd,start=[sd,S.t0].filter(Boolean).sort()[0];
+ $('#caleye').textContent=`Week ${weekOf(daysPost())} · ${st.n} day streak`;const thr=new Set((S.thlog||[]).map(l=>l.date));
+ let html='',y=parseD(t).getFullYear(),m=parseD(t).getMonth();const sy=parseD(start).getFullYear(),sm=parseD(start).getMonth();
+ while(y>sy||(y===sy&&m>=sm)){const first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7,ds=[...Array(nd)].map((_,i)=>dstr(new Date(y,m,i+1)));
+  const live=ds.filter(d=>d<=t&&d>=sd),ok=live.filter(dayOK).length;
+  let pw=0;for(let mo=monOf(ds[0]);mo<=ds[nd-1];mo=addD(mo,7)){const su=addD(mo,6);if(su<t&&su.slice(0,7)===ds[0].slice(0,7)&&[...Array(7)].filter((_,i)=>dayOK(addD(mo,i))).length>=6)pw++}
+  html+=`<section class="calm"><div class="calmh"><b>${first.toLocaleDateString('en-US',{month:'long'})}${y!==parseD(t).getFullYear()?' '+y:''}</b><span>${live.length?`${ok} of ${live.length} days${pw?` · ${pw} perfect week${pw>1?'s':''}`:''}`:''}</span></div>
+  <div class="calmg">${'MTWTFSS'.split('').map(x=>`<span class="cmh">${x}</span>`).join('')}${'<span></span>'.repeat(lead)}${ds.map(d=>{const k=dayKind(d,P),can=d<=t&&d>=sd;return `<button type="button" class="cmd k-${k}${d===t?' now':''}" ${can?`data-day="${d}"`:'disabled'} aria-label="${esc(fmtD(d))}">${dayIc(k,d)}${thr.has(d)?'<i class="cthr"></i>':''}</button>`}).join('')}</div></section>`;
+  if(--m<0){m=11;y--}}
+ $('#calbody').innerHTML=`<div class="calk2"><span>${FLAME} Done</span><span>${SHIELD} Rest-day pass</span><span><i class="ck-pt"></i> Part done</span>${thr.size?'<span><i class="ck-th"></i> Throwing</span>':''}</div>${html}<p class="small muted" style="margin-top:var(--s4)">Surgery day · ${esc(fmtD(sd))}</p>`}
+function dayDetail(d){const ci=S.ci.find(c=>c.date===d),A=(S.act||{})[d]||0,X=exAll(),sets=Object.entries((S.sets||{})[d]||{}).reduce((n,[id,v])=>n+(v>=99?nSets((X[id]||[])[2]||'1'):(+v||0)),0),hep=(S.hep||{})[d]||0;
+ const prs=Object.values(S.pr||{}).filter(p=>p.d===d),rom=(S.rom||[]).find(r=>r.d===d&&r.arm==='op'),th=(S.thlog||[]).filter(l=>l.date===d),bd=BADGES.filter(b=>(S.badges||{})[b.id]===d);
+ const R=[['Check-in',ci?`Pain ${ci.pain}/10`:A&1?'Done':'Not saved']];
+ R.push(['Program',sets?`${sets} set${sets===1?'':'s'} done`:hep?`${hep} session${hep===1?'':'s'}`:A&2?'Done':'Not logged']);
+ prs.forEach(p=>R.push(['New PR',`${lb(p.w)} ${p.n}`]));if(rom)R.push(['Elbow test',`${Math.round(rom.flex)}° / ${Math.round(rom.ext)>0?'−':'+'}${Math.abs(Math.round(rom.ext))}°`]);
+ if(th.length)R.push(['Throwing',th.map(l=>l.n?l.n+' throws':'Session logged').join(', ')]);bd.forEach(b=>R.push(['Badge',b.n]));
+ const k=dayKind(d,streak().pass),dp=Math.round((parseD(d)-parseD(S.profile.sd))/864e5);
+ openModal(parseD(d).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),`<p class="small muted" style="margin:0 0 var(--s3)">${k==='ok'?'Counted toward your streak':k==='ps'?'Covered by your rest-day pass':'Day '+dp+' after surgery'} · Week ${weekOf(dp)}</p><ul class="ddl">${R.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`,1)}
+$('#calbody').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)dayDetail(b.dataset.day)});
 function renderPlan(){if(!S.profile)return;const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=today(),done=S.checks[t]||{},st=stage();EXR={};
  $('#pleye').textContent=`Week ${w} · Phase ${pi+1}: ${p.n}`;{const B0=buildBlocks().filter(b=>!b.tile),hb=B0.find(b=>b.hep);$('#pltitle').textContent=hb?hb.h.replace(/:.*/,''):B0[0]?B0[0].h:'Rest day'}$('#plgoal').textContent=p.goal;
  const exLi=(b,e,i)=>{EXR[e[0]]=e;const dn=!!done[e[0]],lab=exLabel(b,e[0])||String(i+1);return `<li class="exi${dn?' done':''}"><button type="button" class="exc" data-ex="${e[0]}" data-lab="${lab}" aria-pressed="${dn}" aria-label="Done: ${esc(e[1])}">${dn?'✓':lab}</button><button type="button" class="exb" data-v="${e[0]}"><span class="exn">${esc(e[1])}</span><span class="exs">${esc(e[2])}</span></button><span class="chev" aria-hidden="true">›</span></li>`};
@@ -2049,7 +2105,7 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
  $('#exgo').textContent=allDone?'Back to today\'s plan':nx?'Next':'Finish';$('#exprev').hidden=EXI===0;
  if(JUST&&JUST.id===x.id){const d=$('#exbody').querySelectorAll('.setdots span');d[JUST.k]&&d[JUST.k].classList.add('jf');d[x.set-1]&&d[x.set-1].classList.add('jn')}JUST=null;
  if(anim){const w=$('#exbody');w.classList.remove('nav-push','nav-pop');void w.offsetWidth;w.classList.add(anim)}}
-function exMark(id,n){const t=today();S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};S.sets[t][id]=n;S.checks[t]=S.checks[t]||{};const x=EXS.find(q=>q.id===id);S.checks[t][id]=!!x&&n>=x.sets;
+function exMark(id,n){const t=today();S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};{const pv=S.sets[t][id]||0;if(n>pv&&n<99)setsAdd(n-pv)}S.sets[t][id]=n;S.checks[t]=S.checks[t]||{};const x=EXS.find(q=>q.id===id);S.checks[t][id]=!!x&&n>=x.sets;
  for(const k of Object.keys(S.sets).sort().slice(0,-14))delete S.sets[k]}
 $('#exgo').addEventListener('click',()=>{const x=EXS[EXI];if(!x||EXBUSY)return;if(!EXS.some(stepOpen)){location.hash='plan';return}
  wtCommit(x);exMark(x.id,Math.max(setsDone(x.id),x.set));const ni=EXS.findIndex((q,i)=>i>EXI&&stepOpen(q)),fi=ni<0?EXS.findIndex(stepOpen):ni;
@@ -2304,7 +2360,7 @@ async function cSubmit(e){if(e.target.id==='cform')return cPost(e);const f=e.tar
 
 // ---------- events ----------
 $('#plblocks').addEventListener('click',e=>{const c=e.target.closest('.exc');if(c){const id=c.dataset.ex,t=today();S.checks[t]=S.checks[t]||{};const v=!S.checks[t][id];S.checks[t][id]=v;
- const keys=Object.keys(S.checks).sort();while(keys.length>60)delete S.checks[keys.shift()];save();const li=c.closest('li');li.classList.toggle('done',v);c.setAttribute('aria-pressed',v);c.textContent=v?'✓':c.dataset.lab;S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};S.sets[t][id]=v?99:0;plProg();plStart();return}
+ const keys=Object.keys(S.checks).sort();while(keys.length>60)delete S.checks[keys.shift()];save();const li=c.closest('li');li.classList.toggle('done',v);c.setAttribute('aria-pressed',v);c.textContent=v?'✓':c.dataset.lab;S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};if(v&&!S.sets[t][id])setsAdd(nSets((exAll()[id]||[])[2]||'1'));S.sets[t][id]=v?99:0;plProg();plStart();return}
  const b=e.target.closest('.exb');if(b)openEx(b.dataset.v)});
 $('#plstart').addEventListener('click',()=>{if(!S.exIntro){howModal(true);return}openEx()});
 $('#cbox').addEventListener('click',cClick);$('#cbox').addEventListener('submit',cSubmit);
@@ -2397,7 +2453,7 @@ const BADGES=[
  {id:'pen1',n:'First bullpen',d:'Threw your first bullpen.',g:'mound',claim:1,from:()=>!!PH.find(p=>p.k==='pen'&&daysPost()/7>=p.w[0]),ask:'Did you throw your first bullpen?',only:()=>!!PH.find(p=>p.k==='pen')},
  {id:'game1',n:'First game',d:'Back in a game.',g:'trophy',claim:1,from:()=>!!PH.find(p=>p.k==='rts'&&daysPost()/7>=p.w[0]-4),ask:'Did you play in your first game back?'}];
 const GLY={check:'<path d="m8 12.5 3 3 5-6"/>',flame:'<path d="M12 6.5c.4 2 3 3.5 3.5 6 .5 2.7-1.3 5-3.5 5s-4-1.8-3.5-4.3c.3-1.2 1-1.9 1.5-2.6.2 1 .6 1.6 1.2 1.9-.4-2.2.2-4.2.8-6z"/>',lock:'<rect x="8" y="11" width="8" height="6" rx="1.2"/><path d="M10 11V9.5a2 2 0 0 1 3.9-.6"/>',arm:'<path d="M6.5 13h11M15 10.5l2.5 2.5-2.5 2.5"/>',bell:'<path d="M7 12h10M8.5 9.5v5M15.5 9.5v5M6.5 10.5v3M17.5 10.5v3"/>',star:'<path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.8 8.9 16.5l.7-3.5L7 10.6l3.5-.4z"/>',ball:'<circle cx="12" cy="12" r="4.8"/><path d="M9.2 8.2c1 1.1 1 6.5 0 7.6M14.8 8.2c-1 1.1-1 6.5 0 7.6"/>',mound:'<path d="M5.5 16.5c2-3 4.2-4.5 6.5-4.5s4.5 1.5 6.5 4.5"/><circle cx="12" cy="8.5" r="1.6"/>',trophy:'<path d="M9 7.5h6v3a3 3 0 0 1-6 0zM12 13.5v2.5M9.5 16.5h5M9 8.5H7.5a1.5 1.5 0 0 0 1.7 2M15 8.5h1.5a1.5 1.5 0 0 1-1.7 2"/>'};
-function badgeSVG(b,on,sz){sz=sz||56;return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true" class="bdg${on?' on':''}"><circle cx="12" cy="12" r="10.5" class="bdr"/><circle cx="12" cy="12" r="8.6" class="bdi"/><g class="bdg-g">${GLY[b.g]||''}</g></svg>`}
+function badgeSVG(b,on,sz){return MEDAL(b.g,on?'on':'off',sz||56)}
 const bOn=id=>!!(S.badges||{})[id];
 function badgeAuto(){const s=streak(),wk=daysPost()/7,got=[];S.badges=S.badges||{};const give=id=>{if(!S.badges[id]){S.badges[id]=today();got.push(id)}};
  if(S.ci.length)give('ci1');if(s.best>=7)give('s7');if(s.best>=30)give('s30');
@@ -2439,25 +2495,57 @@ function recapHTML(w,dis){const tr=w.pa==null?'No check-ins':w.pq==null?`Average
  <div class="rcg"><div><b>${w.ok}</b><span>streak days</span></div><div><b>${w.pg}/${w.days}</b><span>program days</span></div><div><b>${w.ci}/${w.days}</b><span>check-ins</span></div><div><b class="${up?'cau':''}">${esc(tr)}</b><span>pain</span></div></div>${w.pr?`<p class="small">${w.pr} new weight PR${w.pr>1?'s':''} this week.</p>`:''}${up?`<p class="small cau">Pain went up this week. Mention it to your PT.</p>`:''}</div>`}
 function renderRecap(){const box=$('#recap');if(!box)return;const d=new Date().getDay(),t=today();let mon=null;if(d===0)mon=monOf(t);else if(d===1)mon=addD(monOf(t),-7);
  if(!mon||(S.rcs||{})[mon]||!S.profile||daysPost()<3){box.hidden=true;return}box.hidden=false;box.innerHTML=`<h3>Your week</h3>`+recapHTML(weekStats(mon),1)}
-// Progress screen (opened from the streak pill or the profile menu)
-function renderProgress(){$('#progeye').textContent=S.profile?'Week '+weekOf(daysPost()):'';const s=streak(),t=today(),A=S.act||{},m=nextMark();
- const start=addD(monOf(t),-28),cells=[...Array(35)].map((_,i)=>{const d=addD(start,i),fut=d>t,ps=s.pass.includes(d),ok=dayOK(d),part=!ok&&A[d];return `<span class="cal${fut?' fut':ok?' ok':ps?' ps':part?' pt':''}${d===t?' td':''}" title="${esc(fmtD(d))}">${ps?'<svg viewBox="0 0 24 24"><path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z"/></svg>':parseD(d).getDate()}</span>`}).join('');
- const vis=BADGES.filter(b=>!b.only||b.only()),earned=vis.filter(b=>bOn(b.id)).length;
- $('#progbody').innerHTML=`<div class="card stk"><div class="stkhd">${FLAME}<div><b>${s.n}</b><span>day streak</span></div><div class="stkbest"><b>${s.best}</b><span>best</span></div></div>
- <p class="small muted" style="margin:var(--s2) 0 var(--s4)">A day counts when you check in and do your program. ${s.today?'Today is done.':'Today isn\'t done yet.'} You get one rest-day pass each week, so one missed day won't break your streak.${s.passWeek?' This week\'s pass is used.':''}</p>
- <div class="calh">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div>
- <div class="calk small muted"><span><i class="cal ok"></i> Done</span><span><i class="cal pt"></i> Part done</span><span><i class="cal ps"></i> Rest-day pass</span></div></div>
- ${m?`<div class="card cdc"><div id="cdring2"></div><div><p class="eyebrow">Next big moment</p><b class="t-heading">${esc(m.l)}</b><p class="small muted" style="margin:var(--s1) 0 0">Week ${m.w}. Your surgeon and PT decide the exact day.</p></div></div>`:''}
- <h3 class="sech">Badges <span class="muted small">${earned} of ${vis.length}</span></h3><div class="bgrid">${vis.map(b=>{const on=bOn(b.id),can=!on&&b.claim&&b.from();return `<button type="button" class="bcell${on?' on':''}${can?' can':''}" data-badge="${b.id}">${badgeSVG(b,on,52)}<b>${esc(b.n)}</b><span>${on?esc(fmtD(S.badges[b.id])):can?'Tap when it happens':'Locked'}</span></button>`}).join('')}</div>
- <h3 class="sech">Personal records</h3>${Object.keys(S.pr||{}).length?`<ul class="mlist">${Object.values(S.pr).sort((a,b)=>b.d.localeCompare(a.d)).map(p=>`<li><div class="prr"><span class="prb">PR</span><span class="mt"><b>${esc(p.n)}</b><span>${esc(fmtD(p.d))}</span></span><b>${esc(lb(p.w))}</b></div></li>`).join('')}</ul>`:`<p class="small muted">Log weights in your exercises. When you beat your best, it shows up here.</p>`}
- <h3 class="sech">Weekly recaps</h3>${[0,1,2,3].map(i=>addD(monOf(t),-7*i)).filter(mon=>addD(mon,6)>=S.profile.sd).map(mon=>`<div class="card" style="margin-bottom:var(--s3)">${recapHTML(weekStats(mon))}</div>`).join('')}`;
- const c2=$('#cdring2');if(c2&&$('#cdring')){renderCountdown();const sv=$('#cdring svg');c2.innerHTML=sv?sv.outerHTML:''}}
+// Progress screen: lifetime stats hero, wins ladder, trophy case (Dec 2026 redesign)
+const dDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+function exAll(){const m={};PH.forEach(p=>(p.e||[]).forEach(e=>{if(!m[e[0]])m[e[0]]=e}));try{buildBlocks().forEach(b=>(b.it||[]).forEach(e=>{if(!m[e[0]])m[e[0]]=e}))}catch(e){}return m}
+const repsOf=e=>{const m=e&&/\d+\s*[x×]\s*(\d+)/i.exec(String(e[2]));return m?+m[1]:10};
+// Lifetime set counter (S.sets only keeps 14 days). Only ever adds.
+function setsAdd(n){if(!(n>0))return;setsSeed();S.setsT=(S.setsT||0)+n}
+function setsSeed(){if(S.setsT!=null)return;let n=0;const X=exAll();Object.values(S.sets||{}).forEach(day=>Object.entries(day||{}).forEach(([id,v])=>{n+=v>=99?nSets((X[id]||[])[2]||'1'):(+v||0)}));S.setsT=n}
+function lifeStats(){const A=S.act||{},ks=Object.keys(A).sort(),t=today();setsSeed();
+ if(!S.t0)S.t0=[ks[0],t].filter(Boolean).sort()[0];const t0=[S.t0,ks[0]].filter(Boolean).sort()[0]||t,days=dDiff(t0,t)+1;
+ const ci=ks.filter(d=>A[d]&1).length,rehab=ks.filter(d=>A[d]&2).length,best=Math.max(S.best||0,streak().n);
+ // perfect week = a finished Mon-Sun week with every day counted (the weekly rest-day pass covers one day)
+ let pw=0;for(let m=monOf(t0);addD(m,6)<t;m=addD(m,7)){const n=[...Array(7)].filter((_,i)=>dayOK(addD(m,i))).length;if(n>=6)pw++}
+ const X=exAll();let lbs=0;Object.entries(S.wt||{}).forEach(([id,h])=>{const r=repsOf(X[id]);Object.values(h||{}).forEach(a=>(a||[]).forEach(v=>{lbs+=(+v||0)*r}))});
+ const R=(S.rom||[]).filter(r=>r.arm==='op').sort((x,y)=>x.d.localeCompare(y.d)),f=R[0],l=R[R.length-1],mo=R.length>1?Math.round((l.flex-l.ext)-(f.flex-f.ext)):null;
+ return{t0,days,ci,rehab,best,sets:S.setsT||0,pw,lbs:Math.round(lbs),mo}}
+const nf=n=>Number(n).toLocaleString('en-US');
+function winsList(){const W=[],sd=S.profile.sd,t=today(),wk=daysPost()/7;
+ Object.entries(S.badges||{}).forEach(([id,d])=>{const b=BADGES.find(x=>x.id===id);if(!b)return;
+  if(b.ph){const i=PH.findIndex(p=>p.k===b.ph);if(i>=0){const pd=addD(sd,PH[i].w[0]*7);W.push({d:pd<=t?pd:d,g:'lvl',n:i+1,t:`Level up: ${PH[i].n}`,s:`Phase ${i+1}`})}return}
+  W.push({d,g:b.g,t:id==='brace'?'Brace unlocked':'Badge: '+b.n,s:b.d})});
+ Object.values(S.pr||{}).forEach(p=>W.push({d:p.d,g:'pr',t:`${lb(p.w)} ${p.n}`,s:'New personal record'}));
+ W.push({d:sd,g:'surg',t:'Surgery day',s:'Day 0. The start of the comeback.'});
+ W.sort((a,b)=>b.d.localeCompare(a.d));return W}
+function nextWins(){const N=[],wk=daysPost()/7,best=Math.max(S.best||0,streak().n);
+ const i=PH.findIndex(p=>p.w[0]>wk);if(i>0){const w=PH[i].w[0],left=Math.ceil(w-wk);N.push({g:'star',t:`Phase ${i+1}: ${PH[i].n}`,s:`Unlocks week ${w+1} · in ${left} week${left===1?'':'s'}`})}
+ const sb=best<7&&!bOn('s7')?['s7',7]:best<30&&!bOn('s30')?['s30',30]:null;if(sb)N.push({g:'flame',t:BADGES.find(b=>b.id===sb[0]).n,s:`${sb[1]-best} more day${sb[1]-best===1?'':'s'}`});
+ const c=BADGES.find(b=>b.claim&&!bOn(b.id)&&(!b.only||b.only())&&b.from());if(c&&N.length<2)N.push({g:c.g,t:c.n,s:'Tap when it happens',id:c.id});return N.slice(0,2)}
+const MEDAL=(g,st,sz)=>{sz=sz||56;const on=st==='on',nx=st==='next';return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true" class="medal ${st||'off'}"><circle cx="12" cy="12" r="10.6" class="m1"${nx?' stroke-dasharray="1.6 1.2"':''}/>${on?'<ellipse cx="9" cy="7.5" rx="5" ry="3.2" class="m3" transform="rotate(-25 9 7.5)"/>':''}<circle cx="12" cy="12" r="8.4" class="m2"/><g class="mg">${GLY[g]||''}</g></svg>`};
+function winIcon(w,dim){if(w.g==='pr')return '<b class="wpr">PR</b>';if(w.g==='lvl')return `<b class="wlv">${w.n}</b>`;if(w.g==='surg')return `<svg viewBox="0 0 24 24" class="wgl"><path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.8 8.9 16.5l.7-3.5L7 10.6l3.5-.4z"/></svg>`;return `<svg viewBox="0 0 24 24" class="wgl">${GLY[w.g]||''}</svg>`}
+function renderProgress(){if(!S.profile)return;$('#progeye').textContent='Week '+weekOf(daysPost())+' · Day '+daysPost();const L=lifeStats(),t=today();
+ const cells=[[L.mo==null?'–':(L.mo>=0?'+':'−')+Math.abs(L.mo)+'°','motion back'],[nf(L.rehab),'days of rehab'],[nf(L.best),'longest streak'],[nf(L.sets),'sets'],[nf(L.pw),'perfect weeks'],[L.lbs?nf(L.lbs)+' lb':'0 lb','lifted']];
+ const hero=`<div class="hgl pghero"><p class="eyebrow pggold">Since you started · ${esc(fmtD(L.t0))}</p><div class="pgbig"><b>${nf(L.ci)}</b><span>check-ins<br>out of ${nf(L.days)} day${L.days===1?'':'s'}</span></div><div class="pggrid">${cells.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></div>`;
+ const N=nextWins(),W=winsList(),vis=BADGES.filter(b=>!b.only||b.only()),earned=vis.filter(b=>bOn(b.id)).length;
+ const row=(w,dim)=>`<li class="${dim?'nx':''}"><span class="wi${dim?' dim':''}">${dim?`<svg viewBox="0 0 24 24" class="wgl">${GLY[w.g]||''}</svg>`:winIcon(w)}</span><span class="wt"><b>${esc(w.t)}</b><span>${esc(w.s)}</span></span><span class="wd">${dim?'Next':esc(fmtD(w.d))}</span></li>`;
+ $('#progbody').innerHTML=hero+`<a class="pgsec" href="#trophy"><span>Your wins</span><span>Trophy case ›</span></a>
+ <a class="wins" href="#trophy" aria-label="Your wins. Open the trophy case"><ul>${N.map(w=>row(w,1)).join('')}${W.slice(0,4).map(w=>row(w)).join('')}</ul></a>
+ <a class="hgl tcrow" href="#trophy">${MEDAL('trophy','on',28)}<b>Trophy case</b><span>${earned} of ${vis.length} earned</span><span class="chev" aria-hidden="true">›</span></a>
+ <div id="pgend"></div>`}
+// Trophy case: every badge, grouped
+const TGROUPS=[['Streaks',['ci1','s7','s30']],['Milestones',['brace','pr1','ext']],['Phases',['ph_rest','ph_str','ph_adv']],['Throwing',['plyo','thr1','pen1','game1']]];
+function renderTrophy(){if(!S.profile)return;const vis=BADGES.filter(b=>!b.only||b.only());$('#tropeye').textContent=`${vis.filter(b=>bOn(b.id)).length} of ${vis.length} earned`;const best=Math.max(S.best||0,streak().n),wk=daysPost()/7;
+ const sub=b=>{if(bOn(b.id))return fmtD(S.badges[b.id]);if(b.claim&&b.from())return 'Tap when it happens';if(b.id==='s7'||b.id==='s30'){const n=(b.id==='s7'?7:30)-best;return n>0?`${n} day${n===1?'':'s'} to go`:''}
+  if(b.ph){const p=PH.find(x=>x.k===b.ph);return p?'Week '+(p.w[0]+1):''}if(b.id==='thr1'){const p=PH.find(x=>x.k==='rtt');return p?'Week '+(p.w[0]+1):''}return ''};
+ $('#tropbody').innerHTML=TGROUPS.map(([h,ids])=>{const bs=ids.map(id=>vis.find(b=>b.id===id)).filter(Boolean);if(!bs.length)return '';
+  return `<h3 class="pgsec">${h}</h3><div class="hgl tcase">${bs.map(b=>{const on=bOn(b.id),can=!on&&b.claim&&b.from();return `<button type="button" class="tcell${on?' on':can?' can':''}" data-badge="${b.id}">${MEDAL(b.g,on?'on':can?'next':'off',58)}<b>${esc(b.n)}</b><span>${esc(sub(b))}</span></button>`}).join('')}</div>`}).join('')}
 
 $('#recap').addEventListener('click',e=>{if(!e.target.closest('[data-rcx]'))return;const w=new Date().getDay()===0?monOf(today()):addD(monOf(today()),-7);S.rcs=S.rcs||{};S.rcs[w]=1;save();renderRecap()});
 $('#tbstreak').addEventListener('click',()=>location.hash='progress');
-$('#progbody').addEventListener('click',async e=>{const b=e.target.closest('[data-badge]');if(!b)return;const B=BADGES.find(x=>x.id===b.dataset.badge);
+$('#tropbody').addEventListener('click',async e=>{const b=e.target.closest('[data-badge]');if(!b)return;const B=BADGES.find(x=>x.id===b.dataset.badge);
  if(bOn(B.id)){CQ.push({html:`<p class="eyebrow">Earned ${esc(fmtD(S.badges[B.id]))}</p>${badgeSVG(B,1,112)}<h2>${esc(B.n)}</h2><p class="muted">${esc(B.d)}</p>`,ok:'Close',share:`🏅 Milestone: ${B.n}.`});celebrate();return}
- if(B.claim&&B.from()){if(!await ask({title:B.n,body:B.ask,ok:'Yes, add the badge',cancel:'Not yet',danger:false}))return;S.badges=S.badges||{};S.badges[B.id]=today();save();renderProgress();celeBadge(B.id);celebrate();return}
+ if(B.claim&&B.from()){if(!await ask({title:B.n,body:B.ask,ok:'Yes, add the badge',cancel:'Not yet',danger:false}))return;S.badges=S.badges||{};S.badges[B.id]=today();save();renderTrophy();celeBadge(B.id);celebrate();return}
  toast(B.claim?'This unlocks later in your rehab.':'Keep going. This one comes on its own.')});
 
 // ===== Elbow motion measurement with the camera =====
@@ -2627,8 +2715,8 @@ function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REP
  burst($('.msres'),16);setTimeout(gameCheck,600)}
 
 
-const VIEWS=['measure','progress','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
-const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow'};
+const VIEWS=['measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
+const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
 const GROUPS={program:['roadmap','plan','throwing'],elbow:['measure','brace'],team:['community','expert']},
  GTITLE={program:'Your program',elbow:'Measure',team:'Team'},GTAB={program:'Program',elbow:'Measure',team:'Team'},
  SEGL={roadmap:'Journey',plan:'This week',throwing:'Throwing',measure:'Camera test',brace:'Brace',community:'Community',expert:'Ask an expert'},
@@ -2686,7 +2774,7 @@ function route(){let v=location.hash.slice(1);if(GROUPS[v]){v=LASTSEG[v];history
  const anim=navTrack(v),useAnim=NAVANIM==='none'?'':anim;NAVANIM='';
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=GRPOF(v)?GTAB[GRPOF(v)]:TITLES[v];segHead($('#v-'+v),v);$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(GRPOF(v)||v)));
  useProto();if(S.profile){$('#nm').value=S.profile.nm||'';$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'?'if':S.profile.ps;$('#side').value=S.profile.side||''}else $('#sd').max=today();syncIbl();
- if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();renderPill(v==='today');xBadge()}
+ if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();if(v==='trophy')renderTrophy();if(v==='cal')renderCal();renderPill(v==='today');xBadge()}
 window.TJ_ACCOUNT_IN_APP=true;
 addEventListener('hashchange',()=>{route();placePill()});route();tourSoon();
 // Tab bar: the gliding capsule and hold-and-slide (from the Champion Training app's js/components/tab-scrub.js).
