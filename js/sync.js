@@ -57,13 +57,13 @@
   // ---- account sheet -----------------------------------------------------------
   // Uses the app's design tokens (index.html :root) with fallbacks, so the sheet matches the style guide.
   var css = '#tjacc{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);font-family:var(--font,Inter,-apple-system,sans-serif)}' +
-    '#tjacc.on{display:flex}#tjacc .s{width:100%;max-width:440px;background:var(--card,#14181f);color:var(--ink,#f0f2f5);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:20px 20px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.5)}' +
+    '#tjacc.on{display:flex}#tjacc .s{width:100%;max-width:440px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card,#14181f);color:var(--ink,#f0f2f5);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:20px 20px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.5)}' +
     '@media(min-width:700px){#tjacc{align-items:center}#tjacc .s{border-radius:20px}}' +
     '#tjacc h2{font:700 22px/1.15 "Barlow Condensed",Inter,sans-serif;letter-spacing:.01em;margin:0 0 8px}#tjacc p{margin:0 0 16px;color:var(--mute,#9aa3b2);font-size:14px;line-height:1.45}#tjacc p b{color:var(--ink,#f0f2f5)}' +
     '#tjacc input{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.08));background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5);font-size:16px}' +
     '#tjacc button{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;font:600 16px/1.2 var(--font,Inter,sans-serif);margin:0 0 8px;cursor:pointer}' +
     '#tjacc .p{background:var(--action,#dc2626);color:#fff}#tjacc .g{background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5)}#tjacc .l{background:none;color:var(--mute,#9aa3b2)}#tjacc .d{background:none;color:var(--danger,#f87171);margin-top:8px}' +
-    '#tjacc .e{color:var(--danger,#f87171);font-size:14px;min-height:20px;margin:0 0 8px}' +
+    '#tjacc .e{color:var(--danger,#f87171);font-size:14px;min-height:20px;margin:0 0 8px}#tjacc .e.ok{color:var(--mute,#9aa3b2)}#tjacc button:disabled{opacity:.55;cursor:default}' +
 '#tjpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:60;display:none;padding:9px 16px;border-radius:999px;border:1px solid #2a303b;background:rgba(20,24,31,.92);color:#e8e9ec;font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}';
   var el, pill;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -76,6 +76,16 @@
     pill.addEventListener('click', open);
     document.body.appendChild(pill);
     window.addEventListener('hashchange', syncPill); syncPill();
+    // iOS keyboard: lift the sheet so the buttons stay above it instead of jumping under it.
+    var vv = window.visualViewport;
+    if (vv) {
+      var lift = function () {
+        var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        el.style.paddingBottom = kb + 'px';
+        el.style.top = vv.offsetTop + 'px';
+      };
+      vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
+    }
   }
   // The pill shows on the profile/setup screen only, until the app has its own Account entry.
   function syncPill() {
@@ -83,8 +93,30 @@
     pill.textContent = user ? 'Account: ' + user.email : 'Sign in to save your progress';
     pill.style.display = (!window.TJ_ACCOUNT_IN_APP && location.hash === '#setup') ? 'block' : 'none';
   }
-  function close() { el.classList.remove('on'); }
-  function open() { render(); el.classList.add('on'); }
+  var busy = false;
+  function close() { el.classList.remove('on'); busy = false; }
+  function open() { busy = false; render(); el.classList.add('on'); }
+  // Show a message without rebuilding the form, so the typed email and password stay.
+  function say(msg, ok) {
+    var e = el.querySelector('.e');
+    if (!e) return render(msg);
+    e.textContent = msg || ''; e.classList.toggle('ok', !!ok);
+  }
+  function setBusy(on, b, label) {
+    busy = on;
+    el.querySelectorAll('button').forEach(function (x) { x.disabled = on; });
+    if (b) { if (on) { b.setAttribute('data-t', b.textContent); b.textContent = label; } else if (b.getAttribute('data-t')) b.textContent = b.getAttribute('data-t'); }
+  }
+  // Plain-English versions of Supabase's auth errors.
+  function friendly(m) {
+    m = String(m || '');
+    if (/already registered|already been registered|already exists/i.test(m)) return 'That email already has an account. Tap Sign in instead.';
+    if (/invalid login credentials/i.test(m)) return 'That email and password don\'t match. Check them, or tap Create an account if you\'re new.';
+    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+    if (/invalid.*email|email.*invalid|unable to validate email/i.test(m)) return 'Check your email address and try again.';
+    if (/failed to fetch|network|load failed/i.test(m)) return 'No connection. Check your internet and try again.';
+    return m || 'Something went wrong. Try again.';
+  }
 
   function render(msg) {
     if (user) {
@@ -93,35 +125,46 @@
         '<button class="g" data-a="close">Done</button><button class="l" data-a="out">Sign out</button><button class="d" data-a="del">Delete my account</button></div>';
     } else {
       el.innerHTML = '<div class="s"><h2>Save your progress</h2><p>Create a free account so your rehab plan and check-ins are backed up and follow you to a new phone.</p>' +
-        '<input id="tjem" type="email" autocomplete="email" placeholder="Email" inputmode="email">' +
+        '<input id="tjem" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" inputmode="email">' +
         '<input id="tjpw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)">' +
         '<div class="e">' + esc(msg || '') + '</div>' +
         '<button class="p" data-a="in">Sign in</button><button class="g" data-a="up">Create an account</button>' +
         '<button class="l" data-a="reset">Forgot password</button><button class="l" data-a="skip">Not now</button></div>';
     }
-    el.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-a')); }); });
+    el.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { if (!busy) act(b.getAttribute('data-a'), b); }); });
   }
   function creds() {
     return { email: (document.getElementById('tjem').value || '').trim(), password: document.getElementById('tjpw').value || '' };
   }
-  function act(a) {
+  function act(a, btn) {
     var c;
     if (a === 'close') return close();
     if (a === 'skip') { localSet(SKIP, '1'); return close(); }
     if (a === 'in' || a === 'up') {
       c = creds();
-      if (!c.email || c.password.length < 8) return render('Enter your email and a password of at least 8 characters.');
+      if (!c.email) return say('Enter your email.');
+      if (c.password.length < 8) return say('Use a password of at least 8 characters.');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      say(''); setBusy(true, btn, a === 'in' ? 'Signing in…' : 'Creating your account…');
       var p = a === 'in' ? sb.auth.signInWithPassword(c) : sb.auth.signUp(c);
       return p.then(function (r) {
-        if (r.error) return render(r.error.message);
-        if (!r.data.session) return render('Check your email to confirm your account, then sign in.');
-        close();
-      });
+        setBusy(false, btn);
+        if (r.error) return say(friendly(r.error.message));
+        if (!r.data.session) {
+          // Supabase answers an already-used email with a user that has no identities and no session.
+          if (a === 'up' && r.data.user && r.data.user.identities && !r.data.user.identities.length) return say(friendly('already registered'));
+          return say('Check your email to confirm your account, then sign in.', true);
+        }
+        el.innerHTML = '<div class="s"><h2>' + (a === 'in' ? 'You\'re signed in' : 'Account created') + '</h2><p>Your progress is saved to <b>' + esc(c.email) + '</b> and follows you to any phone.</p></div>';
+        setTimeout(close, 1400);
+      }, function (err) { setBusy(false, btn); say(friendly(err && err.message)); });
     }
     if (a === 'reset') {
       c = creds();
-      if (!c.email) return render('Enter your email first.');
-      return sb.auth.resetPasswordForEmail(c.email).then(function (r) { render(r.error ? r.error.message : 'If that email has an account, a reset link is on its way.'); });
+      if (!c.email) return say('Enter your email first.');
+      setBusy(true, btn, 'Sending…');
+      return sb.auth.resetPasswordForEmail(c.email).then(function (r) { setBusy(false, btn); if (r.error) say(friendly(r.error.message)); else say('If that email has an account, a reset link is on its way.', true); },
+        function (err) { setBusy(false, btn); say(friendly(err && err.message)); });
     }
     if (a === 'out') {
       return ask('Sign out?', 'Your progress is saved to your account. Sign in again to get it back on this phone.', 'Sign out', false, 'Sign out of your account? Your progress is saved to your account.').then(function (yes) {
