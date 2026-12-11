@@ -659,6 +659,9 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .hring .u{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute)}.hring .n{font-family:var(--font-display);font-weight:800;font-size:52px;line-height:1}
 .hmsg{flex:1;min-width:0}.hmsg h3{font-size:20px;margin:0 0 var(--s2)}.hmsg p{margin:0;color:rgba(255,255,255,.72);font-size:15px;line-height:1.4}
+.hcirow{display:flex;gap:var(--s4);align-items:center}.hci.htch{color:var(--mute);font-weight:500}
+.htile{display:block;background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;text-decoration:none;cursor:pointer;width:100%}.htile .hk{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:4px}
+.htile h3.hbig{font:var(--t-title);font-size:40px;line-height:.95;margin:0 0 4px}.hgain{display:flex;gap:var(--s4)}.hgain b{display:block;font:var(--t-title);font-size:32px;color:var(--success)}.hgain span{font-size:13px;color:var(--mute)}
 .hmsg .hci{display:inline-flex;gap:6px;margin-top:var(--s3);font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
 .hmsg .hcib{width:100%;margin-top:var(--s3);height:48px;border-radius:999px;border:0;background:#fff;color:#0a0c10;font-weight:600;font-size:16px;cursor:pointer}
 .hstats{display:flex;margin-top:var(--s5);padding:0}.hstats>a{flex:1;min-width:0;padding:12px 14px;color:inherit;text-decoration:none}.hstats>a+a{border-left:1px solid rgba(255,255,255,.12)}
@@ -1958,6 +1961,32 @@ function renderToday(){const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=
 function homeRing(w){const wk=daysPost()/7,G=PH.filter(p=>p.k==='rtt'||p.k==='rts').map(p=>p.w[0]),tot=Math.max(1,G.find(x=>x>wk)||G[G.length-1]),f=Math.max(.03,Math.min(1,wk/tot)),r=55,C=2*Math.PI*r;
  const dots=PH.map(p=>p.w[0]/tot).filter(x=>x<=1);
  return `<svg viewBox="0 0 126 126" aria-hidden="true"><circle cx="63" cy="63" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="63" cy="63" r="${r}" fill="none" stroke="var(--action)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 63 63)"/>${dots.map(p=>{const a=(p*360-90)*Math.PI/180;return `<circle cx="${(63+r*Math.cos(a)).toFixed(1)}" cy="${(63+r*Math.sin(a)).toFixed(1)}" r="3" fill="${p<=f?'#fff':'#52525b'}"/>`}).join('')}</svg><div class="in"><div class="u">${w===1?'WEEK':'WEEKS'}</div><div class="n">${w}</div></div>`}
+// ---------- Home tile next to the week ring, shown after the check-in. The patient picks what it shows (Anthony, Dec 11). ----------
+// S.tile: 'appt' (default) | 'throw' | 'day' | 'phase' | 'gains'. S.appt: {who:'PT'|'Surgeon', d:'YYYY-MM-DD', tm:'HH:MM', ask}.
+const TILES=[['appt','Next appointment','Your next PT or surgeon visit, and what to ask'],['throw','Countdown to throwing','Days until your first throw, then bullpens and games'],['day','Day of the comeback','Which day of rehab you are on'],['phase','This phase','Your phase and its goal'],['gains','Gains since surgery','What has improved since your first test']];
+const apptNext=()=>{const a=S.appt;return a&&a.d&&a.d>=today()?a:null};
+const tm12=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+function tileHTML(p,g){const k=S.tile||'appt',t=today();
+ if(k==='appt'){const a=apptNext();if(!a)return `<button type="button" class="htile" data-appt-edit><span class="hk">Next visit</span><h3>Add your next visit</h3><p>Your PT or surgeon. We'll count down and keep your questions handy.</p></button>`;
+  const dd=Math.round((parseD(a.d)-parseD(t))/864e5),when=dd===0?'Today':dd===1?'Tomorrow':parseD(a.d).toLocaleDateString('en-US',{weekday:'long'})+(dd>6?', '+fmtD(a.d):'');
+  return `<button type="button" class="htile" data-appt-edit><span class="hk">Next visit${dd>1?' · in '+dd+' days':''}</span><h3>${esc(a.who||'PT')} · ${esc(when)}${a.tm?' '+esc(tm12(a.tm)):''}</h3><p>${a.ask?'Ask: '+esc(a.ask):'Tap to add what you want to ask.'}</p></button>`}
+ if(k==='throw'){const dl=Math.max(0,Math.round(itStart()*7-daysPost()));if(dl>0)return `<a class="htile" href="#throwing"><span class="hk">Countdown</span><h3 class="hbig">${dl} day${dl===1?'':'s'}</h3><p>to your first throw</p></a>`;
+  const m=nextMark();if(!m)return `<a class="htile" href="#throwing"><span class="hk">Throwing</span><h3>Back in games</h3><p>Keep up your arm care.</p></a>`;const d2=Math.round(m.left*7);return `<a class="htile" href="#throwing"><span class="hk">Countdown</span><h3 class="hbig">${d2} day${d2===1?'':'s'}</h3><p>${esc(m.s)}</p></a>`}
+ if(k==='day')return `<a class="htile" href="#roadmap"><span class="hk">The comeback</span><h3 class="hbig">Day ${daysPost()}</h3><p>${esc(g||p.n)}</p></a>`;
+ if(k==='gains'){const R=(S.rom||[]).filter(r=>r.arm==='op').sort((a,b)=>a.d.localeCompare(b.d)),f=R[0],l=R[R.length-1],gf=R.length>1?Math.round(l.flex-f.flex):0,ge=R.length>1?Math.round(f.ext-l.ext):0;
+  if(gf<=0&&ge<=0)return `<a class="htile" href="#measure"><span class="hk">Gains since surgery</span><h3>Coming soon</h3><p>Measure your elbow a few times and your gains show up here.</p></a>`;
+  return `<a class="htile" href="#measure"><span class="hk">Since your first test</span><div class="hgain">${gf>0?`<div><b>+${gf}°</b><span>bend</span></div>`:''}${ge>0?`<div><b>+${ge}°</b><span>straighten</span></div>`:''}</div></a>`}
+ return `<h3>${esc(p.n)}</h3><p>${esc(g||'')}</p>`}
+function tilePick(){const k=S.tile||'appt';openModal('Home tile',`<p class="small muted" style="margin:0 0 var(--s3)">Pick what shows next to your week ring after you check in.</p><div class="optl" style="display:flex;flex-direction:column;gap:var(--s2)">${TILES.map(([v,l,d])=>`<button type="button" class="optc" data-tile="${v}" aria-pressed="${k===v}"><span>${esc(l)}<small style="display:block;font-weight:400;color:var(--mute);font-size:13px">${esc(d)}</small></span><i></i></button>`).join('')}</div>`)}
+function apptEdit(){const a=S.appt||{},who=a.who||'PT';openModal('Next visit',`<form id="apptf"><div class="field"><label>Who with</label><div class="seg gseg" style="display:flex">${['PT','Surgeon'].map(w=>`<button type="button" data-appt-who="${w}" aria-selected="${who===w}">${w}</button>`).join('')}</div></div>
+ <div class="field"><label for="apd">Date</label><input type="date" id="apd" required min="${today()}" value="${esc(a.d&&a.d>=today()?a.d:'')}"></div><div class="field"><label for="apt">Time (optional)</label><input type="time" id="apt" value="${esc(a.tm||'')}"></div>
+ <div class="field"><label for="apq">What to ask (optional)</label><input type="text" id="apq" maxlength="120" placeholder="Can the brace open to 0–90°?" value="${esc(a.ask||'')}"></div>
+ <button class="pri wide" type="submit">Save visit</button>${a.d?'<button type="button" class="quiet wide" data-appt-clear style="margin-top:var(--s2)">Remove visit</button>':''}</form>`);$('#vmb').dataset.who=who}
+document.addEventListener('click',e=>{if(e.target.closest('[data-tile-pick]')){tilePick();return}if(e.target.closest('[data-appt-edit]')){apptEdit();return}
+ const tb=e.target.closest('#vmb [data-tile]');if(tb){S.tile=tb.dataset.tile;save();closeModal();renderToday();if(S.tile==='appt'&&!apptNext())apptEdit();return}
+ const w=e.target.closest('#vmb [data-appt-who]');if(w){$('#vmb').dataset.who=w.dataset.apptWho;$('#vmb').querySelectorAll('[data-appt-who]').forEach(b=>{const on=b===w;b.setAttribute('aria-selected',on)});return}
+ if(e.target.closest('#vmb [data-appt-clear]')){const prev=S.appt;S.appt=null;save();closeModal();renderToday();toast('Visit removed.',()=>{S.appt=prev;save();renderToday()})}});
+document.addEventListener('submit',e=>{if(e.target.id!=='apptf')return;e.preventDefault();S.appt={who:$('#vmb').dataset.who||'PT',d:$('#apd').value,tm:$('#apt').value,ask:$('#apq').value.trim()};S.tile='appt';save();closeModal();renderToday();toast('Visit saved.')});
 // Before surgery (Anthony, Dec 11: patients may set up before their surgery date): a countdown home until surgery day.
 const preOpDays=()=>S.profile?Math.max(0,Math.round((parseD(S.profile.sd)-parseD(today()))/864e5)):0;
 function renderHome(ci){const pre=preOpDays();['#hstats','#hsrow','#hsess'].forEach(x=>$(x).hidden=!!pre);
@@ -1967,7 +1996,7 @@ function renderHome(ci){const pre=preOpDays();['#hstats','#hsrow','#hsess'].forE
  const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],g=typeof p.goal==='function'?p.goal():p.goal;
  $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  $('#hring').innerHTML=homeRing(wkN(d));
- $('#hmsg').innerHTML=ci?`<h3>${esc(p.n)}</h3><p>${esc(g||'')}</p><button type="button" class="hci" data-hci>✓ Checked in · Edit</button>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in</button>`;
+ $('#hmsg').innerHTML=ci?`${tileHTML(p,g)}<div class="hcirow"><button type="button" class="hci" data-hci>✓ Checked in · Edit</button><button type="button" class="hci htch" data-tile-pick>Change</button></div>`:`<h3>How's the elbow today?</h3><button type="button" class="hcib" data-hci>Check in</button>`;
  // stats: brace range while the brace limits motion, else bend; straighten; streak
  const B=braceNow(),M=romLast('op'),O=romLast('oth'),st=streak(),lim=B&&!(B[0]<=0&&B[1]>=145);
  // last reading big, goal underneath in small text (goal = other arm, else typical range). Extension uses PT notation: -10° = 10° short of straight.
