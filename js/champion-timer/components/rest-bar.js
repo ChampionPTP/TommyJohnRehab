@@ -139,8 +139,7 @@ export function showRestBar(state) {
       el('div', { class: 'rest-bar-top' },
         el('div', { class: 'rest-bar-text' },
           el('div', { class: 'rest-bar-kicker rest' }, 'Rest'),
-          el('div', { class: 'rest-bar-sub' }, 'Up next'),
-          el('div', { class: 'rest-bar-next' }, state.nextLabel || ''),
+          // No "Up next" line in the TJ app (Anthony, Dec 11 2026): the exercise screen behind already shows it.
         ),
         clock,
       ),

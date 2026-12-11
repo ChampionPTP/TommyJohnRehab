@@ -39,6 +39,8 @@ export const TIMER_SOUNDS = {
   count:  [n(660, 0, 0.16, 0.7)],                                            // the 3, 2, 1
   go:     [n(1320, 0, 0.9, 0.8), n(2640, 0, 0.5, 0.2)],                      // started
   switch: [n(880, 0, 0.16, 0.7), n(880, 0.2, 0.16, 0.7)],                    // change sides
+  // TJ app holds (Anthony, Dec 11 2026, build 116: "too noisy"): a different, lower two-note ding when a hold ends.
+  stop:   [n(784, 0, 0.22, 0.75), n(523, 0.16, 0.55, 0.75)],
   finish: [1047, 1319, 1568].flatMap((f, i) => [n(f, i * 0.2, 0.9, 0.7), n(f * 2, i * 0.2, 0.4, 0.18)]),
   // Rest timer: a tick on each of the last three seconds, then a rising
   // three-note chime played twice (it was two short tones).

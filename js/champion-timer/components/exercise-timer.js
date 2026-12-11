@@ -117,7 +117,7 @@ export function createExerciseTimer({ seconds, perSide = false, low = null, sets
     if (interval) {
       if (round > sets) round = 1;   // "Go again"
       runFirst = round; counted = 0;
-      plan = intervalPlan({ work: interval.work, easy: interval.easy, rounds: sets - round + 1, firstRound: round });
+      plan = intervalPlan({ work: interval.work, easy: interval.easy, rounds: sets - round + 1, firstRound: round, quiet: !!interval.quiet });
     }
     // The finishing chime lowers the music; the beeps play over it.
     playing = playTimerSounds(plan.tones.map(t => ({ kind: t.kind, at: t.at, duck: t.kind === 'finish' })));

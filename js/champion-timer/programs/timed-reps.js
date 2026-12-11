@@ -98,10 +98,12 @@ export function timerPlan({ seconds, perSide = false }) {
  * easy.
  *   phases: [{ kind: 'ready' | 'work' | 'easy', start, end, round? }]
  */
-export function intervalPlan({ work, easy, rounds = 1, firstRound = 1 }) {
+// quiet (TJ app holds, Anthony Dec 11 2026): 3, 2, 1 before the first hold only;
+// then just the start ding as each hold starts and the lower stop ding as it ends.
+export function intervalPlan({ work, easy, rounds = 1, firstRound = 1, quiet = false }) {
   const phases = [], tones = [];
   let t = 0;
-  const warn = (dur) => { if (dur > TIMER_WARN_SEC + 1) for (let k = TIMER_WARN_SEC; k >= 1; k--) tones.push({ at: t + dur - k, kind: 'count' }); };
+  const warn = (dur) => { if (!quiet && dur > TIMER_WARN_SEC + 1) for (let k = TIMER_WARN_SEC; k >= 1; k--) tones.push({ at: t + dur - k, kind: 'count' }); };
   phases.push({ kind: 'ready', start: 0, end: TIMER_READY_SEC });
   for (let k = TIMER_READY_SEC; k >= 1; k--) tones.push({ at: TIMER_READY_SEC - k, kind: 'count' });
   t = TIMER_READY_SEC;
@@ -112,8 +114,8 @@ export function intervalPlan({ work, easy, rounds = 1, firstRound = 1 }) {
     phases.push({ kind: 'work', start: t, end: t + work, round });
     warn(work);
     t += work;
-    if (last) { tones.push({ at: t, kind: 'finish' }); break; }
-    tones.push({ at: t, kind: 'switch' });
+    if (last) { tones.push({ at: t, kind: quiet ? 'stop' : 'finish' }); break; }
+    tones.push({ at: t, kind: quiet ? 'stop' : 'switch' });
     phases.push({ kind: 'easy', start: t, end: t + easy, round });
     warn(easy);
     t += easy;
