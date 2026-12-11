@@ -228,6 +228,18 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .msang{position:absolute;transform:translate(16px,-50%);font:800 34px/1 var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .msang.pop{animation:mspop .5s var(--ease)}@keyframes mspop{40%{transform:translate(16px,-50%) scale(1.35);color:#4ade80}}
 .msx{position:absolute;top:var(--s3);right:var(--s3)}
+.msarms{display:flex;gap:10px}.msarm{flex:1;min-width:0;padding:14px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.msarm.me{border-color:rgba(220,38,38,.45)}.msarm .eyebrow{margin:0 0 var(--s3);color:rgba(255,255,255,.6)}.msarm.me .eyebrow{color:#f87171}
+.msarm .k{font:var(--t-caption);color:rgba(255,255,255,.6);margin-top:var(--s2)}.msarm .v{font:800 40px/1.05 var(--font-display)}.msarm .v.e{color:rgba(255,255,255,.3)}.msarm .d{font:var(--t-caption);color:rgba(255,255,255,.45);margin-top:var(--s2)}
+.mstogo{padding:12px 14px;margin:10px 0 0}.mstogo .t{display:flex;justify-content:space-between;gap:var(--s2);font-size:14px}.mstogo .t span{color:rgba(255,255,255,.6)}.mstogo.done .t span{color:var(--ok,#4ade80)}
+.mstogo .tr{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}.mstogo .tr i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7f1d1d,var(--action))}.mstogo.done .tr i{background:var(--ok,#4ade80)}
+.mstogo .g{font:var(--t-caption);color:rgba(255,255,255,.5);margin-top:6px}
+.msgo{margin-top:var(--s4)}.mscap{text-align:center;margin:var(--s2) 0 var(--s5)}.msfoot{margin-top:var(--s4)}
+.msgraph{padding:14px 14px 10px}.msgh{display:flex;justify-content:space-between;align-items:baseline}.msgh b{font-size:15px}.msgh span{font:var(--t-caption);color:rgba(255,255,255,.6)}
+.mst{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s3)}.mst b{font-size:13px}.mst span{font:var(--t-caption);color:var(--ok,#4ade80)}
+.msdiv{height:1px;background:rgba(255,255,255,.1);margin:6px 0 0}
+.msch{width:100%;height:auto;display:block;overflow:visible}.msch text{fill:rgba(255,255,255,.45);font:500 10px var(--font)}.msch .gv{fill:#fff;font:700 11.5px var(--font)}.msch .gl{stroke:rgba(255,255,255,.45);stroke-dasharray:4 4}
+.msch .ln{fill:none;stroke:var(--action);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.msch .pt{fill:var(--action)}.msch .lp{fill:#fff;stroke:var(--action);stroke-width:3}
 .romr{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2) var(--s4);padding:var(--s2) 0}.romr+.romr{border-top:1px solid var(--hair)}.romr>span{grid-column:1/-1}
 .romr div{display:flex;flex-direction:column}.romr b{font:800 26px/1.1 var(--font-display)}.romr div:last-child b{font:600 16px/1.3 var(--font);padding-top:6px}.romr span{font:var(--t-caption);color:var(--mute)}
 .romr.big b{font-size:48px}.romr.big div:last-child b{font-size:18px}
@@ -612,8 +624,8 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hmile .ic svg{width:20px;height:20px;fill:none;stroke:#e8b931;stroke-width:2}.hmile b{display:block;font-size:15px}.hmile span.s{font-size:13px;color:rgba(255,255,255,.6)}.hmile .chev{margin-left:auto;color:rgba(255,255,255,.5)}
 #cid:not([open]){display:none}
 /* Program remodel (Dec 2026): P1 week strip + superset cards, P2 you-are-here, P3 throwing countdown */
-#v-plan,#v-roadmap,#v-throwing{position:relative;isolation:isolate}
-#v-plan::before,#v-roadmap::before,#v-throwing::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-plan,#v-roadmap,#v-throwing,#v-measure{position:relative;isolation:isolate}
+#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-measure::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 #v-throwing.gold::before{background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 120% 50% at 50% 95%,rgba(232,185,49,.16),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 .wkstrip{display:flex;padding:12px 10px;margin:0}.wkc{flex:1;text-align:center}.wkc span{display:block;font-size:12px;color:rgba(255,255,255,.55)}
 .wkc i{display:grid;place-items:center;width:32px;height:32px;margin:8px auto 0;border-radius:50%;background:rgba(255,255,255,.08);font-style:normal;font-weight:700;font-size:14px;color:#fff}
@@ -673,7 +685,7 @@ body.has-rest-bar .exnext{visibility:hidden}
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select>
       <span class="small muted">Your surgeon or operative report will say which. Each has its own timeline.</span></div></div>
     <div class="onbt" data-step="2"><div class="onbtt">When, and which arm?</div><p class=onbts>We count your weeks from the surgery date.</p></div>
-    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgery arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
+    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgical arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
       <select id="gr" required><option value="" disabled>Choose one</option><option value="pl">Palmaris longus (forearm/wrist)</option><option value="gr">Gracilis (hamstring, from the knee)</option><option value="al">Allograft (donor)</option></select>
       <span class="small muted">Your operative report or surgeon will know. It changes leg and wrist precautions.</span></div></div>
     <div class="onbt" data-step="3"><div class="onbtt">What do you play?</div><p class=onbts>Pitchers get long toss, then bullpens. Position players get their own throwing program.</p></div>
@@ -2481,18 +2493,33 @@ function surgSide(){return(S.profile||{}).side||''}
 function romTakeTest(){const r=window.ChampMovement&&ChampMovement.takeElbowResult();if(!r)return;const recs=ChampMovement.toRomRecords(r,{date:today()}).filter(x=>x.arm==='op'||x.arm==='oth');if(!recs.length)return;
  S.rom=S.rom||[];recs.forEach(rec=>{S.rom=S.rom.filter(x=>!(x.d===rec.d&&x.arm===rec.arm));S.rom.push(rec)});S.rom=S.rom.slice(-120);save()}
 function renderMeasure(){stopMeasure();romTakeTest();const side=surgSide(),op=romLast('op'),ot=romLast('oth');
- $('#msbody').innerHTML=`<p class="muted" style="margin-top:0">Your phone's camera estimates how far your elbow bends and straightens. Your PT's measurement is the one that counts.</p>
- ${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
- <div class="card mssetup"><h3 style="margin-top:0">Elbow test</h3><p class="muted" style="margin:0 0 var(--s3)">Both arms, left first. About 2 minutes. Bend and straighten only as far as is comfortable.${braceNow()?' Follow your surgeon\'s instructions about the brace.':''}</p>
- <div class="btnrow msgo"><button type="button" class="pri" data-mtest${side?'':' disabled'}>Start elbow test</button></div></div>
- ${op||ot?`<h3>Latest</h3>${romCompare(op,ot)}`:''}${romTrend()}`}
+ const xs=e=>{const v=Math.round(-e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
+ const arm=(t,r,me)=>`<div class="msarm${me?' me':''}"><p class="eyebrow">${t}</p><div class="k">Flexion</div><div class="v${r?'':' e'}">${r?Math.round(r.flex)+'°':'–'}</div><div class="k">Extension</div><div class="v${r?'':' e'}">${r?xs(r.ext):'–'}</div><div class="d">${r?esc(fmtD(r.d)):'Not measured yet'}</div></div>`;
+ const R=(S.rom||[]).filter(r=>r.arm==='op'),first=R[0];
+ const bar=(l,gap,frac,goalTxt)=>{const done=gap<=5;return `<div class="mstogo hgl${done?' done':''}"><div class="t"><b>${l}</b><span>${done?'Matches your other arm ✓':Math.round(gap)+'° to go'}</span></div><div class="tr"><i style="width:${Math.round(Math.max(.04,Math.min(1,done?1:frac))*100)}%"></i></div>${goalTxt?`<div class="g">${goalTxt}</div>`:''}</div>`};
+ let bars='';if(op){const gF=ot?ot.flex:140,gE=ot?ot.ext:0;
+  const fGap=Math.max(0,gF-op.flex),eGap=Math.max(0,op.ext-gE);
+  const eFrac=first&&first.ext-gE>0?(first.ext-op.ext)/(first.ext-gE):1-eGap/30;
+  bars=bar('Flexion',fGap,op.flex/gF,ot?'':'Goal 140–155°. Measure your other arm to set your own.')+bar('Extension',eGap,eFrac,ot?'':'Goal: as straight as your other arm.')}
+ $('#msbody').innerHTML=`${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
+ <div class="msarms">${arm('Surgical arm',op,1)}${arm('Other arm',ot,0)}</div>${bars}
+ <button type="button" class="pri wide msgo" data-mtest${side?'':' disabled'}>Measure</button><p class="small muted mscap">Both arms · about 2 minutes${braceNow()?'<br>Follow your surgeon\'s brace instructions.':''}</p>
+ ${romTrend()}<p class="small muted msfoot">Your phone's camera estimates how far your elbow bends and straightens. Bend and straighten only as far as is comfortable.</p>`}
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
  let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
  else if(op)note=`<p class="small muted" style="margin:var(--s3) 0 0">Measure your other arm once to set your goal. Bending is usually 140° to 155°.</p>`;
- return `<div class="card">${row('Surgery arm',op)}${row('Other arm',ot)}${note}</div>`}
-function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),w=320,h=110,pad=16,X=i=>pad+i*(w-2*pad)/(D.length-1),Y=v=>pad+(h-2*pad)*(1-(v+10)/165);
- const ln=k=>D.map((r,i)=>`${X(i).toFixed(1)},${Y(k==='ext'?r.ext:r.flex).toFixed(1)}`).join(' ');
- return `<h3>Surgery arm over time</h3><div class="card"><svg viewBox="0 0 ${w} ${h}" class="romch" aria-hidden="true"><line x1="${pad}" x2="${w-pad}" y1="${Y(140)}" y2="${Y(140)}" class="gl"/><text x="${w-pad}" y="${Y(140)-4}" text-anchor="end">140° bend</text><line x1="${pad}" x2="${w-pad}" y1="${Y(0)}" y2="${Y(0)}" class="gl"/><text x="${w-pad}" y="${Y(0)-4}" text-anchor="end">straight</text><polyline points="${ln('flex')}" class="fl"/><polyline points="${ln('ext')}" class="ex"/></svg><p class="small muted" style="margin:var(--s2) 0 0"><span class="dotk fl"></span> Bend <span class="dotk ex"></span> Straighten (lower is better) · ${esc(fmtD(D[0].d))} to ${esc(fmtD(D[D.length-1].d))}</p></div>`}
+ return `<div class="card">${row('Surgical arm',op)}${row('Other arm',ot)}${note}</div>`}
+function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),ot=romLast('oth'),sd=S.profile&&parseD(S.profile.sd);
+ const wk=r=>sd?weekOf(Math.max(0,Math.round((parseD(r.d)-sd)/864e5))):null;
+ const mini=(label,val,goal,fmt,goalLab)=>{const v=D.map(val),lo=Math.min(...v,goal)-6,hi=Math.max(...v,goal)+4,W=320,H=118,L=18,Rr=46,X=i=>L+i*(W-L-Rr)/(D.length-1),Y=x=>10+(hi-x)*(H-34)/(hi-lo);
+  const pts=v.map((x,i)=>[X(i).toFixed(1),Y(x).toFixed(1)]),line=pts.map(p=>p.join(',')).join(' '),last=pts[pts.length-1],gain=Math.round(v[v.length-1]-v[0]);
+  let lw=null;const labs=D.map((r,i)=>{const w=wk(r);if(w==null||w===lw)return '';lw=w;return `<text x="${X(i).toFixed(1)}" y="${H-4}" text-anchor="middle">wk ${w}</text>`}).join('');
+  return `<div class="mst"><b>${label}</b>${gain>0?`<span>+${gain}° since your first test</span>`:''}</div><svg viewBox="0 0 ${W} ${H}" class="msch" aria-label="${label} over time"><defs><linearGradient id="msg${label}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626" stop-opacity=".45"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient></defs>
+  <line x1="${L}" x2="${W-Rr+6}" y1="${Y(goal)}" y2="${Y(goal)}" class="gl"/><text x="${W}" y="${Y(goal)-3}" text-anchor="end">${goalLab}</text><text x="${W}" y="${Y(goal)+11}" text-anchor="end" class="gv">${fmt(goal)}</text>
+  <polygon points="${pts[0][0]},${Y(lo)} ${line} ${last[0]},${Y(lo)}" fill="url(#msg${label})"/><polyline points="${line}" class="ln"/>${pts.map((p,i)=>i===pts.length-1?`<circle cx="${p[0]}" cy="${p[1]}" r="5" class="lp"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3" class="pt"/>`).join('')}
+  <text x="${last[0]}" y="${+last[1]+20}" text-anchor="middle" class="gv">${fmt(v[v.length-1])}</text>${labs}</svg>`};
+ const xs=e=>{const v=Math.round(e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
+ return `<div class="hgl msgraph"><div class="msgh"><b>Your motion since surgery</b><span>${R.length} tests</span></div>${mini('Flexion',r=>r.flex,ot?ot.flex:140,x=>Math.round(x)+'°',ot?'Other arm':'Typical')}<div class="msdiv"></div>${mini('Extension',r=>-r.ext,ot?-ot.ext:0,xs,ot?'Other arm':'Straight')}</div>`}
 $('#msbody').addEventListener('click',e=>{const s=e.target.closest('[data-side]');if(s){S.profile.side=s.dataset.side;save();renderMeasure();return}const mt=e.target.closest('[data-mtest]');if(mt){ChampMovement.openElbowTest({surgerySide:surgSide(),returnTo:'#measure'});return}const g=e.target.closest('[data-mgo]');if(g)startMeasure(g.dataset.mgo)});
 // --- live camera run: ported from the Champion Training app's movement capture ---
 // Same pieces as its secondary (range of motion) tests:
@@ -2567,7 +2594,7 @@ function tpEnd(frames,t0,t1,side,asp,ref,dir){const c=frames.filter(f=>f.t>=t0&&
 async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',sd=side==='L'?'left':'right',box=$('#msbody');
  box.innerHTML=`<div class="mscam"><video id="msv" playsinline muted autoplay></video><canvas id="msc"></canvas><div class="msang" id="msang" hidden></div>
  <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msbar" id="msbar" hidden><i></i></div><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
+ <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgical arm)':''}. The video stays on your phone.</p>`;
  box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());$('#msv').muted=true;
  MX={arm,side,phase:'setup',raf:0,stream:null,frames:[],smoother:tpSmoother(),picker:tpNearSide(),readySince:0,missSince:0,lastSeen:0,lastRec:0,valEma:null,held:{},recLM:null};const mx=MX;
  try{mx.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}catch(err){if(MX!==mx)return;return msFail('The camera didn\'t start. Allow camera access for this app in Settings, then try again.')}
@@ -2620,7 +2647,7 @@ function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REP
  const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
  S.rom=S.rom||[];S.rom=S.rom.filter(r=>!(r.d===rec.d&&r.arm===rec.arm));S.rom.push(rec);S.rom=S.rom.slice(-120);save();
  const op=romLast('op'),ot=romLast('oth');
- $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgery arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
+ $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgical arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
  <p class="small muted" style="margin:var(--s2) 0 0">Each rep, bend / straighten: ${rec.reps.map(r=>`${r[0]}° / ${r[1]}°`).join(' · ')}</p>${sp>8?`<p class="small cau">Your bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
  ${op&&ot?romCompare(op,ot):''}<div class="btnrow" style="margin-top:var(--s4)">${mx.arm==='op'&&!ot?`<button type="button" class="sec" data-mgo="oth">Measure other arm</button>`:`<button type="button" class="sec" data-again>Measure again</button>`}<button type="button" class="pri" data-mdone>Done</button></div>`;
  $('#msbody').querySelector('[data-mdone]').addEventListener('click',()=>goBack());const ag=$('#msbody [data-again]');if(ag)ag.addEventListener('click',renderMeasure);
