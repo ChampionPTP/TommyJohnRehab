@@ -429,16 +429,19 @@ details.fold summary::-webkit-details-marker{display:none}details.fold summary{l
 button#vmx{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:0;background:rgba(120,120,128,.28);color:var(--ink-2);box-shadow:none;font-size:14px}
 #vmb{padding:var(--s4)}
 #vmb>.mlist{margin:calc(-1 * var(--s4));border:0;border-radius:0;background:none}
-.exvid{position:relative;aspect-ratio:16/9;margin:0 0 var(--s4);border-radius:var(--r-md);overflow:hidden;background:#000}
-.exvid iframe,.exvid video,.vposter{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
-.exvid video{object-fit:contain;background:#000}
-.vposter{display:flex;align-items:center;justify-content:center;padding:0;background:#000 center/cover no-repeat;box-shadow:none;min-height:0}
-.vposter::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.45))}
-.vposter:hover{background-color:#000}
-.play.big{width:64px;height:64px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.play.big::after{left:25px;top:19px;border-left-width:20px;border-top-width:13px;border-bottom-width:13px}
-.exvid.none{aspect-ratio:auto;display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:none;border:1px dashed var(--line);color:var(--mute);font:var(--t-small)}
-.play.off{background:var(--surface-2)}.play.off::after{border-left-color:var(--mute)}
-.exvmore{margin:calc(-1 * var(--s2)) 0 var(--s4)}.exvmore .on{color:var(--ink);text-decoration:none}
+.vbtn{min-height:40px;padding:0 var(--s4) 0 var(--s2);gap:var(--s2);border-radius:var(--r-full);background:var(--surface-2);color:var(--ink);font:600 14px/1 var(--font);box-shadow:none}
+.vpl{width:24px;height:24px;border-radius:50%;background:var(--surface-3);position:relative;flex:none}.vpl::after{content:'';position:absolute;left:9px;top:7px;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.vm.xinfo .vmh b{font:var(--t-title);text-transform:uppercase}
+.xinfo #vmb{padding:0 var(--s4) var(--s5)}.xname{margin:calc(-1 * var(--s2)) 0 var(--s3)}.xtabs{margin:0 0 var(--s4)}
+.xvid{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#111318}
+.xvid iframe,.xvid video,.xvid .vposter{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}.xvid video{object-fit:contain;background:#000}
+.vposter{display:flex;align-items:center;justify-content:center;padding:0;background:#111318 center/cover no-repeat;box-shadow:none;min-height:0}.vposter:hover{background-color:#111318}
+.vposter .vpl{width:64px;height:64px;background:rgba(40,42,48,.85);border:1px solid rgba(255,255,255,.18)}.vposter .vpl::after{left:25px;top:20px;border-left-width:18px;border-top-width:12px;border-bottom-width:12px}
+.xmute{position:absolute;left:var(--s4);bottom:var(--s3);font:var(--t-caption);color:var(--mute);pointer-events:none}.xvid:has(iframe) .xmute,.xvid:has(video) .xmute{display:none}
+.xvid.none{display:grid;place-items:center;text-align:center;border:1px dashed var(--line)}.xvid.none>div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mute)}
+.xvid.none svg{box-sizing:content-box;width:24px;height:24px;padding:14px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);margin-bottom:var(--s2)}.xvid.none b{font:var(--t-heading);color:var(--ink)}.xvid.none span{font:var(--t-small)}
+.xmore{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.xdose{font:var(--t-heading);margin:0 0 var(--s2)}.xcue{font:var(--t-body);color:var(--ink-2)}
 @media(max-width:600px){.vm{align-items:flex-end;padding:var(--s2)}.vmc{border-radius:32px;max-height:92dvh;margin-bottom:env(safe-area-inset-bottom,0px)}.vmh::before{content:'';position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.25)}}
 .vm:not([hidden]) .vmc{animation:sheetin .38s var(--ease)}@keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .list li.hephd{display:block;border:0;padding:var(--s4) 0 var(--s1)}
@@ -2148,9 +2151,16 @@ const isNat=()=>{try{return!!(window.Capacitor&&window.Capacitor.isNativePlatfor
 // refuses embeds from capacitor://localhost (Error 153), so it plays via yt.html on the site.
 function vEmbed(v){if(v.k==='yt')return isNat()?`${VSITE}/yt.html?v=${v.id}`:`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
  return `https://player.vimeo.com/video/${v.id}?${v.h?'h='+v.h+'&':''}autoplay=1&muted=1&playsinline=1&title=0&byline=0&portrait=0&dnt=1`}
-function vCard(id,name){const V=vids(id);if(!V.length)return `<div class="exvid none"><span class="play off" aria-hidden="true"></span><span>Video coming soon</span></div>`;
- const v=V[0];return `<div class="exvid" data-vplay="${id}" data-vi="0">${v.k==='file'?`<video src="${esc(v.src)}#t=0.1" controls playsinline muted preload="metadata" title="${esc(name)}"></video>`:`<button type="button" class="vposter" aria-label="Play video: ${esc(name)}"${v.poster?` style="background-image:url('${v.poster}')"`:''}><span class="play big" aria-hidden="true"></span></button>`}</div>${V.length>1?`<p class="small exvmore">${V.map((q,i)=>`<button type="button" class="linkish${i?'':' on'}" data-vsel="${i}">Video ${i+1}</button>`).join(' · ')}</p>`:''}`}
-function vPlay(box,i){const id=box.dataset.vplay,v=vids(id)[i];if(!v)return;box.dataset.vi=i;const n=(EXR[id]||[])[1]||'Exercise video';
+// Exercise info sheet (Anthony 12-11, modelled on the Training app): a small Video button on the
+// exercise screen opens a bottom sheet with Video | Cues tabs. No link yet = "Video coming soon".
+const VCAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>';
+function vFrame(id,i){const V=vids(id),v=V[i];if(!v)return `<div class="xvid none"><div>${VCAM}<b>Video coming soon</b><span>Champion is recording this one.</span></div></div>`;
+ return `<div class="xvid" data-vplay="${id}" data-vi="${i}">${v.k==='file'?`<video src="${esc(v.src)}#t=0.1" controls playsinline muted preload="metadata"></video>`:`<button type="button" class="vposter" aria-label="Play video"${v.poster?` style="background-image:url('${v.poster}')"`:''}><span class="vpl" aria-hidden="true"></span></button>`}<span class="xmute">Starts muted</span></div>`}
+function openInfo(id,tab){const e=EXR[id];if(!e)return;const V=vids(id),t=tab||'v';
+ openModal('Exercise info',`<p class="eyebrow xname">${esc(e[1])}</p><div class="gseg xtabs" role="tablist"><button type="button" role="tab" data-xtab="v" aria-selected="${t==='v'}">Video</button><button type="button" role="tab" data-xtab="c" aria-selected="${t==='c'}">Cues</button></div>
+ <div class="xpane" data-xp="v"${t==='v'?'':' hidden'}>${vFrame(id,0)}${V.length>1?`<div class="xmore">${V.map((q,i)=>`<button type="button" class="chip" data-vsel="${i}" aria-pressed="${!i}">Video ${i+1}</button>`).join('')}</div>`:''}</div>
+ <div class="xpane" data-xp="c"${t==='c'?'':' hidden'}><p class="xdose">${esc(e[2])}</p>${e[3]?`<p class="xcue">${esc(e[3])}</p>`:'<p class="small muted">Cues for this exercise are coming with the video.</p>'}</div>`);$('#vm').classList.add('xinfo')}
+function vPlay(box,i){if(!box)return;const id=box.dataset.vplay,v=vids(id)[i];if(!v)return;box.dataset.vi=i;const n=(EXR[id]||[])[1]||'Exercise video';
  box.innerHTML=v.k==='file'?`<video src="${esc(v.src)}" controls playsinline muted autoplay title="${esc(n)}"></video>`:`<iframe src="${esc(vEmbed(v))}" title="${esc(n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
 function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/7),p=PH[phaseIdx(weekOf(d))],st=stage(),B=[];
  const ex=p.e.filter(e=>e[4]<=c&&c<e[6]&&fits(e)),hi=hepAt(d),due=acDue(),H=hi>=0&&due?HEP[hi]:null;
@@ -2238,11 +2248,11 @@ function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){locat
  EXI=Math.min(EXI,EXS.length-1);const x=EXS[EXI],e=x.e;EXR[e[0]]=e;const allDone=!EXS.some(stepOpen);
  const ss=x.grp.length>1&&x.b.grp,lab=exLabel(x.b,x.id),kind=x.b.h.replace(/:.*/,'');
  const eye=ss?`${kind} · Superset ${lab}`:x.b.grp?`${kind} · ${lab}`:`${kind} · ${x.b.it.filter(e=>!atPT(e)).findIndex(q=>q[0]===x.id)+1} of ${x.b.it.filter(e=>!atPT(e)).length}`;
- $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>${vCard(x.id,e[1])}${exFlow(x)}
-  <div class="exact"><button type="button" class="hurts" id="exhurt">This hurts</button></div>
+ $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>${exFlow(x)}
+  <div class="exact"><button type="button" class="vbtn" data-info="${x.id}"><span class="vpl" aria-hidden="true"></span>${vids(x.id).length?'Video':'Video soon'}</button><button type="button" class="hurts" id="exhurt">This hurts</button></div>
   ${ss?`<div class="sstiles">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]);return `<button type="button" class="sst${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}"><b>${qi}</b><span>${esc(q[1])}</span></button>`}).join('')}</div>`:''}
   ${x.sets>1?`<div class="setrow"><h3>Set ${x.set} of ${x.sets}</h3><div class="setdots">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}">${setsDone(x.id)>k&&k+1!==x.set?'✓':k+1}</span>`).join('')}</div></div>`:''}
-  ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}${e[3]?`<div class="card exhow"><p class="eyebrow">How to do it</p><p style="margin:var(--s2) 0 0">${esc(e[3])}</p></div>`:''}`;tMount(x);
+  ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}`;tMount(x);
  const nx=EXS.slice(EXI+1).find(stepOpen);
  $('#exup').textContent=allDone?'Everything on today\'s plan is done.':nx?`Up next: ${nx.e[1]}${nx.sets>1?` · set ${nx.set}`:''}`:'Last one for today.';
  $('#exgo').textContent=allDone?'Back to today\'s plan':nx?'Next':'Finish';$('#exprev').hidden=EXI===0;
@@ -2375,8 +2385,7 @@ function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(
  clearInterval(tourSoon.t);tourSoon.t=0;if(!S.tourDone)setTimeout(tour,500)},400)}
 let JUST=null,EXBUSY=false; // the set just ticked, so renderEx can play it; a tick playing before the slide
 $('#exprev').addEventListener('click',()=>{if(EXI<=0)return;EXI--;const x=EXS[EXI];exMark(x.id,Math.min(setsDone(x.id),x.set-1));S.exAt={d:today(),id:x.id,set:x.set};save();scrollTo(0,0);renderEx('nav-pop')});
-$('#exbody').addEventListener('click',e=>{const vp=e.target.closest('.vposter');if(vp)return vPlay(vp.closest('[data-vplay]'),0);
- const vs=e.target.closest('[data-vsel]');if(vs){const b=$('#exbody [data-vplay]');vs.parentNode.querySelectorAll('[data-vsel]').forEach(q=>q.classList.toggle('on',q===vs));return vPlay(b,+vs.dataset.vsel)}
+$('#exbody').addEventListener('click',e=>{const inf=e.target.closest('[data-info]');if(inf)return openInfo(inf.dataset.info);
  const g=e.target.closest('[data-goex]');if(g){const i=EXS.findIndex(q=>q.id===g.dataset.goex&&stepOpen(q));const j=i>=0?i:EXS.findIndex(q=>q.id===g.dataset.goex);if(j>=0&&j!==EXI){const a=j>EXI?'nav-push':'nav-pop';EXI=j;S.exAt={d:today(),id:EXS[j].id,set:EXS[j].set};save();renderEx(a)}return}
  if(e.target.closest('#exhurt')){const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)}});
 $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-skipex]');if(!k)return;const id=k.dataset.skipex,t=today();S.skip=S.skip||{};S.skip[t]=S.skip[t]||{};S.skip[t][id]=true;for(const d of Object.keys(S.skip).sort().slice(0,-14))delete S.skip[d];save();closeModal();
@@ -2392,7 +2401,7 @@ function renderBrace(){const w=weekOf(daysPost()),B=braceNow();
  <h3>Tell your PT if</h3><ul><li>Your motion gets worse instead of better.</li><li>You feel pinching at the end of bending or straightening.</li><li>Pain stops you from reaching the brace limits.</li></ul>`}
 let ASK=null,MENU=null,TT=null;
 function openModal(title,html,sm){if(ASK){const r=ASK;ASK=null;r(false)}$('#vmt').textContent=title;$('#vmb').innerHTML=html;$('#vm').classList.toggle('sm',!!sm);$('#vm').hidden=false;document.body.style.overflow='hidden';$('#vmx').focus()}
-function closeModal(){$('#vm').hidden=true;$('#vmb').innerHTML='';document.body.style.overflow='';if(ASK){const r=ASK;ASK=null;r(false)}}
+function closeModal(){$('#vm').hidden=true;$('#vm').classList.remove('xinfo');$('#vmb').innerHTML='';document.body.style.overflow='';if(ASK){const r=ASK;ASK=null;r(false)}}
 // "Are you sure?" for anything that can't be undone. Resolves true only on the confirm button.
 function ask({title,body,ok='Delete',cancel='Cancel',danger=true}){return new Promise(res=>{openModal(title,`<p>${esc(body)}</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-ans="0">${esc(cancel)}</button><button type="button" class="${danger?'danger':'pri'}" data-ans="1">${esc(ok)}</button></div>`,1);ASK=res;setTimeout(()=>{const c=$('#vmb [data-ans="0"]');c&&c.focus()},0)})}
 window.tjAsk=ask;
@@ -2531,7 +2540,10 @@ $('#xbox').addEventListener('click',e=>{const li=e.target.closest('[data-pid]');
 document.addEventListener('click',e=>{if(e.target.closest('[data-acct]')&&window.tjAccount)window.tjAccount.open()});
 addEventListener('tjauth',()=>{ROLE=null;XPAT=null;const v=location.hash.slice(1);if(v==='expert')renderExpert();if(v==='community')renderCommunity();xBadge()});
 $('#thlock').addEventListener('click',e=>{if(e.target.closest('#lockbtn'))showLock()});
-$('#vm').addEventListener('click',e=>{const a=e.target.closest('[data-ans]');if(a&&ASK){const r=ASK;ASK=null;closeModal();r(a.dataset.ans==='1');return}if(e.target===$('#vm')||e.target.closest('[data-close]'))closeModal()});$('#vmx').addEventListener('click',closeModal);
+$('#vm').addEventListener('click',e=>{const xt=e.target.closest('[data-xtab]');if(xt){$('#vmb').querySelectorAll('[data-xtab]').forEach(b=>b.setAttribute('aria-selected',b===xt));$('#vmb').querySelectorAll('[data-xp]').forEach(p=>p.hidden=p.dataset.xp!==xt.dataset.xtab);const f=$('#vmb [data-vplay] iframe, #vmb [data-vplay] video');if(f&&xt.dataset.xtab!=='v'){const b=f.closest('[data-vplay]');b.outerHTML=vFrame(b.dataset.vplay,+b.dataset.vi)}return}
+ const vp=e.target.closest('.vposter');if(vp)return vPlay(vp.closest('[data-vplay]'),+vp.closest('[data-vplay]').dataset.vi);
+ const vs=e.target.closest('[data-vsel]');if(vs){const b=$('#vmb [data-vplay],#vmb .xvid');vs.parentNode.querySelectorAll('[data-vsel]').forEach(q=>q.setAttribute('aria-pressed',q===vs));const id=$('#vmb [data-vplay]')?.dataset.vplay;if(id){b.outerHTML=vFrame(id,+vs.dataset.vsel);vPlay($('#vmb [data-vplay]'),+vs.dataset.vsel)}return}
+ const a=e.target.closest('[data-ans]');if(a&&ASK){const r=ASK;ASK=null;closeModal();r(a.dataset.ans==='1');return}if(e.target===$('#vm')||e.target.closest('[data-close]'))closeModal()});$('#vmx').addEventListener('click',closeModal);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(MENU){const a=MENU._a;closeMenu();a.focus();return}if(!$('#vm').hidden)closeModal()});
 
 document.addEventListener('change',e=>{if(!e.target.closest('#ms'))return;const i=e.target.dataset.ms;if(i==null)return;const k=msk(phaseIdx(weekOf(daysPost())));S.ms[k]=S.ms[k]||{};S.ms[k][i]=e.target.checked;save()});
