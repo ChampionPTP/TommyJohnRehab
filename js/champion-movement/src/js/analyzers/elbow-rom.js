@@ -198,9 +198,7 @@ export function formatLiveMetric(flexionDeg) {
  * Leaving the bend before its 3 s is up does not count ("Try again.").
  */
 export const HOLD_MS = 3000;
-export const CUE_HOLD = 'chime:hold';
 export const CUE_STRAIGHTEN = 'chime:go';
-export const CUE_RETRY = 'chime:retry';
 const STILL_MS = 600;
 const STILL_RANGE_DEG = 6;
 const MEDIAN_FRAMES = 5;       // tracking spikes (one bad frame) are ignored
@@ -246,7 +244,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
       if (!still) return false;
       anchor = vals.reduce((x, y) => x + y, 0) / vals.length;
       heldMs = span;                                  // it stopped at the start of the window
-      if (!holdCued) { holdCued = true; cues.push(CUE_HOLD); }
+      holdCued = true;
     } else if ((v - anchor) * dir > HOLD_CREEP_DEG) {
       anchor = v; heldMs = 0;                         // still moving toward the end
     } else if (Math.abs(v - anchor) > HOLD_LEAVE_DEG) {
@@ -291,6 +289,12 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
         }
       } else shiftFrames = 0;
       const now = nowOf(frame);
+      // Build 113: the saved-clip analysis primes the detector with the start
+      // position (no timestamps, so the page clock: minutes) and then replays
+      // the clip (timestamps from 0). The clock going backwards left stale
+      // readings in the window, no hold was ever found, and the results
+      // screen showed no measurements. A clock change starts the window over.
+      if (lastT !== null && now < lastT) { win = []; lastT = null; }
       const dt = lastT === null ? 0 : Math.max(0, Math.min(MAX_TICK_GAP_MS, now - lastT));
       lastT = now;
       const excursion = pose.angle - baseline;
@@ -316,7 +320,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
         if (excursion > peakExcursion) { peakExcursion = excursion; peak = frame; }
         if (ema <= returnBand) {
           // Came back down without holding the bend.
-          if (peakExcursion >= DETECTOR_MIN_PEAK_DEG) { shortHolds++; cues.push(CUE_RETRY); }
+          if (peakExcursion >= DETECTOR_MIN_PEAK_DEG) shortHolds++;
           toIdle();
           return count;
         }

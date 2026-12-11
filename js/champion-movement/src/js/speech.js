@@ -369,7 +369,7 @@ function applyAudioSessionType() {
 // loud awkward 'holds' and 'straightens'") ─────────────────────────────────
 // Short sounds that play at once, beside the voice, from their own <audio>
 // elements. Unlocked in the Start tap so a browser lets them play later.
-const CHIMES = ['hold', 'go', 'retry'];
+const CHIMES = ['go'];
 const _chimeEls = new Map();
 function chimeEl(name) {
   let a = _chimeEls.get(name);
@@ -392,7 +392,7 @@ function unlockChimes() {
     } catch { a.muted = false; }
   }
 }
-/** Plays a chime ('hold' | 'go' | 'retry') right away. */
+/** Plays a chime ('go') right away. */
 export function playChime(name) {
   if (!_enabled || !CHIMES.includes(name)) return;
   const a = chimeEl(name);
