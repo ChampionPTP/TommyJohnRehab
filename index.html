@@ -429,8 +429,16 @@ details.fold summary::-webkit-details-marker{display:none}details.fold summary{l
 button#vmx{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:0;background:rgba(120,120,128,.28);color:var(--ink-2);box-shadow:none;font-size:14px}
 #vmb{padding:var(--s4)}
 #vmb>.mlist{margin:calc(-1 * var(--s4));border:0;border-radius:0;background:none}
-.vfr{position:relative;aspect-ratio:16/9;background:#000;margin:calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3)}.vfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vnone{margin:0 0 var(--s3);padding:var(--s4);border:1px dashed var(--line);border-radius:var(--r-md);text-align:center}
+.exvid{position:relative;aspect-ratio:16/9;margin:0 0 var(--s4);border-radius:var(--r-md);overflow:hidden;background:#000}
+.exvid iframe,.exvid video,.vposter{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
+.exvid video{object-fit:contain;background:#000}
+.vposter{display:flex;align-items:center;justify-content:center;padding:0;background:#000 center/cover no-repeat;box-shadow:none;min-height:0}
+.vposter::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.45))}
+.vposter:hover{background-color:#000}
+.play.big{width:64px;height:64px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.play.big::after{left:25px;top:19px;border-left-width:20px;border-top-width:13px;border-bottom-width:13px}
+.exvid.none{aspect-ratio:auto;display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:none;border:1px dashed var(--line);color:var(--mute);font:var(--t-small)}
+.play.off{background:var(--surface-2)}.play.off::after{border-left-color:var(--mute)}
+.exvmore{margin:calc(-1 * var(--s2)) 0 var(--s4)}.exvmore .on{color:var(--ink);text-decoration:none}
 @media(max-width:600px){.vm{align-items:flex-end;padding:var(--s2)}.vmc{border-radius:32px;max-height:92dvh;margin-bottom:env(safe-area-inset-bottom,0px)}.vmh::before{content:'';position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.25)}}
 .vm:not([hidden]) .vmc{animation:sheetin .38s var(--ease)}@keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .list li.hephd{display:block;border:0;padding:var(--s4) 0 var(--s1)}
@@ -476,7 +484,7 @@ main.swiping section{transition:none;animation:none}
 /* exercise screen */
 .exttl{font:var(--t-display);font-size:clamp(36px,9vw,48px);line-height:1.02;margin:var(--s2) 0 var(--s2)}
 .exact{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s5)}
-.vidbtn{background:var(--surface-2);padding:var(--s2) var(--s5) var(--s2) var(--s2);gap:var(--s3)}
+
 .play{width:32px;height:32px;border-radius:50%;background:var(--action);position:relative;flex:none}.play::after{content:'';position:absolute;left:12px;top:9px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
 button.hurts{background:none;min-height:44px;padding:0 var(--s1);color:var(--danger);text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 button.hurts:hover{background:none}
@@ -2105,7 +2113,15 @@ const pl3=e=>[e[0],e[1],e[2].replace(/^2×/,'3×'),e[3]];
 function plyoGrp(w,day){const P=PLD,base=w===0?[[P.cp],[P.od],[P.sp]]:[[pl3(P.cp)],[pl3(P.od)],[pl3(P.sp)]];
  if(w>=2)base.push([P.d90,P.wf],[P.sad,P.tf]);if(w>=3){base.push([P.rev],[P.rock]);if(day>1)base.push([P.sb])}return base}
 const PRE=[['pt1','Standing turn throws with a pause','×5',''],['pt2','Step-behind throws','×5','']];
-// Champion exercise video library (exercise name -> YouTube), same exercise only
+// ── EXERCISE VIDEOS ─────────────────────────────────────────────────────────────
+// One entry per exercise id: VID.<id> = [link] (a second link is shown as "Video 2").
+// A link can be any of:
+//   · YouTube (watch, youtu.be, shorts or embed link; unlisted is fine)
+//   · Vimeo (vimeo.com/123456789, or vimeo.com/123456789/abcdef for unlisted)
+//   · a video file: an https link to an .mp4/.mov/.m4v, or a file put in /videos and
+//     written as 'videos/name.mp4' (ships inside the app, plays with no internet)
+// Exercises with no entry show "Video coming soon". The full fill-in list is
+// docs/exercise-videos.csv. Same exercise only: never a "close enough" video.
 const YT='https://www.youtube.com/watch?v=',PRO=YT+'oDVIGcaS4tc',SUP=YT+'__TSVq20QJk',ER0=YT+'mPtuBmihcYo',IR0=YT+'UKOCOpIioqU',FC=YT+'t1AgZI53wCg',LR=YT+'h_Scp2WT5_8',SLER=YT+'r2dSaAwBhK4',PT_=YT+'OJ0x1pqceog',PY=YT+'Ezax5o39heU';
 // Hamstring (gracilis) graft track: [id,name,dose,how,fromWeek,untilWeek]
 const HAM=[['hsi','Heel-dig hamstring isometrics at 30°, 60° and 90°','','Lie on your back with the knee bent to each angle. Dig your heel into the floor and hold 30 seconds. Light effort: stop if you feel cramping or pulling where the tendon was taken.',3,7],
@@ -2116,6 +2132,23 @@ const HAM=[['hsi','Heel-dig hamstring isometrics at 30°, 60° and 90°','','Lie
  ['hsb','Single-leg bridges','3×8','',9,99],
  ['rdl','Light Romanian deadlift','3×8','Start light and add weight slowly.',12,99]];
 const VID={hsb:[YT+'FLjg8q7_eNo'],hcr:[YT+'_Po5faFFgf4'],rdl:[YT+'XVebm1EI1Vo'],bw1:[ER0],bw2:[IR0],bw3:[YT+'ZHYQy1Qs2L8'],bw4:[YT+'0nxpw3K3Onc'],h1f:[PRO,SUP],h2a_er:[ER0],h2a_ir:[IR0],h2b:[FC],h2c:[LR],h2d:[YT+'OUhAo6vtwhY'],h2e:[SLER],h2f:[YT+'yWXmznEth6Q'],h2g:[PT_],h2h:[PY],h2i:[YT+'FMtEKmi2Q7A'],h2j:[YT+'JrRigCibA6Q'],h2k:[YT+'cP7vMtDEEF0'],h2l_pro:[PRO],h2l_sup:[SUP],h2m:[YT+'9pyPPT-K9BE'],h2n:[YT+'FN-M5ONAxjE'],h3a_er:[ER0],h3a_ir:[IR0],h3b:[FC],h3c:[LR],h3d:[SLER],h3f:[PT_],h3g:[PY]};
+// Turn a link into something the player can show. k: yt | vimeo | file.
+const VSITE='https://tommyjohnrehab.netlify.app';
+function vParse(u){u=String(u||'').trim();if(!u)return null;let m=u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+ if(m)return{k:'yt',id:m[1],poster:`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`,open:'https://www.youtube.com/watch?v='+m[1],site:'YouTube'};
+ m=u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i);if(m){const h=m[2]||((u.match(/[?&]h=([0-9a-f]+)/i)||[])[1]);return{k:'vimeo',id:m[1],h,open:`https://vimeo.com/${m[1]}${h?'/'+h:''}`,site:'Vimeo'}}
+ if(/\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(u))return{k:'file',src:u};return null}
+const vids=id=>(VID[id]||[]).map(vParse).filter(Boolean);
+const isNat=()=>{try{return!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}};
+// Muted to start (Training app tester: a demo that starts with sound stops the patient's
+// podcast or music); the player's speaker button turns sound on. In the iOS app YouTube
+// refuses embeds from capacitor://localhost (Error 153), so it plays via yt.html on the site.
+function vEmbed(v){if(v.k==='yt')return isNat()?`${VSITE}/yt.html?v=${v.id}`:`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
+ return `https://player.vimeo.com/video/${v.id}?${v.h?'h='+v.h+'&':''}autoplay=1&muted=1&playsinline=1&title=0&byline=0&portrait=0&dnt=1`}
+function vCard(id,name){const V=vids(id);if(!V.length)return `<div class="exvid none"><span class="play off" aria-hidden="true"></span><span>Video coming soon</span></div>`;
+ const v=V[0];return `<div class="exvid" data-vplay="${id}" data-vi="0">${v.k==='file'?`<video src="${esc(v.src)}#t=0.1" controls playsinline muted preload="metadata" title="${esc(name)}"></video>`:`<button type="button" class="vposter" aria-label="Play video: ${esc(name)}"${v.poster?` style="background-image:url('${v.poster}')"`:''}><span class="play big" aria-hidden="true"></span></button>`}</div>${V.length>1?`<p class="small exvmore">${V.map((q,i)=>`<button type="button" class="linkish${i?'':' on'}" data-vsel="${i}">Video ${i+1}</button>`).join(' · ')}</p>`:''}`}
+function vPlay(box,i){const id=box.dataset.vplay,v=vids(id)[i];if(!v)return;box.dataset.vi=i;const n=(EXR[id]||[])[1]||'Exercise video';
+ box.innerHTML=v.k==='file'?`<video src="${esc(v.src)}" controls playsinline muted autoplay title="${esc(n)}"></video>`:`<iframe src="${esc(vEmbed(v))}" title="${esc(n)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
 function buildBlocks(){if(!S.profile)return[];const d=daysPost(),c=Math.floor(d/7),p=PH[phaseIdx(weekOf(d))],st=stage(),B=[];
  const ex=p.e.filter(e=>e[4]<=c&&c<e[6]&&fits(e)),hi=hepAt(d),due=acDue(),H=hi>=0&&due?HEP[hi]:null;
  const hep=t=>{if(!H)return;const G=SS[H.n],by=Object.fromEntries(H.e.map(e=>[e[0],e]));
@@ -2200,10 +2233,10 @@ function openEx(id){EXS=exSteps();if(!EXS.length)return;let i=id?EXS.findIndex(x
 function renderEx(anim){if(!S.profile)return;EXS=exSteps();if(!EXS.length){location.replace('#plan');return}
  if(S.exAt&&S.exAt.d===today()){const i=EXS.findIndex(x=>x.id===S.exAt.id&&x.set===S.exAt.set);if(i>=0)EXI=i}else{const i=EXS.findIndex(stepOpen);EXI=i<0?0:i}
  EXI=Math.min(EXI,EXS.length-1);const x=EXS[EXI],e=x.e;EXR[e[0]]=e;const allDone=!EXS.some(stepOpen);
- const ss=x.grp.length>1&&x.b.grp,lab=exLabel(x.b,x.id),kind=x.b.h.replace(/:.*/,''),V=(VID[x.id]||[]).length;
+ const ss=x.grp.length>1&&x.b.grp,lab=exLabel(x.b,x.id),kind=x.b.h.replace(/:.*/,'');
  const eye=ss?`${kind} · Superset ${lab}`:x.b.grp?`${kind} · ${lab}`:`${kind} · ${x.b.it.filter(e=>!atPT(e)).findIndex(q=>q[0]===x.id)+1} of ${x.b.it.filter(e=>!atPT(e)).length}`;
- $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>${exFlow(x)}
-  <div class="exact"><button type="button" class="vidbtn" data-vid="${x.id}"><span class="play" aria-hidden="true"></span>${V?'Watch video':'Find a video'}</button><button type="button" class="hurts" id="exhurt">This hurts</button></div>
+ $('#exbody').innerHTML=`<p class="eyebrow">${esc(eye)}</p><h2 class="exttl">${esc(e[1])}</h2><p class="t-body muted" style="margin:0 0 var(--s4)">${esc(e[2].replace(/(\d)×(\d)/,'$1 × $2'))}</p>${vCard(x.id,e[1])}${exFlow(x)}
+  <div class="exact"><button type="button" class="hurts" id="exhurt">This hurts</button></div>
   ${ss?`<div class="sstiles">${x.grp.map(q=>{const qi=exLabel(x.b,q[0]);return `<button type="button" class="sst${q[0]===x.id?' on':''}${setsDone(q[0])>=nSets(q[2])?' dn':''}" data-goex="${q[0]}"><b>${qi}</b><span>${esc(q[1])}</span></button>`}).join('')}</div>`:''}
   ${x.sets>1?`<div class="setrow"><h3>Set ${x.set} of ${x.sets}</h3><div class="setdots">${Array.from({length:x.sets},(_,k)=>`<span class="${k+1===x.set?'on':''}${setsDone(x.id)>k?' dn':''}">${setsDone(x.id)>k&&k+1!==x.set?'✓':k+1}</span>`).join('')}</div></div>`:''}
   ${wtOK(x.e)?wtCard(x):''}${tMin(e)?'<div id="extimer"></div>':''}${e[3]?`<div class="card exhow"><p class="eyebrow">How to do it</p><p style="margin:var(--s2) 0 0">${esc(e[3])}</p></div>`:''}`;tMount(x);
@@ -2339,7 +2372,8 @@ function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(
  clearInterval(tourSoon.t);tourSoon.t=0;if(!S.tourDone)setTimeout(tour,500)},400)}
 let JUST=null,EXBUSY=false; // the set just ticked, so renderEx can play it; a tick playing before the slide
 $('#exprev').addEventListener('click',()=>{if(EXI<=0)return;EXI--;const x=EXS[EXI];exMark(x.id,Math.min(setsDone(x.id),x.set-1));S.exAt={d:today(),id:x.id,set:x.set};save();scrollTo(0,0);renderEx('nav-pop')});
-$('#exbody').addEventListener('click',e=>{const v=e.target.closest('[data-vid]');if(v)return openVideo(v.dataset.vid);
+$('#exbody').addEventListener('click',e=>{const vp=e.target.closest('.vposter');if(vp)return vPlay(vp.closest('[data-vplay]'),0);
+ const vs=e.target.closest('[data-vsel]');if(vs){const b=$('#exbody [data-vplay]');vs.parentNode.querySelectorAll('[data-vsel]').forEach(q=>q.classList.toggle('on',q===vs));return vPlay(b,+vs.dataset.vsel)}
  const g=e.target.closest('[data-goex]');if(g){const i=EXS.findIndex(q=>q.id===g.dataset.goex&&stepOpen(q));const j=i>=0?i:EXS.findIndex(q=>q.id===g.dataset.goex);if(j>=0&&j!==EXI){const a=j>EXI?'nav-push':'nav-pop';EXI=j;S.exAt={d:today(),id:EXS[j].id,set:EXS[j].set};save();renderEx(a)}return}
  if(e.target.closest('#exhurt')){const x=EXS[EXI];openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-skipex="${x.id}">Skip this exercise</button></div>`,1)}});
 $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-skipex]');if(!k)return;const id=k.dataset.skipex,t=today();S.skip=S.skip||{};S.skip[t]=S.skip[t]||{};S.skip[t][id]=true;for(const d of Object.keys(S.skip).sort().slice(0,-14))delete S.skip[d];save();closeModal();
@@ -2353,7 +2387,6 @@ function renderBrace(){const w=weekOf(daysPost()),B=braceNow();
  <h3 style="margin-top:var(--s5)">Moving your elbow at home</h3><ul><li>Move only within the brace limits for the week. Your elbow motion exercise is on today's plan.</li><li>Your PT also works on your motion at each visit.</li></ul>
  <h3>What full motion means</h3><p>Every elbow is different, so compare with your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Your motion should be back to normal by about week 8.</p>
  <h3>Tell your PT if</h3><ul><li>Your motion gets worse instead of better.</li><li>You feel pinching at the end of bending or straightening.</li><li>Pain stops you from reaching the brace limits.</li></ul>`}
-const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);return m?m[1]:null};
 let ASK=null,MENU=null,TT=null;
 function openModal(title,html,sm){if(ASK){const r=ASK;ASK=null;r(false)}$('#vmt').textContent=title;$('#vmb').innerHTML=html;$('#vm').classList.toggle('sm',!!sm);$('#vm').hidden=false;document.body.style.overflow='hidden';$('#vmx').focus()}
 function closeModal(){$('#vm').hidden=true;$('#vmb').innerHTML='';document.body.style.overflow='';if(ASK){const r=ASK;ASK=null;r(false)}}
@@ -2372,8 +2405,6 @@ function closeMenu(){if(MENU){MENU._a.setAttribute('aria-expanded','false');MENU
 document.addEventListener('click',e=>{if(MENU&&!MENU.contains(e.target)&&e.target.closest('[data-more]')!==MENU._a)closeMenu()});
 addEventListener('scroll',closeMenu,{passive:true});
 const MORE='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
-function openVideo(id){const e=EXR[id];if(!e)return;const V=(VID[id]||[]).map(ytId).filter(Boolean);
- openModal(e[1],(V.length?`<div class="vfr"><iframe src="https://www.youtube-nocookie.com/embed/${V[0]}?rel=0&modestbranding=1&playsinline=1" title="${esc(e[1])}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="small">${V.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">${V.length>1?'Video '+(i+1):'Watch on YouTube'} ↗</a>`).join(' · ')}</p>`:`<div class="vnone"><p style="margin:0 0 6px">Video coming soon.</p><p class="small" style="margin:0"><a href="https://www.youtube.com/@ChampionPTP/search?query=${encodeURIComponent(e[1])}" target="_blank" rel="noopener">Search Champion's YouTube channel ↗</a></p></div>`)+`<p style="margin:var(--s3) 0 var(--s1)"><b>${esc(e[2])}</b></p>${e[3]?`<p class="small" style="margin:0">${esc(e[3])}</p>`:''}`)}
 const thCount=it=>it.reduce((a,[x,b])=>a+(/ft|Flat|line/.test(x)&&/^\d+(-\d+)?$/.test(b)?parseInt(b):0),0);
 function thTop(it){let best=null,bf=-1;it.forEach(([a,b])=>{const m=/(\d+)\s*ft/.exec(a);if(m&&/^\d+(-\d+)?$/.test(b)&&+b>0&&+m[1]>=bf){bf=+m[1];best=`${m[1]} ft × ${b}`}});return best||(it.length===1&&it[0][0].length<26?it[0][0]:null)}
 const thLocked=()=>!!S.profile&&stage()!=='throw';
