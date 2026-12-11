@@ -3,7 +3,7 @@
 //
 //   mountMovementTest(root, { testId, surgerySide, doneLabel, onResult, onExit })
 //
-// surgerySide: 'left' | 'right' (names the arms "Surgery arm" / "Other arm").
+// surgerySide: 'left' | 'right' (names the arms "Surgical arm" / "Other arm").
 // onResult(result): every time the runner saves (results screen, after redo).
 //   result = { testId, savedAt, status, left: { flexionDeg, extensionDeg,
 //              repFlexionDeg, repExtensionDeg } | null, right: …, painReported,

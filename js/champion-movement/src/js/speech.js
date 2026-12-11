@@ -90,6 +90,13 @@ export function beginTestAudio() {
 }
 export function toggleAudio() { setAudioEnabled(!_enabled); return _enabled; }
 
+// iOS Safari can report speechSynthesis.speaking forever once the camera is on
+// (WebKit 218815), which held the elbow test on "Listen to instructions…"
+// (Dec 11, 2026). Trust it only for about as long as the line takes to say.
+let _phoneUntil = 0;
+function phoneVoiceSpeaking() {
+  return phoneVoiceAllowed() && !!window.speechSynthesis?.speaking && Date.now() < _phoneUntil;
+}
 export function speak(text, interrupt = false, options = {}) {
   if (typeof window === 'undefined' || !text) return;
   if (!_enabled) { note('off', text); return; }
@@ -105,9 +112,13 @@ export function speak(text, interrupt = false, options = {}) {
   utt.pitch  = 1.0;
   utt.volume = 1.0;
   if (_voice) utt.voice = _voice;
+  _phoneUntil = Math.max(interrupt ? 0 : _phoneUntil, Date.now()) + 2500 + String(text).split(/\s+/).length * 450;
   if (typeof options.onEnd === 'function') {
-    utt.onend = options.onEnd;
-    utt.onerror = options.onEnd;
+    let ended = false;
+    const end = () => { if (ended) return; ended = true; clearTimeout(guard); options.onEnd(); };
+    const guard = setTimeout(end, _phoneUntil - Date.now());
+    utt.onend = end;
+    utt.onerror = end;
   }
   window.speechSynthesis.speak(utt);
 }
@@ -121,7 +132,7 @@ export function cancelSpeech() {
 // Returns true while the synthesizer is actively speaking.
 // Use this to gate movement recording until instructions finish.
 export function isSpeaking() {
-  return clipsPlaying() || !!_waiting || (phoneVoiceAllowed() && !!window.speechSynthesis?.speaking);
+  return clipsPlaying() || !!_waiting || phoneVoiceSpeaking();
 }
 
 // ── The phone's own voice (text-to-speech) ─────────────────────────────────
@@ -345,6 +356,7 @@ function applyAudioSessionType() {
 
 // Unlock Web Audio inside a tap (iOS).
 function primeClips() {
+  unlockSharedAudio();
   applyAudioSessionType();
   audioCtx();
   wakeAudio();
@@ -424,6 +436,16 @@ function playClipsWhenReady(text, interrupt, options) {
 }
 
 function clipsPlaying() {
+  // Dec 11, 2026 (TJ elbow test stuck on "Listen to instructions…"): when iOS
+  // parks the audio engine after the camera starts, its clock stops, so a
+  // queued cue's end never arrives and nothing is heard. A cue now also ends
+  // by the wall clock: its length plus 1.5 s after it was queued.
+  const now = Date.now();
+  for (const q of _queue.filter(q => q.wallEnd && now > q.wallEnd)) {
+    _queue = _queue.filter(x => x !== q);
+    for (const src of q.sources) { try { src.onended = null; src.stop(); } catch {} }
+    if (!q.done) { q.done = true; note('engine stalled', ''); try { q.onEnd?.(); } catch {} }
+  }
   return _fileQueue.length > 0 || (!!_ctx && _queue.some(q => q.end > _ctx.currentTime));
 }
 
@@ -451,9 +473,31 @@ let _fileRunning = false;
 let _fileRefused = '';           // why the phone refused to play a file, if it did
 const _fileEls = new Map();      // url -> <audio>
 function filePlaybackWanted() {
-  return inNativeShell() && typeof Audio !== 'undefined' && !_fileRefused;
+  if (typeof Audio === 'undefined' || _fileRefused) return false;
+  return inNativeShell() || !!_sharedEl;
+}
+// In a browser (Safari), only an <audio> that first played inside a tap may
+// play later from a timer, and the camera starting can park the audio engine.
+// So the Start tap unlocks one shared <audio> (unlockSharedAudio) and every
+// cue's file plays through it. Dec 11, 2026.
+let _sharedEl = null;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+function unlockSharedAudio() {
+  if (inNativeShell() || _sharedEl || typeof Audio === 'undefined') return;
+  try {
+    const a = new Audio();
+    a.setAttribute('playsinline', '');
+    a.src = SILENT_WAV;
+    const p = a.play();
+    _sharedEl = a;
+    Promise.resolve(p).then(() => note('browser audio unlocked', ''), () => { if (_sharedEl === a) _sharedEl = null; note('browser audio locked', ''); });
+  } catch { _sharedEl = null; }
 }
 function fileEl(url) {
+  if (_sharedEl && !inNativeShell()) {
+    if (_sharedEl.src !== url) { _sharedEl.src = url; try { _sharedEl.load(); } catch { /* ignore */ } }
+    return _sharedEl;
+  }
   let a = _fileEls.get(url);
   if (!a) { a = new Audio(url); a.preload = 'auto'; _fileEls.set(url, a); }
   return a;
@@ -564,7 +608,7 @@ function playClips(text, interrupt, options) {
     return false;
   }
   if (interrupt) { stopClips(); cancelPhoneVoice(); }
-  else if (phoneVoiceAllowed() && window.speechSynthesis?.speaking) return false;   // keep order behind the phone voice
+  else if (phoneVoiceSpeaking()) return false;   // keep order behind the phone voice
   _stats.clips++;
   const now = ctx.currentTime + 0.02;
   const queuedEnd = _queue.reduce((m, q) => Math.max(m, q.end), 0);
@@ -583,6 +627,7 @@ function playClips(text, interrupt, options) {
     });
   });
   item.end = t;
+  item.wallEnd = Date.now() + (t - ctx.currentTime) * 1000 + 1500;
   const last = item.sources[item.sources.length - 1];
   last.onended = () => {
     _queue = _queue.filter(q => q !== item);

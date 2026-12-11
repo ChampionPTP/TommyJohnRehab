@@ -82,7 +82,7 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .iconbtn,.topbar .acct{width:44px;height:44px;min-height:44px;padding:0;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-edge);box-shadow:var(--glass-hi),0 4px 16px rgba(0,0,0,.25);color:var(--ink);flex:none}
 .iconbtn:hover{background:rgba(48,54,66,.6)}
 .iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.card .iconbtn,.cm .iconbtn{width:36px;height:36px;min-height:36px;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--mute)}
+.card .iconbtn,.cm .iconbtn,.post .iconbtn{width:36px;height:36px;min-height:36px;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--mute)}
 .card .iconbtn:hover,.cm .iconbtn:hover{background:rgba(255,255,255,.08);color:var(--ink)}
 .topbar .sp{width:44px;flex:none}
 @media(min-width:769px){.topbar{padding:env(safe-area-inset-top,0px) var(--s5) 0}.topbar .tt{text-align:left}.topbar .sp{display:none}}
@@ -228,6 +228,18 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .msang{position:absolute;transform:translate(16px,-50%);font:800 34px/1 var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .msang.pop{animation:mspop .5s var(--ease)}@keyframes mspop{40%{transform:translate(16px,-50%) scale(1.35);color:#4ade80}}
 .msx{position:absolute;top:var(--s3);right:var(--s3)}
+.msarms{display:flex;gap:10px}.msarm{flex:1;min-width:0;padding:14px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.msarm.me{border-color:rgba(220,38,38,.45)}.msarm .eyebrow{margin:0 0 var(--s3);color:rgba(255,255,255,.6)}.msarm.me .eyebrow{color:#f87171}
+.msarm .k{font:var(--t-caption);color:rgba(255,255,255,.6);margin-top:var(--s2)}.msarm .v{font:800 40px/1.05 var(--font-display)}.msarm .v.e{color:rgba(255,255,255,.3)}.msarm .d{font:var(--t-caption);color:rgba(255,255,255,.45);margin-top:var(--s2)}
+.mstogo{padding:12px 14px;margin:10px 0 0}.mstogo .t{display:flex;justify-content:space-between;gap:var(--s2);font-size:14px}.mstogo .t span{color:rgba(255,255,255,.6)}.mstogo.done .t span{color:var(--ok,#4ade80)}
+.mstogo .tr{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}.mstogo .tr i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7f1d1d,var(--action))}.mstogo.done .tr i{background:var(--ok,#4ade80)}
+.mstogo .g{font:var(--t-caption);color:rgba(255,255,255,.5);margin-top:6px}
+.msgo{margin-top:var(--s4)}.mscap{text-align:center;margin:var(--s2) 0 var(--s5)}.msfoot{margin-top:var(--s4)}
+.msgraph{padding:14px 14px 10px}.msgh{display:flex;justify-content:space-between;align-items:baseline}.msgh b{font-size:15px}.msgh span{font:var(--t-caption);color:rgba(255,255,255,.6)}
+.mst{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s3)}.mst b{font-size:13px}.mst span{font:var(--t-caption);color:var(--ok,#4ade80)}
+.msdiv{height:1px;background:rgba(255,255,255,.1);margin:6px 0 0}
+.msch{width:100%;height:auto;display:block;overflow:visible}.msch text{fill:rgba(255,255,255,.45);font:500 10px var(--font)}.msch .gv{fill:#fff;font:700 11.5px var(--font)}.msch .gl{stroke:rgba(255,255,255,.45);stroke-dasharray:4 4}
+.msch .ln{fill:none;stroke:var(--action);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.msch .pt{fill:var(--action)}.msch .lp{fill:#fff;stroke:var(--action);stroke-width:3}
 .romr{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2) var(--s4);padding:var(--s2) 0}.romr+.romr{border-top:1px solid var(--hair)}.romr>span{grid-column:1/-1}
 .romr div{display:flex;flex-direction:column}.romr b{font:800 26px/1.1 var(--font-display)}.romr div:last-child b{font:600 16px/1.3 var(--font);padding-top:6px}.romr span{font:var(--t-caption);color:var(--mute)}
 .romr.big b{font-size:48px}.romr.big div:last-child b{font-size:18px}
@@ -330,22 +342,48 @@ footer{font:var(--t-caption);font-weight:400;color:var(--dim);padding:var(--s2) 
 .bub small{display:block;color:var(--mute);font:var(--t-caption);font-weight:400;margin-top:var(--s1)}
 .xform{display:flex;flex-direction:column;gap:var(--s2)}
 .inbox li{cursor:pointer}.un{display:inline-block;min-width:20px;padding:1px 7px;border-radius:var(--r-full);background:var(--action);color:#fff;font:var(--t-caption);font-weight:700;text-align:center}
-/* community */
-.feedbar{display:flex;align-items:center;gap:var(--s3);margin:var(--s5) 0 var(--s2)}
-.feedbar label{font:var(--t-small);color:var(--mute);white-space:nowrap}
-.feedbar select{width:auto;min-height:40px;padding:var(--s2) var(--s6) var(--s2) var(--s3)}
-.feedbar .sp{flex:1}
-.post{margin-top:var(--s4)}.post.hid{opacity:.6}
-.post .ph{display:flex;align-items:flex-start;gap:var(--s3)}
-.post .who{flex:1;min-width:0}.post .who b{display:block}.post .who span{display:block;font:var(--t-small);color:var(--mute)}
-.kb{display:inline-block;margin:var(--s2) 0 0;padding:2px 10px;border-radius:var(--r-full);font:var(--t-caption);background:rgba(255,255,255,.07);color:var(--ink-2)}
-.pb{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--s2) 0}
-.pm{margin:var(--s2) 0;border-radius:var(--r-md);overflow:hidden;background:#000}.pm img,.pm video{display:block;width:100%;max-height:70vh;object-fit:contain}
-.pa{display:flex;gap:var(--s1);flex-wrap:wrap;border-top:1px solid var(--line);padding-top:var(--s2);margin:var(--s2) calc(-1 * var(--s3)) 0}
-.pa button[aria-pressed=true]{color:#fff}
+/* Team: Clubhouse (Dec 2026) */
+#v-community,#v-expert{position:relative;isolation:isolate}
+#v-community::before,#v-expert::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+.tgl{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.cav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font:600 13px var(--font);color:#fff;text-transform:uppercase}
+.cshare{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;min-height:56px;color:rgba(255,255,255,.45);font:400 16px var(--font);text-align:left;cursor:pointer;box-shadow:none}
+.cshare:hover{background:rgba(255,255,255,.1)}.cshare .t{flex:1}.cshare svg{width:22px;height:22px;stroke:rgba(255,255,255,.6);fill:none;stroke-width:1.9}
+#cform{padding:16px}#cform h3{margin-top:0}
+.cchips{display:flex;gap:8px;margin:var(--s4) 0 var(--s1);overflow-x:auto;scrollbar-width:none}.cchips::-webkit-scrollbar{display:none}
+.cchips button{flex:none;min-height:36px;padding:7px 14px;border-radius:999px;border:0;background:rgba(255,255,255,.06);color:var(--mute);font:600 14px var(--font);box-shadow:none}
+.cchips button[aria-pressed=true]{background:var(--selected,#2f3642);color:#fff}
+.post{margin-top:var(--s3);padding:14px 16px;overflow:hidden}.post.hid{opacity:.6}
+.post .ph{display:flex;align-items:center;gap:10px}
+.post .who{flex:1;min-width:0}.post .who b{display:block;font-size:15px}.post .who b em{font-style:normal;font-weight:500;color:var(--mute)}.post .who span{display:block;font:var(--t-caption);color:rgba(255,255,255,.45)}
+.post.win{border-color:rgba(232,185,49,.45);background:linear-gradient(180deg,rgba(232,185,49,.16),rgba(255,255,255,.03) 60%)}
+.post.win .ph{align-items:center;gap:12px}.post.win .ey{font:700 12px var(--font);letter-spacing:.1em;text-transform:uppercase;color:#e8b931}
+.post.win .wt{font:800 26px/1 var(--font-display);text-transform:uppercase;margin-top:3px;overflow-wrap:anywhere}
+.post .when{font:var(--t-caption);color:rgba(255,255,255,.45);align-self:flex-start;margin-top:4px}
+.pvelo{margin:12px -16px 0;padding:26px 16px 20px;text-align:center;background:radial-gradient(ellipse 70% 70% at 30% 30%,#3a4458,#12151b 75%)}
+.pvelo b{display:block;font:800 84px/.85 var(--font-display);color:#e8b931}.pvelo span{display:block;margin-top:6px;font:700 12px var(--font);letter-spacing:.12em;color:#fff}
+.pb{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font-size:15px;line-height:1.45}
+.pm{margin:12px -16px 0;overflow:hidden;background:#000}.pm img,.pm video{display:block;width:100%;max-height:70vh;object-fit:cover}.pm video{object-fit:contain}
+.pa{display:flex;gap:var(--s1);margin:8px -8px -6px}
+.pa button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px;background:none;border:0;box-shadow:none;color:var(--mute);font:600 14px var(--font)}
+.pa button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.pa button[aria-pressed=true]{color:#fff}.pa button[aria-pressed=true] svg.h{fill:#dc2626;stroke:#dc2626}
 .pa .sp{flex:1}
-.cms{border-top:1px solid var(--line);margin-top:var(--s2);padding-top:var(--s2)}
+.cms{border-top:1px solid rgba(255,255,255,.1);margin-top:var(--s2);padding-top:var(--s2)}
 .cm{padding:var(--s2) 0;font:var(--t-small);display:flex;gap:var(--s2);align-items:flex-start}.cm>div{flex:1;min-width:0}.cm .pb{margin:2px 0 0;font:var(--t-body)}
+/* Training room */
+.trcard{display:flex;align-items:center;gap:12px;padding:14px 16px}.trcard .avs{position:relative;width:72px;height:40px;flex:none}
+.trcard .avs i{position:absolute;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--font);font-style:normal;color:#fff;border:2px solid #161a22}
+.trcard .avs i:first-child{left:0;z-index:1;background:#dc2626}.trcard .avs i+i{left:32px;background:#2f3642}
+.trcard b{display:block;font-size:16px}.trcard span{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.trsafe{font:var(--t-caption);color:rgba(255,255,255,.45);margin:var(--s3) 2px 0;line-height:1.4}
+#xbox .xmsgs{margin-top:var(--s3)}
+#xbox .bub{border-radius:20px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);border-bottom-left-radius:6px;font-size:15px;line-height:1.45}
+#xbox .bub.me{background:#2f3642;border-color:transparent;border-bottom-left-radius:20px;border-bottom-right-radius:6px}
+#xbox .bub small{color:rgba(255,255,255,.45)}
+.xdock{position:sticky;z-index:5;bottom:calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:8px;align-items:flex-end;margin-top:var(--s4)}
+.xdock textarea{flex:1;min-height:48px;max-height:140px;padding:12px 18px;border-radius:24px;background:rgba(30,32,38,.92);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);resize:none;font:400 16px/1.4 var(--font);color:#fff}
+.xdock button{flex:none;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center}.xdock button svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* community (old) removed */
 .cmf{display:flex;gap:var(--s2);margin-top:var(--s2)}.cmf input{flex:1;min-width:0}
 .hidnote{font:var(--t-small);color:var(--caution);margin:var(--s2) 0 0}
 /* pop-up menu */
@@ -565,7 +603,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .gseg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--surface-2,#1c2029)}
 .gseg button{flex:1;position:relative;min-height:34px;padding:6px 8px;border-radius:9px;background:transparent;color:var(--mute);font:600 14px/1.2 var(--font);box-shadow:none;border:0}
 .gseg button[aria-selected=true]{background:var(--selected);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.gseg .tb{position:absolute;top:2px;right:6px}
+.gseg .tb{position:absolute;top:2px;right:6px;left:auto}
 .thlockc{text-align:center;padding:var(--s6) var(--s5)}.thlk{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface-2,#1c2029)}.thlk svg{width:28px;height:28px;fill:none;stroke:#e8b931;stroke-width:1.9}
 .thlkt{font:var(--t-title);text-transform:uppercase;margin:var(--s4) 0 var(--s2)}.bar.gold i{background:#e8b931}
 .thbig{font:800 48px/1 var(--font-display);text-transform:uppercase;margin:var(--s2) 0 var(--s1)}
@@ -612,8 +650,8 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hmile .ic svg{width:20px;height:20px;fill:none;stroke:#e8b931;stroke-width:2}.hmile b{display:block;font-size:15px}.hmile span.s{font-size:13px;color:rgba(255,255,255,.6)}.hmile .chev{margin-left:auto;color:rgba(255,255,255,.5)}
 #cid:not([open]){display:none}
 /* Program remodel (Dec 2026): P1 week strip + superset cards, P2 you-are-here, P3 throwing countdown */
-#v-plan,#v-roadmap,#v-throwing,#v-progress,#v-trophy,#v-cal{position:relative;isolation:isolate}
-#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-progress::before,#v-trophy::before,#v-cal::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-plan,#v-roadmap,#v-throwing,#v-measure,#v-progress,#v-trophy,#v-cal{position:relative;isolation:isolate}
+#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-measure::before,#v-progress::before,#v-trophy::before,#v-cal::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 #v-throwing.gold::before{background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 120% 50% at 50% 95%,rgba(232,185,49,.16),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 .wkstrip{display:flex;padding:12px 10px;margin:0}.wkc{flex:1;text-align:center}.wkc span{display:block;font-size:12px;color:rgba(255,255,255,.55)}
 .wkc i{display:grid;place-items:center;width:32px;height:32px;margin:8px auto 0;border-radius:50%;background:rgba(255,255,255,.08);font-style:normal;font-weight:700;font-size:14px;color:#fff}
@@ -706,7 +744,7 @@ body.has-rest-bar .exnext{visibility:hidden}
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select>
       <span class="small muted">Your surgeon or operative report will say which. Each has its own timeline.</span></div></div>
     <div class="onbt" data-step="2"><div class="onbtt">When, and which arm?</div><p class=onbts>We count your weeks from the surgery date.</p></div>
-    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgery arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
+    <div data-step="2"><div class="field"><label for="sd">Surgery date</label><input type="date" id="sd" required></div><div class="field"><label for="side">Surgical arm</label><select id="side"><option value="">Choose one</option><option value="L">Left</option><option value="R">Right</option></select><span class="small muted">The camera test uses it to tell your arms apart.</span></div><div class="field" id="grf"><label for="gr">Graft (tendon used)</label>
       <select id="gr" required><option value="" disabled>Choose one</option><option value="pl">Palmaris longus (forearm/wrist)</option><option value="gr">Gracilis (hamstring, from the knee)</option><option value="al">Allograft (donor)</option></select>
       <span class="small muted">Your operative report or surgeon will know. It changes leg and wrist precautions.</span></div></div>
     <div class="onbt" data-step="3"><div class="onbtt">What do you play?</div><p class=onbts>Pitchers get long toss, then bullpens. Position players get their own throwing program.</p></div>
@@ -784,13 +822,12 @@ body.has-rest-bar .exnext{visibility:hidden}
 </div></section>
 
 <section id="v-expert" class="band" hidden><div class="wrap" style="max-width:760px">
-  <h2>Ask an expert</h2>
+  <h2>Training room</h2>
   <div id="xbox"></div>
 </div></section>
 
 <section id="v-community" class="band" hidden><div class="wrap" style="max-width:760px">
   <h2>Community</h2>
-  <p class="lede">Share updates, ask questions and celebrate milestones with others going through Tommy John rehab.</p>
   <div id="cbox"></div>
 </div></section>
 
@@ -2208,7 +2245,7 @@ const TOUR=[
  {v:'plan',s:'#plblocks .exi',t:'Your exercises',b:'Letters mean a superset: 1A, then 1B, then back to 1A. Tap a name for how to do it, a video, and the weight you used, which the app charts over time. Tap the circle to check it off.'},
  {s:TABSEL('program'),t:'Throwing',b:'Locked until your plan reaches throwing and your surgeon clears you. Then it guides you session by session.'},
  {s:TABSEL('team'),t:'Community',b:'Talk with other athletes coming back from the same surgery.'},
- {s:TABSEL('team'),t:'Ask an expert',b:'Send a question to a Champion physical therapist.'},
+ {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your rehab.'},
  {s:'#tbmenu',t:'You',b:'Change your surgery details, manage your account, see warning signs, or take this tour again.'},
  {v:'today',t:'You\'re all set',b:'If something feels wrong, open Warning signs on the Today screen and call your surgeon. Follow your surgeon and PT if they tell you something different from the app.'}];
 let TR=null;
@@ -2276,7 +2313,7 @@ function thTop(it){let best=null,bf=-1;it.forEach(([a,b])=>{const m=/(\d+)\s*ft/
 const thLocked=()=>!!S.profile&&stage()!=='throw';
 function showLock(){openModal('Throwing is locked',`<h3>Unlocks after week ${itStart()}</h3><p>${esc(lockMsg())}</p><p class="small muted">Until then, keep up today's plan. Throwing too early can hurt the repair.</p><button type="button" class="pri wide" data-close="1">Got it</button>`,1)}
 
-// ---------- Ask an expert + Community (Supabase, through js/sync.js) ----------
+// ---------- Training room (Ask an expert) + Community (Supabase, through js/sync.js) ----------
 const SB=()=>window.tjAccount&&window.tjAccount.client,ME=()=>window.tjAccount&&window.tjAccount.user&&window.tjAccount.user();
 let ROLE=null,ROLEU=null,XPOLL=null,XPAT=null,CF='all';
 async function role(){const u=ME();if(!u)return null;if(ROLEU===u.id&&ROLE)return ROLE;let r={};try{r=await SB().from('profiles').select('role').eq('id',u.id).maybeSingle()}catch(e){console.warn(e)}ROLE=(r.data&&r.data.role)||'patient';ROLEU=u.id;return ROLE}
@@ -2288,50 +2325,70 @@ const ctxLine=()=>S.profile?`${SURG[PK]} · week ${weekOf(daysPost())} · ${PH[p
 const errMsg=e=>{const c=(e&&e.code)||'',m=String((e&&e.message)||e||'');if(c==='PGRST205'||c==='42P01'||/could not find the table|does not exist|schema cache/i.test(m))return 'This feature isn\'t set up yet. The database setup (social.sql) hasn\'t been run, or didn\'t finish.';if(c==='42501'||/row-level security|permission denied/i.test(m))return 'Your account doesn\'t have permission for this. Try signing out and back in.';if(/bucket not found/i.test(m))return 'Photo and video storage isn\'t set up yet (social.sql).';if(/jwt|not authenticated/i.test(m))return 'Your sign-in expired. Sign out and back in.';if(/failed to fetch|network|load failed/i.test(m))return 'Can\'t reach the server. Check your connection and try again.';return 'Something went wrong.'};
 const sbErr=(r,box,msg)=>{if(r&&r.error){console.warn(r.error);if(box)box.innerHTML=`<div class="alert amb">${esc(msg||errMsg(r.error))}<br><span class="small muted">Details: ${esc((r.error.code?r.error.code+' ':'')+(r.error.message||''))}</span></div>`;return true}return false};
 async function renderExpert(){const box=$('#xbox');try{await renderExpert0(box)}catch(e){console.warn(e);box.innerHTML=`<div class="alert amb" style="margin-top:0">Couldn't load messages. ${esc(e&&e.message||'')}</div><button type="button" class="pri wide" data-xretry="1">Try again</button>`}}
-async function renderExpert0(box){clearInterval(XPOLL);if(!SB()||!ME())return needAcct(box,'message an expert');
+async function renderExpert0(box){clearInterval(XPOLL);if(!SB()||!ME())return needAcct(box,'message the Training room');
  const r=await role();if(r==='coach'&&!XPAT)return xInbox(box);const self=XPAT===ME().id,pid=XPAT||ME().id,coach=r==='coach'&&!self;
- box.innerHTML=(coach||self?`<p class="small"><button type="button" class="linkish" data-xback="1">‹ Inbox</button> <span class="muted" id="xwho">${self?'Test: what a patient sees':''}</span></p>`:'')+(coach?'':`<p class="lede">Ask a Champion physical therapist about your rehab. For new pain, swelling, numbness or anything urgent, call your surgeon. In an emergency, call 911.</p>`)+
- `<div class="xmsgs" id="xmsgs"><p class="muted small">Loading…</p></div><form class="xform" id="xform"><label for="xin" class="small muted">${coach?'Reply':'Your message'}</label><textarea id="xin" rows="3" maxlength="4000" required placeholder="${coach?'Write a reply':'What would you like to ask?'}"></textarea><button class="pri" type="submit">Send</button></form>`;
+ box.innerHTML=(coach||self?`<p class="small"><button type="button" class="linkish" data-xback="1">‹ Inbox</button> <span class="muted" id="xwho">${self?'Test: what a patient sees':''}</span></p>`:'')+(coach?'':`<div class="tgl trcard"><span class="avs"><i>MR</i><i>AV</i></span><div><b>Champion PT team</b><span>Physical therapists at Champion answer your rehab questions here.</span></div></div><p class="trsafe">New pain, swelling, numbness or anything urgent: call your surgeon. In an emergency, call 911.</p>`)+
+ `<div class="xmsgs" id="xmsgs"><p class="muted small">Loading…</p></div><form class="xdock" id="xform"><textarea id="xin" rows="1" maxlength="4000" required aria-label="${coach?'Reply':'Your message'}" placeholder="${coach?'Write a reply':'Ask the Champion PT team…'}"></textarea><button class="pri" type="submit" aria-label="Send">${SVG.send}</button></form>`;
+ const xi=$('#xin');xi.addEventListener('input',()=>{xi.style.height='auto';xi.style.height=Math.min(xi.scrollHeight+2,140)+'px'});
  if(coach){const p=await SB().from('profiles').select('email').eq('id',pid).maybeSingle();if(p.data)$('#xwho').textContent=p.data.email}
  await xLoad(pid,coach);XPOLL=setInterval(()=>{if(location.hash==='#expert'&&$('#xmsgs'))xLoad(pid,coach);else clearInterval(XPOLL)},20000)}
 async function xLoad(pid,coach){const me=ME().id,r=await SB().from('expert_messages').select('*').eq('patient_id',pid).order('created_at',{ascending:true}).limit(300);const box=$('#xmsgs');if(!box||sbErr(r,box))return;
- box.innerHTML=r.data.length?r.data.map(m=>{const mine=m.sender_id===me,who=mine?'You':coach?'Patient':'Champion PT';return `<div class="bub${mine?' me':''}">${esc(m.body)}<small>${who} · ${esc(tm(m.created_at))}${coach&&m.context?' · '+esc(m.context):''}</small></div>`}).join(''):`<p class="muted small">${coach?'No messages yet.':'No messages yet. Your question goes to the Champion PT team, and replies show up here.'}</p>`;
+ box.innerHTML=r.data.length?r.data.map(m=>{const mine=m.sender_id===me,who=mine?'You':coach?'Patient':'Champion PT';return `<div class="bub${mine?' me':''}">${esc(m.body)}<small>${who} · ${esc(tm(m.created_at))}${coach&&m.context?' · '+esc(m.context):''}</small></div>`}).join(''):`<p class="muted small">${coach?'No messages yet.':'No messages yet. Ask anything about your rehab, and replies from the Champion PT team show up here.'}</p>`;
+ if(r.data.length&&!box.dataset.n){const last=box.lastElementChild;if(last&&last.getBoundingClientRect().bottom>innerHeight)last.scrollIntoView({block:'center'})}box.dataset.n=r.data.length;
  if(coach)await SB().from('expert_messages').update({read_by_coach:true}).eq('patient_id',pid).eq('sender_id',pid).eq('read_by_coach',false);
  else{await SB().from('expert_messages').update({read_by_patient:true}).eq('patient_id',pid).neq('sender_id',me).eq('read_by_patient',false);tabBadge(0)}}
 async function xInbox(box){box.innerHTML='<p class="muted small">Loading…</p>';const r=await SB().from('expert_messages').select('patient_id,sender_id,body,created_at,read_by_coach').order('created_at',{ascending:false}).limit(1000);if(sbErr(r,box))return;
  const T=new Map();r.data.forEach(m=>{const t=T.get(m.patient_id)||{last:m,un:0};if(m.sender_id===m.patient_id&&!m.read_by_coach)t.un++;T.set(m.patient_id,t)});
  const ids=[...T.keys()],P=ids.length?await SB().from('profiles').select('id,email').in('id',ids):{data:[]},em=Object.fromEntries((P.data||[]).map(p=>[p.id,p.email]));
- box.innerHTML=`<div class="card" style="margin-bottom:var(--s4)"><h3>Coach inbox</h3><p class="small muted" style="margin:var(--s1) 0 var(--s3)">You're signed in with a Champion PT account, so you see every patient's questions here and reply to them. Patients get the message box.</p><button type="button" data-xself="1">Send a test message as a patient</button></div>`+(ids.length?`<ul class="list inbox">${ids.map(id=>{const t=T.get(id);return `<li data-pid="${id}"><div style="flex:1;min-width:0"><b>${esc(em[id]||'Patient')}</b> ${t.un?`<span class="un">${t.un}</span>`:''}<br><span class="small muted">${esc(tm(t.last.created_at))} · ${esc(t.last.body.slice(0,90))}</span></div><span class="chev">›</span></li>`}).join('')}</ul>`:'<p class="muted small">No messages yet.</p>')}
+ box.innerHTML=`<div class="card" style="margin-bottom:var(--s4)"><h3>Training room inbox</h3><p class="small muted" style="margin:var(--s1) 0 var(--s3)">You're signed in with a Champion PT account, so you see every patient's questions here and reply to them. Patients get the message box.</p><button type="button" data-xself="1">Send a test message as a patient</button></div>`+(ids.length?`<ul class="list inbox">${ids.map(id=>{const t=T.get(id);return `<li data-pid="${id}"><div style="flex:1;min-width:0"><b>${esc(em[id]||'Patient')}</b> ${t.un?`<span class="un">${t.un}</span>`:''}<br><span class="small muted">${esc(tm(t.last.created_at))} · ${esc(t.last.body.slice(0,90))}</span></div><span class="chev">›</span></li>`}).join('')}</ul>`:'<p class="muted small">No messages yet.</p>')}
 async function xSend(e){e.preventDefault();const t=$('#xin'),body=t.value.trim();if(!body)return;const r0=await role(),pid=XPAT||ME().id,coach=r0==='coach'&&pid!==ME().id;
  const b=e.target.querySelector('button');b.disabled=true;const r=await SB().from('expert_messages').insert({patient_id:pid,sender_id:ME().id,body,context:coach?null:ctxLine()});b.disabled=false;
  if(r.error){alertBox('Message not sent. '+errMsg(r.error));return}t.value='';xLoad(pid,coach)}
 function alertBox(m){openModal('Something went wrong',`<p>${esc(m)}</p><button type="button" class="pri wide" data-close="1">OK</button>`,1)}
-function tabBadge(n){document.querySelectorAll('a[href="#team"].bn,a[href="#team"].ni,[data-seg="expert"]').forEach(a=>{let b=a.querySelector('.tb');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='tb';a.appendChild(b)}b.textContent=n>9?'9+':n;a.setAttribute('aria-label',`Ask an expert, ${n} new`)})}
+function tabBadge(n){document.querySelectorAll('a[href="#team"].bn,a[href="#team"].ni,[data-seg="expert"]').forEach(a=>{let b=a.querySelector('.tb');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='tb';a.appendChild(b)}b.textContent=n>9?'9+':n;a.setAttribute('aria-label',`Training room, ${n} new`)})}
 async function xBadge(){if(!SB()||!ME())return tabBadge(0);const coach=(await role())==='coach';let n=0;
  if(coach){const r=await SB().from('expert_messages').select('patient_id,sender_id').eq('read_by_coach',false).limit(1000);n=r.data?r.data.filter(m=>m.sender_id===m.patient_id).length:0}
  else{const r=await SB().from('expert_messages').select('id',{count:'exact',head:true}).eq('patient_id',ME().id).neq('sender_id',ME().id).eq('read_by_patient',false);n=r.error?0:r.count||0}
  tabBadge(n)}
 // Community
 const KINDS={update:'Update',question:'Question',first_throw:'First throws',bullpen:'Bullpen',game:'In-game',velo:'Velo PR'};
-const CFIL={all:null,question:['question'],milestones:['first_throw','bullpen','game','velo'],update:['update']};
+const CFIL={all:null,question:['question'],milestones:['first_throw','bullpen','game','velo'],update:['update']},WINK=CFIL.milestones;
+const SVG={photo:'<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>',
+ heart:'<svg class="h" viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ fire:'<svg viewBox="0 0 24 24" style="fill:#f97316;stroke:none"><path d="M12 2.5c.6 3.2 4.8 5.6 5.6 9.6.9 4.4-2 8.4-5.6 8.4s-6.5-3-5.6-7c.4-1.9 1.6-3 2.4-4.2.3 1.6 1 2.6 2 3.1-.6-3.6.4-6.9 1.2-9.9z"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
+ medal:'<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><defs><radialGradient id="cmg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#e8b931"/><stop offset="1" stop-color="#a16207"/></radialGradient></defs><circle cx="12" cy="12" r="10.6" fill="url(#cmg)" stroke="#fde68a" stroke-width=".8"/><circle cx="12" cy="12" r="8.4" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><path d="m8 12.5 3 3 5-6" fill="none" stroke="#3b2a00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const inits=n=>{const w=String(n||'?').trim().split(/\s+/).filter(Boolean);return esc(((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase())};
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);if(m<1)return 'now';if(m<60)return m+'m';if(m<1440)return Math.round(m/60)+'h';if(m<10080)return Math.round(m/1440)+'d';return new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})};
+const wkOf=tag=>{const m=/week (\d+)/i.exec(tag||'');return m?m[1]:''};
+const isWin=p=>WINK.includes(p.kind)||(p.body||'').startsWith('🏅');
+// Gold win card title: kind label, or the first sentence of a shared badge ("🏅 Milestone: Brace off. Week 6…")
+function winParts(p){let b=(p.body||'').replace(/^🏅\s*/,'');if(p.kind==='velo')return {t:'Velo PR',b};if(WINK.includes(p.kind)&&!(p.body||'').startsWith('🏅'))return {t:KINDS[p.kind],b};
+ b=b.replace(/^(Milestone|Badge|Level up)\s*:\s*/i,'');const m=/^([^.\n!]{1,40})[.!]?\s*([\s\S]*)$/.exec(b);return m?{t:m[1].replace(/^reached\s+/i,''),b:m[2]}:{t:KINDS[p.kind]||'Milestone',b}}
 async function renderCommunity(){const box=$('#cbox');if(!SB()||!ME())return needAcct(box,'join the community');
- box.innerHTML=`<button type="button" class="pri" data-newpost="1">New post</button><form class="card" id="cform" hidden><h3>Share with the community</h3>
+ box.innerHTML=`<button type="button" class="cshare tgl" data-newpost="1"><span class="cav">${S.dname?inits(S.dname):'+'}</span><span class="t">Share an update…</span><span data-newpost="photo" aria-label="Add a photo or video">${SVG.photo}</span></button><form class="tgl" id="cform" hidden><h3>Share with the community</h3>
  <div class="field"><label for="cname">Display name</label><input id="cname" maxlength="40" required value="${esc(S.dname||'')}" placeholder="First name or nickname"></div>
  <div class="field"><label for="ckind">Type of post</label><select id="ckind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
  <div class="field" id="cvelof" hidden><label for="cvelo">Velocity (mph)</label><input id="cvelo" type="number" min="30" max="110" step="0.1" inputmode="decimal"></div>
  <div class="field"><label for="cbody">Post</label><textarea id="cbody" rows="3" maxlength="2000" placeholder="How's rehab going?"></textarea></div>
  <div class="field"><label for="cmedia">Photo or video (optional, up to 50 MB)</label><input id="cmedia" type="file" accept="image/*,video/mp4,video/quicktime"></div>
- <p class="small muted">Everyone in the community can see your post. Champion PT staff moderate it. Medical questions about your own case go to Ask an expert.</p>
+ <p class="small muted">Everyone in the community can see your post. Champion PT staff moderate it. Medical questions about your own case go to the Training room.</p>
  <div class="btnrow"><button type="button" data-cancelpost="1">Cancel</button><button class="pri" type="submit">Post</button></div></form>
- <div class="feedbar"><label for="cfsel">Show</label><select id="cfsel">${[['all','All posts'],['question','Questions'],['milestones','Milestones'],['update','Updates']].map(([k,v])=>`<option value="${k}"${CF===k?' selected':''}>${v}</option>`).join('')}</select></div><div id="cfeed"><p class="muted small">Loading…</p></div>`;
- $('#ckind').addEventListener('change',()=>$('#cvelof').hidden=$('#ckind').value!=='velo');$('#cfsel').addEventListener('change',e=>{CF=e.target.value;loadFeed()});loadFeed()}
+ <div class="cchips" role="group" aria-label="Show">${[['all','All'],['milestones','Wins'],['question','Questions'],['update','Updates']].map(([k,v])=>`<button type="button" data-cf="${k}" aria-pressed="${CF===k}">${v}</button>`).join('')}</div><div id="cfeed"><p class="muted small">Loading…</p></div>`;
+ $('#ckind').addEventListener('change',()=>$('#cvelof').hidden=$('#ckind').value!=='velo');loadFeed()}
 async function loadFeed(){const feed=$('#cfeed'),me=ME().id,co=(await role())==='coach';let q=SB().from('community_posts').select('id,user_id,author_name,tag,kind,body,velo,media_path,media_type,hidden,created_at,community_comments(count),community_likes(count)').order('created_at',{ascending:false}).limit(50);
- if(CFIL[CF])q=q.in('kind',CFIL[CF]);const r=await q;if(sbErr(r,feed))return;const P=r.data;if(!P.length){feed.innerHTML='<p class="muted">No posts yet. Be the first to share.</p>';return}
+ if(CF==='milestones')q=q.or(`kind.in.(${WINK.join(',')}),body.like.🏅*`);else if(CF==='update')q=q.eq('kind','update').not('body','like','🏅%');else if(CFIL[CF])q=q.in('kind',CFIL[CF]);const r=await q;if(sbErr(r,feed))return;const P=r.data;if(!P.length){feed.innerHTML=`<p class="muted" style="margin-top:var(--s4)">${CF==='all'?'No posts yet. Be the first to share.':'Nothing here yet.'}</p>`;return}
  const ids=P.map(p=>p.id),L=await SB().from('community_likes').select('post_id').eq('user_id',me).in('post_id',ids),mine=new Set((L.data||[]).map(x=>x.post_id));
  const paths=P.filter(p=>p.media_path).map(p=>p.media_path),U=paths.length?await SB().storage.from('community').createSignedUrls(paths,3600):{data:[]},url=Object.fromEntries((U.data||[]).filter(x=>x.signedUrl).map(x=>[x.path,x.signedUrl]));
- feed.innerHTML=P.map(p=>{const nl=(p.community_likes[0]||{}).count||0,nc=(p.community_comments[0]||{}).count||0,u=url[p.media_path];
-  return `<article class="card post${p.hidden?' hid':''}" data-post="${p.id}" data-own="${p.user_id===me?1:0}" data-hidden="${p.hidden?1:0}"><div class="ph"><div class="who"><b>${esc(p.author_name)}</b><span>${p.tag?esc(p.tag)+' · ':''}${esc(tm(p.created_at))}</span></div><button type="button" class="iconbtn" data-more="post" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${MORE}</button></div><span class="kb">${esc(KINDS[p.kind]||'Update')}${p.velo?` · ${esc(p.velo)} mph`:''}</span>${p.hidden?'<p class="hidnote">Hidden from the community (reported or hidden by a coach)</p>':''}${p.body?`<p class="pb">${esc(p.body)}</p>`:''}${u?`<div class="pm">${p.media_type==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(u)}" alt="" loading="lazy">`}</div>`:''}
-  <div class="pa"><button type="button" data-like="${p.id}" data-cheer="${(p.body||'').startsWith('🏅')?1:''}" aria-pressed="${mine.has(p.id)}">${(p.body||'').startsWith('🏅')?'🔥 Cheer':'Like'}${nl?' · '+nl:''}</button><button type="button" data-cm="${p.id}">Comments${nc?' · '+nc:''}</button></div><div class="cms" hidden></div></article>`}).join('')}
+ feed.innerHTML=P.map(p=>{const nl=(p.community_likes[0]||{}).count||0,nc=(p.community_comments[0]||{}).count||0,u=url[p.media_path],w=isWin(p),wk=wkOf(p.tag),on=mine.has(p.id);
+  const more=`<button type="button" class="iconbtn" data-more="post" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${MORE}</button>`;
+  let head,body=p.body||'';
+  if(w){const x=winParts(p);body=x.b;head=`<div class="ph">${SVG.medal}<div class="who"><div class="ey">${esc(p.author_name)}${wk?' · week '+wk:''}</div><div class="wt">${esc(x.t)}</div></div><span class="when">${esc(ago(p.created_at))}</span>${more}</div>`}
+  else head=`<div class="ph"><span class="cav">${inits(p.author_name)}</span><div class="who"><b>${esc(p.author_name)}${p.kind!=='update'?` <em>· ${esc(KINDS[p.kind]||'')}</em>`:''}</b><span>${wk?'Week '+wk+' · ':''}${esc(ago(p.created_at))}</span></div>${more}</div>`;
+  return `<article class="tgl post${w?' win':''}${p.hidden?' hid':''}" data-post="${p.id}" data-own="${p.user_id===me?1:0}" data-hidden="${p.hidden?1:0}">${head}${p.hidden?'<p class="hidnote">Hidden from the community (reported or hidden by a coach)</p>':''}${p.velo?`<div class="pvelo"><b>${esc(p.velo)} MPH</b></div>`:''}${u?`<div class="pm">${p.media_type==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(u)}" alt="" loading="lazy">`}</div>`:''}${body?`<p class="pb">${esc(body)}</p>`:''}
+  <div class="pa"><button type="button" data-like="${p.id}" data-cheer="${w?1:''}" data-n="${nl}" aria-pressed="${on}">${likeLab(w,nl)}</button><button type="button" data-cm="${p.id}">${SVG.chat} ${nc?nc:'Comment'}</button></div><div class="cms" hidden></div></article>`}).join('')}
+const likeLab=(w,n)=>(w?SVG.fire+' Cheer':SVG.heart+' Like')+(n>0?' · '+n:'');
 async function loadComments(art){const id=+art.dataset.post,box=art.querySelector('.cms'),me=ME().id,co=(await role())==='coach';box.hidden=false;box.innerHTML='<p class="muted small">Loading…</p>';
  const r=await SB().from('community_comments').select('*').eq('post_id',id).order('created_at',{ascending:true}).limit(200);if(sbErr(r,box))return;
  box.innerHTML=r.data.map(c=>`<div class="cm" data-cmt="${c.id}" data-own="${c.user_id===me?1:0}"><div><b>${esc(c.author_name)}</b> <span class="muted">${esc(tm(c.created_at))}${c.hidden?' · hidden':''}</span><p class="pb">${esc(c.body)}</p></div><button type="button" class="iconbtn" data-more="cmt" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${MORE}</button></div>`).join('')+
@@ -2351,11 +2408,12 @@ async function cPost(e){e.preventDefault();const f=e.target,b=f.querySelector('b
   const r=await SB().from('community_posts').insert({user_id:ME().id,author_name:name,tag:tagLine(),kind,body,velo,media_path,media_type});if(r.error)throw r.error;renderCommunity()}
  catch(err){console.warn(err);b.disabled=false;b.textContent='Post';alertBox('Your post didn\'t go through. '+errMsg(err))}}
 async function cClick(e){const t=e.target,me=ME()&&ME().id;let b;
- if(b=t.closest('[data-newpost]')){b.hidden=true;$('#cform').hidden=false;$('#cname').value?$('#cbody').focus():$('#cname').focus();return}
+ if(b=t.closest('[data-cf]')){CF=b.dataset.cf;document.querySelectorAll('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x===b));loadFeed();return}
+ if(b=t.closest('[data-newpost]')){const ph=t.closest('[data-newpost=photo]');b=$('.cshare');b.hidden=true;$('#cform').hidden=false;if(ph)$('#cmedia').click();else $('#cname').value?$('#cbody').focus():$('#cname').focus();return}
  if(b=t.closest('[data-cancelpost]')){const go=()=>{$('#cform').hidden=true;$('#cbody').value='';$('#cmedia').value='';$('[data-newpost]').hidden=false};if(($('#cbody').value.trim()||$('#cmedia').files.length)&&!await ask({title:'Discard this post?',body:'What you wrote will be lost.',ok:'Discard',cancel:'Keep editing'}))return;return go()}
  if(b=t.closest('[data-more="post"]'))return postMenu(b);
  if(b=t.closest('[data-more="cmt"]'))return cmtMenu(b);
- if(b=t.closest('[data-like]')){const id=+b.dataset.like,on=b.getAttribute('aria-pressed')==='true',r=on?await SB().from('community_likes').delete().eq('post_id',id).eq('user_id',me):await SB().from('community_likes').insert({post_id:id,user_id:me});if(r.error)return;let n=(+(b.textContent.split('· ')[1]||0))+(on?-1:1);b.setAttribute('aria-pressed',!on);b.textContent=(b.dataset.cheer?'🔥 Cheer':'Like')+(n>0?' · '+n:'');return}
+ if(b=t.closest('[data-like]')){const id=+b.dataset.like,on=b.getAttribute('aria-pressed')==='true',r=on?await SB().from('community_likes').delete().eq('post_id',id).eq('user_id',me):await SB().from('community_likes').insert({post_id:id,user_id:me});if(r.error)return;const n=Math.max(0,(+b.dataset.n||0)+(on?-1:1));b.dataset.n=n;b.setAttribute('aria-pressed',!on);b.innerHTML=likeLab(!!b.dataset.cheer,n);return}
  if(b=t.closest('[data-cm]')){const art=b.closest('.post'),box=art.querySelector('.cms');if(!box.hidden){box.hidden=true;return}return loadComments(art)}
  }
 async function cSubmit(e){if(e.target.id==='cform')return cPost(e);const f=e.target.closest('.cmf');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),body=inp.value.trim();if(!body)return;
@@ -2587,18 +2645,33 @@ function surgSide(){return(S.profile||{}).side||''}
 function romTakeTest(){const r=window.ChampMovement&&ChampMovement.takeElbowResult();if(!r)return;const recs=ChampMovement.toRomRecords(r,{date:today()}).filter(x=>x.arm==='op'||x.arm==='oth');if(!recs.length)return;
  S.rom=S.rom||[];recs.forEach(rec=>{S.rom=S.rom.filter(x=>!(x.d===rec.d&&x.arm===rec.arm));S.rom.push(rec)});S.rom=S.rom.slice(-120);save()}
 function renderMeasure(){stopMeasure();romTakeTest();const side=surgSide(),op=romLast('op'),ot=romLast('oth');
- $('#msbody').innerHTML=`<p class="muted" style="margin-top:0">Your phone's camera estimates how far your elbow bends and straightens. Your PT's measurement is the one that counts.</p>
- ${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
- <div class="card mssetup"><h3 style="margin-top:0">Elbow test</h3><p class="muted" style="margin:0 0 var(--s3)">Both arms, left first. About 2 minutes. Bend and straighten only as far as is comfortable.${braceNow()?' Follow your surgeon\'s instructions about the brace.':''}</p>
- <div class="btnrow msgo"><button type="button" class="pri" data-mtest${side?'':' disabled'}>Start elbow test</button></div></div>
- ${op||ot?`<h3>Latest</h3>${romCompare(op,ot)}`:''}${romTrend()}`}
+ const xs=e=>{const v=Math.round(-e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
+ const arm=(t,r,me)=>`<div class="msarm${me?' me':''}"><p class="eyebrow">${t}</p><div class="k">Flexion</div><div class="v${r?'':' e'}">${r?Math.round(r.flex)+'°':'–'}</div><div class="k">Extension</div><div class="v${r?'':' e'}">${r?xs(r.ext):'–'}</div><div class="d">${r?esc(fmtD(r.d)):'Not measured yet'}</div></div>`;
+ const R=(S.rom||[]).filter(r=>r.arm==='op'),first=R[0];
+ const bar=(l,gap,frac,goalTxt)=>{const done=gap<=5;return `<div class="mstogo hgl${done?' done':''}"><div class="t"><b>${l}</b><span>${done?'Matches your other arm ✓':Math.round(gap)+'° to go'}</span></div><div class="tr"><i style="width:${Math.round(Math.max(.04,Math.min(1,done?1:frac))*100)}%"></i></div>${goalTxt?`<div class="g">${goalTxt}</div>`:''}</div>`};
+ let bars='';if(op){const gF=ot?ot.flex:140,gE=ot?ot.ext:0;
+  const fGap=Math.max(0,gF-op.flex),eGap=Math.max(0,op.ext-gE);
+  const eFrac=first&&first.ext-gE>0?(first.ext-op.ext)/(first.ext-gE):1-eGap/30;
+  bars=bar('Flexion',fGap,op.flex/gF,ot?'':'Goal 140–155°. Measure your other arm to set your own.')+bar('Extension',eGap,eFrac,ot?'':'Goal: as straight as your other arm.')}
+ $('#msbody').innerHTML=`${side?'':`<div class="card"><h3 style="margin-top:0">Which arm had surgery?</h3><div class="seg" role="group"><button type="button" data-side="L">Left</button><button type="button" data-side="R">Right</button></div></div>`}
+ <div class="msarms">${arm('Surgical arm',op,1)}${arm('Other arm',ot,0)}</div>${bars}
+ <button type="button" class="pri wide msgo" data-mtest${side?'':' disabled'}>Measure</button><p class="small muted mscap">Both arms · about 2 minutes${braceNow()?'<br>Follow your surgeon\'s brace instructions.':''}</p>
+ ${romTrend()}<p class="small muted msfoot">Your phone's camera estimates how far your elbow bends and straightens. Bend and straighten only as far as is comfortable.</p>`}
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
  let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
  else if(op)note=`<p class="small muted" style="margin:var(--s3) 0 0">Measure your other arm once to set your goal. Bending is usually 140° to 155°.</p>`;
- return `<div class="card">${row('Surgery arm',op)}${row('Other arm',ot)}${note}</div>`}
-function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),w=320,h=110,pad=16,X=i=>pad+i*(w-2*pad)/(D.length-1),Y=v=>pad+(h-2*pad)*(1-(v+10)/165);
- const ln=k=>D.map((r,i)=>`${X(i).toFixed(1)},${Y(k==='ext'?r.ext:r.flex).toFixed(1)}`).join(' ');
- return `<h3>Surgery arm over time</h3><div class="card"><svg viewBox="0 0 ${w} ${h}" class="romch" aria-hidden="true"><line x1="${pad}" x2="${w-pad}" y1="${Y(140)}" y2="${Y(140)}" class="gl"/><text x="${w-pad}" y="${Y(140)-4}" text-anchor="end">140° bend</text><line x1="${pad}" x2="${w-pad}" y1="${Y(0)}" y2="${Y(0)}" class="gl"/><text x="${w-pad}" y="${Y(0)-4}" text-anchor="end">straight</text><polyline points="${ln('flex')}" class="fl"/><polyline points="${ln('ext')}" class="ex"/></svg><p class="small muted" style="margin:var(--s2) 0 0"><span class="dotk fl"></span> Bend <span class="dotk ex"></span> Straighten (lower is better) · ${esc(fmtD(D[0].d))} to ${esc(fmtD(D[D.length-1].d))}</p></div>`}
+ return `<div class="card">${row('Surgical arm',op)}${row('Other arm',ot)}${note}</div>`}
+function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),ot=romLast('oth'),sd=S.profile&&parseD(S.profile.sd);
+ const wk=r=>sd?weekOf(Math.max(0,Math.round((parseD(r.d)-sd)/864e5))):null;
+ const mini=(label,val,goal,fmt,goalLab)=>{const v=D.map(val),lo=Math.min(...v,goal)-6,hi=Math.max(...v,goal)+4,W=320,H=118,L=18,Rr=46,X=i=>L+i*(W-L-Rr)/(D.length-1),Y=x=>10+(hi-x)*(H-34)/(hi-lo);
+  const pts=v.map((x,i)=>[X(i).toFixed(1),Y(x).toFixed(1)]),line=pts.map(p=>p.join(',')).join(' '),last=pts[pts.length-1],gain=Math.round(v[v.length-1]-v[0]);
+  let lw=null;const labs=D.map((r,i)=>{const w=wk(r);if(w==null||w===lw)return '';lw=w;return `<text x="${X(i).toFixed(1)}" y="${H-4}" text-anchor="middle">wk ${w}</text>`}).join('');
+  return `<div class="mst"><b>${label}</b>${gain>0?`<span>+${gain}° since your first test</span>`:''}</div><svg viewBox="0 0 ${W} ${H}" class="msch" aria-label="${label} over time"><defs><linearGradient id="msg${label}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626" stop-opacity=".45"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient></defs>
+  <line x1="${L}" x2="${W-Rr+6}" y1="${Y(goal)}" y2="${Y(goal)}" class="gl"/><text x="${W}" y="${Y(goal)-3}" text-anchor="end">${goalLab}</text><text x="${W}" y="${Y(goal)+11}" text-anchor="end" class="gv">${fmt(goal)}</text>
+  <polygon points="${pts[0][0]},${Y(lo)} ${line} ${last[0]},${Y(lo)}" fill="url(#msg${label})"/><polyline points="${line}" class="ln"/>${pts.map((p,i)=>i===pts.length-1?`<circle cx="${p[0]}" cy="${p[1]}" r="5" class="lp"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3" class="pt"/>`).join('')}
+  <text x="${last[0]}" y="${+last[1]+20}" text-anchor="middle" class="gv">${fmt(v[v.length-1])}</text>${labs}</svg>`};
+ const xs=e=>{const v=Math.round(e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
+ return `<div class="hgl msgraph"><div class="msgh"><b>Your motion since surgery</b><span>${R.length} tests</span></div>${mini('Flexion',r=>r.flex,ot?ot.flex:140,x=>Math.round(x)+'°',ot?'Other arm':'Typical')}<div class="msdiv"></div>${mini('Extension',r=>-r.ext,ot?-ot.ext:0,xs,ot?'Other arm':'Straight')}</div>`}
 $('#msbody').addEventListener('click',e=>{const s=e.target.closest('[data-side]');if(s){S.profile.side=s.dataset.side;save();renderMeasure();return}const mt=e.target.closest('[data-mtest]');if(mt){ChampMovement.openElbowTest({surgerySide:surgSide(),returnTo:'#measure'});return}const g=e.target.closest('[data-mgo]');if(g)startMeasure(g.dataset.mgo)});
 // --- live camera run: ported from the Champion Training app's movement capture ---
 // Same pieces as its secondary (range of motion) tests:
@@ -2673,7 +2746,7 @@ function tpEnd(frames,t0,t1,side,asp,ref,dir){const c=frames.filter(f=>f.t>=t0&&
 async function startMeasure(arm){const side=arm==='op'?surgSide():surgSide()==='L'?'R':'L',sd=side==='L'?'left':'right',box=$('#msbody');
  box.innerHTML=`<div class="mscam"><video id="msv" playsinline muted autoplay></video><canvas id="msc"></canvas><div class="msang" id="msang" hidden></div>
  <div class="mshud"><p class="msstep" id="msstep">Starting camera…</p><div class="msbar" id="msbar" hidden><i></i></div><div class="msreps" id="msreps"></div></div><button type="button" class="iconbtn msx" data-mstop aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgery arm)':''}. The video stays on your phone.</p>`;
+ <p class="small muted" style="text-align:center">Measuring your ${sd} arm${arm==='op'?' (surgical arm)':''}. The video stays on your phone.</p>`;
  box.querySelector('[data-mstop]').addEventListener('click',()=>renderMeasure());$('#msv').muted=true;
  MX={arm,side,phase:'setup',raf:0,stream:null,frames:[],smoother:tpSmoother(),picker:tpNearSide(),readySince:0,missSince:0,lastSeen:0,lastRec:0,valEma:null,held:{},recLM:null};const mx=MX;
  try{mx.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false})}catch(err){if(MX!==mx)return;return msFail('The camera didn\'t start. Allow camera access for this app in Settings, then try again.')}
@@ -2726,7 +2799,7 @@ function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REP
  const rec={d:today(),arm:mx.arm,side:mx.side,flex:Math.round(flex),ext:Math.round(ext),reps:reps.map(r=>[Math.round(r.flex),Math.round(r.ext)])};
  S.rom=S.rom||[];S.rom=S.rom.filter(r=>!(r.d===rec.d&&r.arm===rec.arm));S.rom.push(rec);S.rom=S.rom.slice(-120);save();
  const op=romLast('op'),ot=romLast('oth');
- $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgery arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
+ $('#msbody').innerHTML=`<div class="card msres"><p class="eyebrow">${mx.arm==='op'?'Surgical arm':'Other arm'} · today</p><div class="romr big"><div><b>${rec.flex}°</b><span>bend</span></div><div><b>${esc(romFmtExt(rec.ext))}</b><span>straighten</span></div></div>
  <p class="small muted" style="margin:var(--s2) 0 0">Each rep, bend / straighten: ${rec.reps.map(r=>`${r[0]}° / ${r[1]}°`).join(' · ')}</p>${sp>8?`<p class="small cau">Your bends were ${Math.round(sp)}° apart, so this one is rough. Try again with your upper arm kept still.</p>`:''}</div>
  ${op&&ot?romCompare(op,ot):''}<div class="btnrow" style="margin-top:var(--s4)">${mx.arm==='op'&&!ot?`<button type="button" class="sec" data-mgo="oth">Measure other arm</button>`:`<button type="button" class="sec" data-again>Measure again</button>`}<button type="button" class="pri" data-mdone>Done</button></div>`;
  $('#msbody').querySelector('[data-mdone]').addEventListener('click',()=>goBack());const ag=$('#msbody [data-again]');if(ag)ag.addEventListener('click',renderMeasure);
@@ -2734,10 +2807,10 @@ function msFinish(){const mx=MX;if(!mx)return;const R=mx.det.reps.slice(0,TP.REP
 
 
 const VIEWS=['measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
-const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Ask an expert',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
+const TITLES={today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
 const GROUPS={program:['roadmap','plan','throwing'],elbow:['measure','brace'],team:['community','expert']},
  GTITLE={program:'Your program',elbow:'Measure',team:'Team'},GTAB={program:'Program',elbow:'Measure',team:'Team'},
- SEGL={roadmap:'Journey',plan:'This week',throwing:'Throwing',measure:'Camera test',brace:'Brace',community:'Community',expert:'Ask an expert'},
+ SEGL={roadmap:'Journey',plan:'This week',throwing:'Throwing',measure:'Camera test',brace:'Brace',community:'Community',expert:'Training room'},
  GRPOF=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v)),LASTSEG={program:'plan',elbow:'measure',team:'community'};
 const TABS=['today','progress',...Object.values(GROUPS).flat()];let LASTTAB='today';
 function gEyebrow(g){const p=S.profile;if(!p)return '';const side=p.side==='L'?'Left elbow':p.side==='R'?'Right elbow':'';

@@ -17,7 +17,7 @@ Taken from champion-training-app `main` at 22301e0 (Dec 10, 2026).
   straightened position of every rep (including the last) is measured.
 - Per arm: bend (flexion, degrees) and straighten (degrees short of straight;
   negative = past straight / hyperextension). Median of the measured reps.
-- Results name the arms "Surgery arm" / "Other arm" and compare straightening
+- Results name the arms "Surgical arm" / "Other arm" and compare straightening
   with the 5° goal (bending: 10°), same wording as the app's current Measure page.
 - Upper arm drifting off the side (>35° from vertical) is flagged on the rep, angle still shown.
 
