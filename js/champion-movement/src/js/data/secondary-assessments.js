@@ -186,13 +186,23 @@ export const SECONDARY_ASSESSMENT_TESTS = Object.freeze([
     requiresLevelPhone: false,
     startPositionHint: 'Arm hanging by your side, thumb forward. Then hold still.',
     startSearchTrackerResetMs: 10000,
-    goStatus: 'GO — bend all the way and hold 3 s, then straighten all the way and hold 3 s. Three reps.',
-    openingPrompt: 'Stand with your left side to the camera. Let your arm hang, thumb forward.',
-    attemptPrompt: 'Bend all the way and hold for three seconds. Then straighten all the way and hold. Three times.',
-    sideSwitchPrompt: 'Now switch. Right side to the camera.',
+    goStatus: 'GO — bend and straighten 3 times. Hold each end 3 s.',
+    // Anthony, Dec 11 2026 (build 114): short cues only, and always the
+    // non-surgical arm first. The runner picks the side order from the
+    // surgical side; these lines are keyed by the side being tested.
+    nonSurgicalSideFirst: true,
+    openingPrompt: Object.freeze({
+      left: 'Stand with your left side facing the camera.',
+      right: 'Stand with your right side facing the camera.',
+    }),
+    attemptPrompt: 'Bend and straighten your arm three times. Hold at end range for three seconds.',
+    sideSwitchPrompt: Object.freeze({
+      left: 'Now stand with your left side facing the camera.',
+      right: 'Now stand with your right side facing the camera.',
+    }),
     setupPrompts: Object.freeze({
-      left: 'Left side to the camera. Let your arm hang, thumb forward.',
-      right: 'Right side to the camera. Let your arm hang, thumb forward.',
+      left: 'Stand with your left side facing the camera.',
+      right: 'Stand with your right side facing the camera.',
     }),
     setupCueRepeatMs: 12000,
   }),

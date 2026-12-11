@@ -315,10 +315,10 @@ INSTRUCTIONS.elbow_rom = {
     'Clear the space behind you — a plain wall is best.',
     'Stand with the tested side facing the phone. Your shoulder, elbow, wrist and hip must be in frame.',
     'Let that arm hang by your side, thumb pointing forward. Keep your upper arm by your side the whole time.',
-    'Bend your elbow all the way and pause, then straighten it all the way and pause. Three reps. Left arm first, then the right.',
+    'Bend and straighten your arm three times. Hold at each end for 3 seconds. Your non-surgical arm goes first.',
   ],
   movement: [
-    'Keep your upper arm by your side. Bend all the way and pause, then straighten all the way and pause.',
+    'Keep your upper arm by your side. Hold at each end for 3 seconds.',
   ],
 };
 
@@ -372,6 +372,14 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
   const viewSequence = test.captureViews || DEFAULT_VIEW_SEQUENCE;
   const hasSides = test.hasSides === true || SIDE_TESTS.has(testId);
   const isSecondary = !!secondaryTest;
+  // Side order. Elbow test (Anthony, Dec 11 2026): always the non-surgical
+  // arm first, when the host says which arm had surgery.
+  const surgerySideCtx = globalThis.__CHAMP_MOVEMENT_CONTEXT__?.surgerySide;
+  const FIRST_SIDE = test.nonSurgicalSideFirst && (surgerySideCtx === 'left' || surgerySideCtx === 'right')
+    ? (surgerySideCtx === 'left' ? 'right' : 'left') : 'left';
+  const SECOND_SIDE = FIRST_SIDE === 'left' ? 'right' : 'left';
+  // A test line can be one string, or one per side ({ left, right }).
+  const lineFor = (line, side) => (line && typeof line === 'object' ? line[side] : line);
   const timedHold = test.captureMode === 'timed_hold';
   const targetReps = timedHold ? null : (test.targetReps || TARGET_REPS);
   // Rep badge text. Hip rotation counts two blocks of three ("Ext 2 / 3").
@@ -1202,7 +1210,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
 
     // Per-view capture state — lives entirely inside this render cycle.
     const cs = {
-      side:             hasSides ? SIDE_SEQUENCE[0] : null,
+      side:             hasSides ? FIRST_SIDE : null,
       view:             viewSequence[0],
       // The ankle starts directly in the same 'idle' positioning state as
       // squat. Other sided primary tests retain their timed side introduction.
@@ -1413,19 +1421,19 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
     cornerStopBtn.addEventListener('click', showLivePainIntake);
 
     function showSideIntro(side) {
-      const head = side === 'left' ? 'Left side first' : 'Now switch sides';
+      const head = side === FIRST_SIDE ? `${FIRST_SIDE === 'left' ? 'Left' : 'Right'} side first` : 'Now switch sides';
       const cue  = SIDE_CUE[testId]?.[side] || '';
       bigOverlay.className = 'camera-overlay framing';
       bigOverlay.innerHTML = '';
       const headEl = el('div', { class: 'framing-head' }, head);
       const subEl  = el('div', { class: 'framing-sub'  }, cue);
       bigOverlay.append(headEl, subEl);
-      const audio = side === 'left'
+      const audio = side === FIRST_SIDE
         ? (test.attemptPromptNamesPosition
           ? test.attemptPrompt
           : `${viewPositionPrompt(cs.view)} ${test.attemptPrompt || movementAttemptPrompt(testId)}`)
-        : (test.sideSwitchPrompt || sideSwitchPrompt(testId, side));
-      if (side === 'left') runState.hasSpokenMovement = true;
+        : (lineFor(test.sideSwitchPrompt, side) || sideSwitchPrompt(testId, side));
+      if (side === FIRST_SIDE) runState.hasSpokenMovement = true;
       // The switch line already tells the athlete which knee and side; don't
       // repeat the same cue the moment it ends.
       if (test.setupPrompts) { cs.setupCueSide = side; cs.setupCueAt = performance.now() + 4000; }
@@ -1584,7 +1592,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
         // leg is first). The set-up reminder then waits its usual gap.
         cs.setupCueSide = cs.side;
         cs.setupCueAt = performance.now();
-        captureSpeak(test.openingPrompt, false, { rate: MOVEMENT_SPEECH_RATE });
+        captureSpeak(lineFor(test.openingPrompt, cs.side), false, { rate: MOVEMENT_SPEECH_RATE });
       } else if (isSecondary && useStandardCameraGates && test.setupPrompts?.[cs.side]) {
         // Ankle: say how to set up as soon as the test opens, the way the
         // squat says "Face the camera." here. It used to stay silent until
@@ -2009,10 +2017,10 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
         // Normal mode: exhaust all views for each side before switching sides.
         let nextView, nextSide;
         if (viewFirst) {
-          if (side === 'left') {
-            // Still on first side — switch to right within the same view.
+          if (side === FIRST_SIDE) {
+            // Still on first side — switch to the other within the same view.
             nextView = null;
-            nextSide = 'right';
+            nextSide = SECOND_SIDE;
           } else {
             // Right side done for this view — advance to next view, reset to left.
             nextView = viewSequence[viewSequence.indexOf(view) + 1] || null;
@@ -2020,7 +2028,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
           }
         } else {
           nextView = viewSequence[viewSequence.indexOf(view) + 1] || null;
-          nextSide = (!nextView && hasSides && side === 'left') ? 'right' : null;
+          nextSide = (!nextView && hasSides && side === FIRST_SIDE) ? SECOND_SIDE : null;
         }
 
         // Flash green ✓
@@ -2059,7 +2067,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
               viewLabel.textContent = VIEW_INFO[nextView].label;
               cs.view = nextView;
               // viewFirst: reset side back to left for the new view.
-              if (viewFirst) cs.side = 'left';
+              if (viewFirst) cs.side = FIRST_SIDE;
               cs.phase = 'idle';
               cs.lastBodySeen = 0;
               cs.readyAt = 0;

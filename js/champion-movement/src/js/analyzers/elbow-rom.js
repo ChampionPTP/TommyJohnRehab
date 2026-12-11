@@ -35,8 +35,12 @@ const FRAME_EDGE = 0.03;
 
 // Rep detector (elbow flexion, degrees from the start).
 const REP_VISIBILITY = 0.3;
-const DETECTOR_BASELINE_FRAMES = 4;
-const DETECTOR_BASELINE_SPREAD_DEG = 6;
+// Start position: the middle of a few steady frames. The spread limits
+// ignore the single most outlying frame (one bad tracking frame must not
+// block the start; build 114 counted no reps at all).
+const DETECTOR_BASELINE_FRAMES = 6;
+const DETECTOR_BASELINE_SPREAD_DEG = 10;
+const DETECTOR_BASELINE_SHOULDER_SPREAD = 0.04;
 const DETECTOR_MIN_ADVANCE_DEG = 15;
 const DETECTOR_MIN_PEAK_DEG = 30;
 // Back near the start: within the larger of 12° or 15% of the rep's bend...
@@ -200,7 +204,20 @@ export function formatLiveMetric(flexionDeg) {
 export const HOLD_MS = 3000;
 export const CUE_STRAIGHTEN = 'chime:go';
 const STILL_MS = 600;
-const STILL_RANGE_DEG = 6;
+const STILL_RANGE_DEG = 8;
+// Build 114 (Anthony): not a single rep. Without the old "holding" chime the
+// athlete counts 3 s on their own, which often ends before the detector's
+// clock (it starts once the arm is seen to stop). An end held at least
+// SOFT_HOLD_MS still counts when the athlete moves on: the bend goes to the
+// straighten phase (no ding needed) and a held straight counts the rep as
+// the next bend starts. The ding and the rep number still come at HOLD_MS.
+// Time in the end zone (near the top of the bend / back near the start)
+// counts as well, so tracking jitter that keeps restarting the stillness
+// clock cannot hold a rep up forever.
+const SOFT_HOLD_MS = 2000;
+const ZONE_HOLD_MS = 5000;
+const ZONE_CREEP_DEG = 4;
+const ZONE_BAND_DEG = 8;       // "at the end" for zone time: this close to the furthest point reached
 const MEDIAN_FRAMES = 5;       // tracking spikes (one bad frame) are ignored
 const HOLD_CREEP_DEG = 6;      // further into the range than this = still moving: restart
 const HOLD_LEAVE_DEG = 14;     // this far back out of the range = left the end
@@ -214,16 +231,25 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
   let baseline = null, baseShX = null, baseShY = null;
   let ema = 0, state = 'idle', activeFrames = 0, count = 0;
   let activeStartT = null, peak = null, peakExcursion = -Infinity;
-  let raw = [], win = [], anchor = null, heldMs = 0, lastT = null, holdCued = false, shiftFrames = 0;
+  let raw = [], win = [], anchor = null, heldMs = 0, bestHeld = 0, zoneMs = 0, zoneExt = null, reachedStraight = false, lastT = null, holdCued = false, shiftFrames = 0;
   let bendSign = 0;
   let cues = [];
   const completedReps = [];
   let examinedFrames = 0, lostArmFrames = 0, postureResets = 0, bendStarts = 0, shortHolds = 0;
 
   const clearHold = () => { anchor = null; heldMs = 0; };
+  const endPhase = () => { clearHold(); bestHeld = 0; zoneMs = 0; zoneExt = null; reachedStraight = false; };
+  // Time spent within ZONE_BAND_DEG of the furthest point (dir +1 = most bent, -1 = most straight).
+  const zoneTick = (dt, dir, v) => {
+    // Still moving further into the range (more than a few degrees past
+    // the furthest point so far): the zone clock starts over.
+    if (zoneExt === null || (v - zoneExt) * dir > ZONE_CREEP_DEG) { zoneExt = v; zoneMs = 0; return; }
+    if ((v - zoneExt) * dir > 0) zoneExt = v;
+    if (Math.abs(v - zoneExt) <= ZONE_BAND_DEG) zoneMs += dt;
+  };
   const toIdle = () => {
     state = 'idle'; activeFrames = 0; activeStartT = null; peak = null; peakExcursion = -Infinity;
-    clearHold(); holdCued = false;
+    endPhase(); holdCued = false;
   };
   const relearn = () => {
     samples = []; baseline = null; baseShX = null; baseShY = null; ema = 0; raw = []; win = []; shiftFrames = 0;
@@ -252,6 +278,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
     } else {
       heldMs += dt;
     }
+    if (heldMs > bestHeld) bestHeld = heldMs;
     return heldMs >= HOLD_MS;
   };
 
@@ -266,8 +293,12 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
       if (!Number.isFinite(baseline)) {
         samples.push(pose);
         if (samples.length >= DETECTOR_BASELINE_FRAMES) {
-          const spread = k => Math.max(...samples.map(s => s[k])) - Math.min(...samples.map(s => s[k]));
-          if (spread('angle') <= DETECTOR_BASELINE_SPREAD_DEG && spread('shX') <= 0.025 && spread('shY') <= 0.025) {
+          const spread = k => {
+            const xs = samples.map(s => s[k]).sort((x, y) => x - y);
+            return Math.min(xs[xs.length - 2] - xs[0], xs[xs.length - 1] - xs[1]);
+          };
+          if (spread('angle') <= DETECTOR_BASELINE_SPREAD_DEG
+              && spread('shX') <= DETECTOR_BASELINE_SHOULDER_SPREAD && spread('shY') <= DETECTOR_BASELINE_SHOULDER_SPREAD) {
             baseline = median(samples.map(s => s.angle));
             baseShX = median(samples.map(s => s.shX));
             baseShY = median(samples.map(s => s.shY));
@@ -307,7 +338,7 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
 
       if (state === 'idle') {
         if (ema >= DETECTOR_MIN_ADVANCE_DEG) {
-          state = 'bend'; bendStarts++; activeFrames = 1; clearHold(); holdCued = false;
+          state = 'bend'; bendStarts++; activeFrames = 1; endPhase(); holdCued = false;
           activeStartT = Number.isFinite(frame?.t) ? frame.t : null;
           peak = frame; peakExcursion = excursion;
         }
@@ -318,24 +349,43 @@ export function createRepDetector({ side = 'left', videoAspect = 1 } = {}) {
 
       if (state === 'bend') {
         if (excursion > peakExcursion) { peakExcursion = excursion; peak = frame; }
-        if (ema <= returnBand) {
-          // Came back down without holding the bend.
-          if (peakExcursion >= DETECTOR_MIN_PEAK_DEG) shortHolds++;
-          toIdle();
-          return count;
-        }
+        const bendHeld = peakExcursion >= DETECTOR_MIN_PEAK_DEG && Math.max(bestHeld, zoneMs) >= SOFT_HOLD_MS;
+        const toDown = () => { state = 'down'; endPhase(); holdCued = false; win = []; };
         const atTop = peakExcursion >= DETECTOR_MIN_PEAK_DEG && ema >= peakExcursion - TOP_BAND_DEG;
-        if (!atTop) { clearHold(); return count; }
-        if (holdAt(now, dt, 1, v)) {
-          state = 'down'; clearHold(); holdCued = false; win = [];
+        if (atTop) zoneTick(dt, 1, v);
+        if (!atTop) {
+          // Held long enough, now on the way down: go on to the straight hold.
+          if (bendHeld) { toDown(); return count; }
+          if (ema <= returnBand) {
+            // Came back down without holding the bend.
+            if (peakExcursion >= DETECTOR_MIN_PEAK_DEG) shortHolds++;
+            toIdle();
+            return count;
+          }
+          clearHold(); return count;
+        }
+        if (holdAt(now, dt, 1, v) || zoneMs >= ZONE_HOLD_MS) {
+          toDown();
           cues.push(CUE_STRAIGHTEN);
         }
         return count;
       }
 
       // state === 'down': straightening, then holding straight.
-      if (ema > returnBand) { clearHold(); return count; }
-      if (holdAt(now, dt, -1, v)) {
+      if (ema > returnBand) {
+        // Still on the way down from the bend: nothing to do yet.
+        if (!reachedStraight || ema < DETECTOR_MIN_ADVANCE_DEG) { clearHold(); return count; }
+        // Bending again. After a straight hold of at least SOFT_HOLD_MS the
+        // rep counts now (the athlete counted 3 s and moved on). Otherwise
+        // this is a new bend: start it over rather than lose the next rep.
+        if (Math.max(bestHeld, zoneMs) < SOFT_HOLD_MS) {
+          state = 'bend'; bendStarts++; activeFrames = 1; endPhase(); holdCued = false;
+          activeStartT = Number.isFinite(frame?.t) ? frame.t : null;
+          peak = frame; peakExcursion = excursion;
+          return count;
+        }
+      } else { reachedStraight = true; zoneTick(dt, -1, v); }
+      if (ema > returnBand || holdAt(now, dt, -1, v) || zoneMs >= ZONE_HOLD_MS) {
         if (activeFrames >= DETECTOR_MIN_ACTIVE_FRAMES && peakExcursion >= DETECTOR_MIN_PEAK_DEG) {
           count++;
           if (peak) completedReps.push({
