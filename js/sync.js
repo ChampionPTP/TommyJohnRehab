@@ -94,10 +94,12 @@
     pill.style.display = (!window.TJ_ACCOUNT_IN_APP && location.hash === '#setup') ? 'block' : 'none';
   }
   var busy = false;
+  var after = null; // called once when the person finishes (account made, signed in, or Not now)
   function close() { el.classList.remove('on'); busy = false; }
+  function done() { close(); var f = after; after = null; if (f) f(); }
   // mode 'up' = create an account (default for new people), 'in' = sign in.
   var mode = 'up';
-  function open(m) { busy = false; mode = m === 'in' ? 'in' : 'up'; render(); el.classList.add('on'); }
+  function open(m, then) { busy = false; mode = m === 'in' ? 'in' : 'up'; after = typeof then === 'function' ? then : null; render(); el.classList.add('on'); }
   // Show a message without rebuilding the form, so the typed email and password stay.
   function say(msg, ok) {
     var e = el.querySelector('.e');
@@ -127,7 +129,7 @@
         '<button class="g" data-a="close">Done</button><button class="l" data-a="out">Sign out</button><button class="d" data-a="del">Delete my account</button></div>';
     } else {
       var up = mode === 'up';
-      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your free account' : 'Sign in') + '</h2><p>' +
+      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2><p>' +
         (up ? 'Your rehab plan and check-ins are backed up and follow you to a new phone.' : 'Welcome back. Sign in to get your plan and progress on this phone.') + '</p>' +
         '<input id="tjem" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" inputmode="email">' +
         '<input id="tjpw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'Choose a password (8+ characters)' : 'Password') + '">' +
@@ -148,7 +150,7 @@
       var keep = creds(); mode = a === 'to-in' ? 'in' : 'up'; render();
       document.getElementById('tjem').value = keep.email; return;
     }
-    if (a === 'skip') { localSet(SKIP, '1'); return close(); }
+    if (a === 'skip') { localSet(SKIP, '1'); return done(); }
     if (a === 'in' || a === 'up') {
       c = creds();
       if (!c.email) return say('Enter your email.');
@@ -166,7 +168,7 @@
           return say('Check your email to confirm your account, then sign in.', true);
         }
         el.innerHTML = '<div class="s"><h2>' + (a === 'in' ? 'You\'re signed in' : 'Account created') + '</h2><p>Your progress is saved to <b>' + esc(c.email) + '</b> and follows you to any phone.</p></div>';
-        setTimeout(close, 1400);
+        setTimeout(done, 1400);
       }, function (err) { setBusy(false, btn); say(friendly(err && err.message)); });
     }
     if (a === 'reset') {
@@ -213,7 +215,9 @@
       try { window.dispatchEvent(new Event('tjauth')); } catch (e) {}
     });
     sb.auth.getSession().then(function (r) {
-      if (!r.data.session && !localStorage.getItem(SKIP)) open();
+      // The welcome screen has its own Create account button, so don't stack the sheet on top of it.
+      var welcome = document.querySelector('#v-setup.onb');
+      if (!r.data.session && !localStorage.getItem(SKIP) && !welcome) open();
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
