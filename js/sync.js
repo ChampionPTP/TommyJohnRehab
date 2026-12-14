@@ -95,7 +95,9 @@
   }
   var busy = false;
   function close() { el.classList.remove('on'); busy = false; }
-  function open() { busy = false; render(); el.classList.add('on'); }
+  // mode 'up' = create an account (default for new people), 'in' = sign in.
+  var mode = 'up';
+  function open(m) { busy = false; mode = m === 'in' ? 'in' : 'up'; render(); el.classList.add('on'); }
   // Show a message without rebuilding the form, so the typed email and password stay.
   function say(msg, ok) {
     var e = el.querySelector('.e');
@@ -110,8 +112,8 @@
   // Plain-English versions of Supabase's auth errors.
   function friendly(m) {
     m = String(m || '');
-    if (/already registered|already been registered|already exists/i.test(m)) return 'That email already has an account. Tap Sign in instead.';
-    if (/invalid login credentials/i.test(m)) return 'That email and password don\'t match. Check them, or tap Create an account if you\'re new.';
+    if (/already registered|already been registered|already exists/i.test(m)) return 'That email already has an account. Tap "I already have an account" to sign in.';
+    if (/invalid login credentials/i.test(m)) return 'That email and password don\'t match. Check them, or tap "New here? Create an account".';
     if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
     if (/invalid.*email|email.*invalid|unable to validate email/i.test(m)) return 'Check your email address and try again.';
     if (/failed to fetch|network|load failed/i.test(m)) return 'No connection. Check your internet and try again.';
@@ -124,12 +126,15 @@
         '<div class="e">' + esc(msg || '') + '</div>' +
         '<button class="g" data-a="close">Done</button><button class="l" data-a="out">Sign out</button><button class="d" data-a="del">Delete my account</button></div>';
     } else {
-      el.innerHTML = '<div class="s"><h2>Save your progress</h2><p>Create a free account so your rehab plan and check-ins are backed up and follow you to a new phone.</p>' +
+      var up = mode === 'up';
+      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your free account' : 'Sign in') + '</h2><p>' +
+        (up ? 'Your rehab plan and check-ins are backed up and follow you to a new phone.' : 'Welcome back. Sign in to get your plan and progress on this phone.') + '</p>' +
         '<input id="tjem" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" inputmode="email">' +
-        '<input id="tjpw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)">' +
+        '<input id="tjpw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'Choose a password (8+ characters)' : 'Password') + '">' +
         '<div class="e">' + esc(msg || '') + '</div>' +
-        '<button class="p" data-a="in">Sign in</button><button class="g" data-a="up">Create an account</button>' +
-        '<button class="l" data-a="reset">Forgot password</button><button class="l" data-a="skip">Not now</button></div>';
+        (up ? '<button class="p" data-a="up">Create account</button><button class="g" data-a="to-in">I already have an account</button>'
+            : '<button class="p" data-a="in">Sign in</button><button class="g" data-a="to-up">New here? Create an account</button><button class="l" data-a="reset">Forgot password</button>') +
+        '<button class="l" data-a="skip">Not now</button></div>';
     }
     el.querySelectorAll('[data-a]').forEach(function (b) { b.addEventListener('click', function () { if (!busy) act(b.getAttribute('data-a'), b); }); });
   }
@@ -139,11 +144,16 @@
   function act(a, btn) {
     var c;
     if (a === 'close') return close();
+    if (a === 'to-in' || a === 'to-up') {
+      var keep = creds(); mode = a === 'to-in' ? 'in' : 'up'; render();
+      document.getElementById('tjem').value = keep.email; return;
+    }
     if (a === 'skip') { localSet(SKIP, '1'); return close(); }
     if (a === 'in' || a === 'up') {
       c = creds();
       if (!c.email) return say('Enter your email.');
-      if (c.password.length < 8) return say('Use a password of at least 8 characters.');
+      if (a === 'up' && c.password.length < 8) return say('Use a password of at least 8 characters.');
+      if (!c.password) return say('Enter your password.');
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       say(''); setBusy(true, btn, a === 'in' ? 'Signing in…' : 'Creating your account…');
       var p = a === 'in' ? sb.auth.signInWithPassword(c) : sb.auth.signUp(c);
