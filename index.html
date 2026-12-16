@@ -425,12 +425,12 @@ a.golink{display:block;text-decoration:none;color:inherit}
 .gwpills{display:flex;gap:4px}.gwpills i{width:18px;height:4px;border-radius:2px;background:var(--surface-3)}.gwpills i.on{background:var(--action)}.gwpills i.dn{background:var(--success)}
 .gwft{margin:var(--s2) 0 2px;font:800 28px/1.05 var(--font-display);text-transform:uppercase}
 .gwdose{margin:0 0 var(--s3);font:var(--t-small);color:var(--ink-2)}
-.gwchips{display:flex;flex-wrap:wrap;gap:var(--s2)}.gwchip.hrt{color:#fbbf24}
+.gwchips{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .gwchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px 4px 6px;border-radius:var(--r-full);background:rgba(255,255,255,.07);border:0;box-shadow:none;color:var(--ink);font:500 14px/1 var(--font)}
 .gwchip .vpl{width:20px;height:20px;background:transparent;border:0}
 .gwbox{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s4)}
 .gwbox button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px;border-radius:var(--r-md);background:rgba(0,0,0,.25);border:1px solid rgba(248,113,113,.35);box-shadow:none;color:var(--ink);font:inherit}
-.gwbox.one{grid-template-columns:1fr}.gwbox button.nw{border-color:var(--line)}.gwbox b{font:800 40px/1 var(--font-display)}.gwbox span{font:var(--t-caption);color:var(--mute)}
+.gwbox button.nw{border-color:var(--line)}.gwbox b{font:800 40px/1 var(--font-display)}.gwbox span{font:var(--t-caption);color:var(--mute)}
 .gwlast{margin:var(--s3) 0 0;font:var(--t-small);color:var(--mute)}
 .gwthen{margin:var(--s3) calc(-1*var(--s4)) calc(-1*var(--s4));padding:var(--s3) var(--s4);border-top:1px solid var(--hair);font:var(--t-small);color:var(--mute);display:flex;align-items:center;gap:6px}
 .gwthen i{font-style:normal;min-width:22px;padding:0 3px;height:22px;border-radius:50%;border:1px solid var(--mute);display:inline-flex;align-items:center;justify-content:center;font-size:12px}.gwthen b{color:var(--ink);font-weight:600}
@@ -3239,7 +3239,7 @@ function gwSrc(v){if(GWSRC!==v){gwStopTimer();gwRestEnd();GOPEN={}}GWSRC=v;S.gws
 // Arm care blocks for the workout: Plan's blocks minus the throwing tile and anything done at PT. A block with no supersets is one circuit.
 function acBlocks(){return buildBlocks().filter(b=>!b.tile).map(b=>{const grp=(b.grp||[b.it]).map(g=>g.filter(e=>!atPT(e))).filter(g=>g.length);return{h:b.h,note:b.note,it:grp.flat(),grp,hep:b.hep}}).filter(b=>b.it.length)}
 const gwBlocks=()=>gwP()?acBlocks():gymBlocks();
-function acTitle(){const B0=buildBlocks().filter(b=>!b.tile),hb=B0.find(b=>b.hep);return hb?hb.h.replace(/:.*/,''):B0[0]?sessTitle(B0[0]):'Arm care'}
+function acTitle(){return 'Arm care'}
 function openAC(id){gwSrc('plan');const L=gwSteps();if(!L.length)return;let i=gwCur(L);if(gwDone(L[i])){const f=L.findIndex(q=>!gwDone(q));if(f>=0)i=f}
  if(id){const j=L.findIndex(q=>q.id===id&&!gwDone(q)),k=j<0?L.findIndex(q=>q.id===id):j;if(k>=0)i=k}S.gsp.i=i;save();if(location.hash!=='#gymw')location.hash='gymw';else renderGymW()}
 function gwSteps(){const B=gwBlocks(),st=[];B.forEach((b,bi)=>b.grp.forEach((g,gi)=>{const R=Math.max(...g.map(e=>nSets(e[2])));for(let r=1;r<=R;r++)g.forEach((e,ei)=>{if(nSets(e[2])>=r)st.push({b,bi,gi,ei,e,id:e[0],set:r,sets:nSets(e[2]),grp:g,sec:gwP()?'a':GSECK[b.h]||'r'})})}));return st}
@@ -3254,15 +3254,15 @@ const gwReps=e=>{const m=/×\s*(\d+)(?!\s*(?:mph|sec|min|lb|holds|large|,))/.exe
 const gwWt=x=>gwP()?wtOK(x.e):x.sec!=='w'&&x.sec!=='g'&&x.sec!=='b'&&wtOK(x.e);
 function gwLog(id){S.glog=S.glog||{};return S.glog[id]=S.glog[id]||{}}
 function gwLast(id){if(gwP()){const P=wtDays(id).filter(p=>p.d<today()),l=P[P.length-1];return l?{d:l.d,s:l.a.map(v=>[v>0?v:null,null])}:null}const L=gwLog(id),t=today(),d=Object.keys(L).filter(k=>k<t).sort().pop();return d?{d,s:L[d]}:null}
-function gwVal(x,k){if(gwP()){if(k)return null;const v=wtVal(x);return v===''?null:v}const L=gwLog(x.id),t=today(),h=L[t]||[];if(h[x.set-1]&&h[x.set-1][k]!=null)return h[x.set-1][k];
+function gwVal(x,k){if(gwP()&&!k){const v=wtVal(x);return v===''?null:v}if(gwP()&&k){const h=(gwLog(x.id)[today()]||[]);for(let i=x.set-1;i>=0;i--)if(h[i]&&h[i][1]!=null)return h[i][1];const m=/[×x]\s*(\d+)/.exec(x.e[2]);return m?+m[1]:''}const L=gwLog(x.id),t=today(),h=L[t]||[];if(h[x.set-1]&&h[x.set-1][k]!=null)return h[x.set-1][k];
  for(let i=x.set-2;i>=0;i--)if(h[i]&&h[i][k]!=null)return h[i][k];const l=gwLast(x.id);if(l){const s=l.s[x.set-1]||l.s[l.s.length-1];if(s&&s[k]!=null)return s[k]}return k===1?gwReps(x.e):null}
-function gwSet(x,k,v){if(gwP()){if(!k)wtSet(x,v||0);return}const L=gwLog(x.id),t=today();L[t]=L[t]||[];const s=L[t][x.set-1]=L[t][x.set-1]||[gwVal(x,0),gwVal(x,1)];s[k]=v;save()}
+function gwSet(x,k,v){if(gwP()&&!k){wtSet(x,v||0);return}if(gwP()){const L=gwLog(x.id),t=today();L[t]=L[t]||[];const s=L[t][x.set-1]=L[t][x.set-1]||[null,null];s[1]=v;save();return}const L=gwLog(x.id),t=today();L[t]=L[t]||[];const s=L[t][x.set-1]=L[t][x.set-1]||[gwVal(x,0),gwVal(x,1)];s[k]=v;save()}
 function gwCur(L){const t=today(),K=gsk();if(!S[K]||S[K].d!==t)S[K]={d:t,i:-1};let i=S[K].i;if(!(i>=0&&i<L.length)){i=L.findIndex(x=>!gwDone(x));if(i<0)i=L.length-1;S[K].i=i}return i}
 function gwMark(x){const t=today();S.sets=S.sets||{};S.sets[t]=S.sets[t]||{};const pv=S.sets[t][x.id]||0;if(x.set>pv){setsAdd(x.set-pv);S.sets[t][x.id]=x.set}
  S.checks[t]=S.checks[t]||{};S.checks[t][x.id]=S.sets[t][x.id]>=x.sets;if(gwP()&&gwWt(x)){const v=wtVal(x),h=((S.wt||{})[x.id]||{})[t]||[];if(+v>0&&!(h[x.set-1]>0))wtSet(x,v)}if(!gwP()&&(gwWt(x)||x.sec!=='w')){const L=gwLog(x.id);L[t]=L[t]||[];if(!L[t][x.set-1])L[t][x.set-1]=[gwWt(x)?gwVal(x,0):null,gwVal(x,1)]}
  for(const k of Object.keys(S.sets).sort().slice(0,-14))delete S.sets[k]}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
-function gwLbl(x,tm){const n=gwHoldN(x.e),two=gwSides(x.e),a=n?(tm.relax?'Relax':n>1?`Hold · rep ${tm.rep+1} of ${n}`:'Hold'):'';return [a,two?(tm.side?'Right side':'Left side'):''].filter(Boolean).join(' · ')}
+function gwLbl(x,tm){const n=gwHoldN(x.e),two=gwSides(x.e),a=n?(tm.relax?'Relax':n>1?`Rep ${tm.rep+1} of ${n}`:'Hold'):'';return [a,two?(tm.side?'Right side':'Left side'):''].filter(Boolean).join(' · ')}
 function gwRing(x){const T=gwTimed(x.e),tm=GTM&&GTM.id===x.id&&GTM.set===x.set?GTM:{left:T,run:false,side:0,rep:0},C=2*Math.PI*52,f=T?tm.left/(tm.relax?GRELAX:T):0,lb=gwLbl(x,tm),fresh=tm.left>=T&&!tm.rep&&!tm.side;
  return `<div class="gwring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"/></svg><div><b>${mmss(Math.ceil(tm.left))}</b>${lb?`<span>${lb}</span>`:''}</div></div><button type="button" class="gwtbtn" data-gtimer>${tm.run?'Pause':fresh?'Start':'Resume'}</button>`}
 function gwTick(){if(!GTM||!GTM.run)return;const now=performance.now();GTM.left=Math.max(0,GTM.left-(now-GTM.t)/1000);GTM.t=now;
@@ -3284,9 +3284,9 @@ function gwFocus(x,i,L){const e=x.e,secN=x.b.h,ss=x.grp.length>1,inSec=L.filter(
  const pills=x.sets>1?`<span class="gwpills">${Array.from({length:x.sets},(_,k)=>`<i class="${k<x.set-1||setsDone(x.id)>k?'dn':k===x.set-1?'on':''}"></i>`).join('')}</span>`:'';
  const T=gwTimed(e),wt=gwWt(x),w=gwVal(x,0),r=gwVal(x,1),l=gwLast(x.id),ls=l&&(l.s[x.set-1]||l.s[l.s.length-1]);
  const nx=L.slice(i+1).find(q=>q.bi===x.bi&&q.gi===x.gi&&q.id!==x.id);
- let body='';if(T)body=gwRing(x);else if(gwP()){if(wt)body=`<div class="gwbox one"><button type="button" data-gkey="0"><b>${w!=null&&w!==''&&+w>0?w:'–'}</b><span>lb</span></button></div>`}else if(x.sec!=='w'&&x.sec!=='g')body=`<div class="gwbox"><button type="button" data-gkey="0"${wt?'':' class="nw"'}><b>${w!=null&&w!==''?w:'–'}</b><span>${w!=null&&w!==''?'lb':'no weight'}</span></button><button type="button" data-gkey="1"><b>${r||'–'}</b><span>reps</span></button></div>`;
+ let body='';if(T)body=gwRing(x);else if(gwP())body=`<div class="gwbox"><button type="button"${wt?' data-gkey="0"':' class="nw" disabled'}><b>${wt&&+w>0?w:'–'}</b><span>${wt&&+w>0?'lb':wt?'add weight':'no weight'}</span></button><button type="button" data-gkey="1"><b>${r||'–'}</b><span>reps</span></button></div>`;else if(x.sec!=='w'&&x.sec!=='g')body=`<div class="gwbox"><button type="button" data-gkey="0"${wt?'':' class="nw"'}><b>${w!=null&&w!==''?w:'–'}</b><span>${w!=null&&w!==''?'lb':'no weight'}</span></button><button type="button" data-gkey="1"><b>${r||'–'}</b><span>reps</span></button></div>`;
  return `<div class="gwfoc" id="gwfoc"><div class="gweye"><span>${esc(eye)}</span>${pills}</div><h3 class="gwft">${esc(e[1])}</h3><p class="gwdose">${esc(e[2])}</p>
-  <div class="gwchips"><button type="button" class="gwchip" data-gvid="${x.id}"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="gwchip" data-ginfo="${x.id}">ⓘ Info</button>${gwP()?`<button type="button" class="gwchip hrt" data-ghurt="${x.id}">This hurts</button>`:''}</div>${body}
+  <div class="gwchips"><button type="button" class="gwchip" data-gvid="${x.id}"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="gwchip" data-ginfo="${x.id}">ⓘ Info</button></div>${body}
   ${ls&&ls[0]?`<p class="gwlast">Last time ${ls[0]}${gwP()?' lb':` × ${ls[1]||'–'}`}</p>`:''}${nx?`<div class="gwthen">Then <i>${gwLet(nx)}</i> <b>${esc(gwShort(nx.e[1]))}</b> · Set ${nx.set}</div>`:''}</div>`}
 function renderGymW(){if(!S.profile)return;const L=gwSteps();if(!L.length){location.replace(gwP()?'#plan':'#gym');return}const i=gwCur(L),x=L[i],dn=L.filter(gwDone).length,lab=gwP()?'':scDayLabel(),B=gwBlocks();
  EXR={};B.forEach(b=>b.it.forEach(e=>EXR[e[0]]=e));const ttl=gwP()?acTitle():'Day '+lab;
@@ -3295,9 +3295,10 @@ function renderGymW(){if(!S.profile)return;const L=gwSteps();if(!L.length){locat
   const rows=b.grp.map((g,gi)=>g.map((e,ei)=>{if(x.bi===bi&&x.gi===gi&&x.id===e[0])return gwFocus(x,i,L);if(x.bi===bi&&x.gi===gi&&g.length>1&&g.length<=3)return '';
    const ok=setsDone(e[0])>=nSets(e[2])||gwP()&&skipped(e[0]),letter=(gwNum(b)?gi+1:'')+(g.length>1?GLET[ei]:'');
    return `<div class="gwrow${ok?' dn':''}${gwNum(b)&&gi&&!ei?' gwgs':''}"><button type="button" class="gwrb" data-gjump="${e[0]}"><span class="gwc">${ok?'✓':letter}</span><span class="gwrt"><b>${esc(e[1])}</b>${ok?'':`<span>${esc(e[2])}</span>`}</span></button>${ok?'':`<button type="button" class="gwib" data-gvid="${e[0]}" aria-label="Video"><span class="vpl"></span></button><button type="button" class="gwib" data-ginfo="${e[0]}" aria-label="Info">i</button>`}</div>`}).join('')).join('');
-  return `<div class="gwsh"><h3>${gwP()&&b.h.replace(/:.*/,'')===ttl?'':esc(b.h)}</h3><span>${GREST[k]?'rest '+mmss(GREST[k]):''}</span></div>${b.note&&k!=='w'?`<p class="blkn">${esc(b.note)}</p>`:''}<div class="gwcard">${rows}</div>`}).join('');
+  const rsA=gwP()?[...new Set(b.it.map(e=>tParse(e).rest))]:[],rsT=gwP()?(rsA.length===1&&rsA[0]?'rest '+mmss(rsA[0]):''):GREST[k]?'rest '+mmss(GREST[k]):'';
+  return `<div class="gwsh"><h3>${esc(b.h)}</h3><span>${rsT}</span></div>${b.note&&k!=='w'&&!gwP()?`<p class="blkn">${esc(b.note)}</p>`:''}<div class="gwcard">${rows}</div>`}).join('');
  const nx=L.slice(i+1).find(q=>!gwDone(q))||L.find((q,j)=>j!==i&&!gwDone(q));
- const H=gwP()?hepT():null,sub=gwP()?`Week ${weekOf(daysPost())-1}${H.n>1?` · session ${Math.min(H.n,hepN()+1)} of ${H.n}`:''}`:`Strength · week ${wkNow()}`;
+ const H=gwP()?hepT():null,sub=gwP()?`${H.n>1?`Session ${Math.min(H.n,hepN()+1)} of ${H.n}`:'Home program'} · week ${weekOf(daysPost())-1}`:`Strength · week ${wkNow()}`;
  $('#gwbody').innerHTML=`<div class="gwhead"><div><div class="gwtitle">${esc(ttl)}</div><p class="small muted">${sub}</p></div><div class="gwhr"><button type="button" class="gwopt" id="gwopt" data-more>Options</button><div class="gwcount"><b>${dn}</b> / ${L.length}</div></div></div><div class="gwprog"><i style="width:${(100*dn/L.length).toFixed(1)}%"></i></div>${secs}`;
  $('#gwnext').innerHTML=nx?`Next<small>${x.sets>1||!gwDone(x)?`Set ${x.set} · ${esc(gwShort(x.e[1]))}`:esc(gwShort(nx.e[1]))}</small>`:`Finish<small>${esc(ttl)}</small>`;
  $('#gwprev').disabled=i===0;gwRestPaint()}
@@ -3316,10 +3317,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#v-gymw'))return;let
  if(b=e.target.closest('[data-ginfo]')){GINFO=b.dataset.ginfo;location.hash='gyminfo';return}
  if(b=e.target.closest('[data-gfold]')){GOPEN[b.dataset.gfold]=!GOPEN[b.dataset.gfold];renderGymW();return}
  if(b=e.target.closest('[data-gjump]')){const j=L.findIndex(q=>q.id===b.dataset.gjump&&!gwDone(q));const k=j<0?L.findIndex(q=>q.id===b.dataset.gjump):j;if(k>=0){gwStopTimer();S[gsk()].i=k;save();renderGymW()}return}
- if(b=e.target.closest('[data-ghurt]')){openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-gskip="${b.dataset.ghurt}">Skip this exercise</button></div>`,1);return}
+ if(b=e.target.closest('[data-ghurt]')){gwHurt(b.dataset.ghurt);return}
  if(b=e.target.closest('[data-gkey]')){gwKeypad(+b.dataset.gkey);return}
  if(e.target.closest('[data-gtimer]')){gwTimer(L[i]);return}
- if(e.target.closest('#gwopt')&&gwP()){const t=today();popMenu(e.target.closest('#gwopt'),[{l:'How it works',f:()=>howModal(false)},{l:'Start over',f:()=>{const snap=JSON.stringify([S.sets&&S.sets[t]||null,S.checks[t]||null,S.skip&&S.skip[t]||null]);L.forEach(q=>{for(const k of ['sets','checks','skip'])if(S[k]&&S[k][t])delete S[k][t][q.id]});S.gsp=null;save();renderGymW();
+ if(e.target.closest('#gwopt')&&gwP()){const t=today();popMenu(e.target.closest('#gwopt'),[{l:'This exercise hurts',f:()=>gwHurt(L[i].id)},{l:'How it works',f:()=>howModal(false)},{l:'Start over',f:()=>{const snap=JSON.stringify([S.sets&&S.sets[t]||null,S.checks[t]||null,S.skip&&S.skip[t]||null]);L.forEach(q=>{for(const k of ['sets','checks','skip'])if(S[k]&&S[k][t])delete S[k][t][q.id]});S.gsp=null;save();renderGymW();
    toast('Started over',()=>{const o=JSON.parse(snap);S.sets=S.sets||{};S.skip=S.skip||{};if(o[0])S.sets[t]=o[0];if(o[1])S.checks[t]=o[1];if(o[2])S.skip[t]=o[2];save();renderGymW()})}}]);return}
  if(e.target.closest('#gwopt')){const B=scBlocks(),bi=scAt(wkNow()),rot=bi<0?'AB':[...new Set(B[bi][3])].join('');
   popMenu(e.target.closest('#gwopt'),[...rot.split('').filter(l=>l!==scDayLabel()).map(l=>({l:'Switch to Day '+l,f:()=>{S.gymSel={d:today(),l};S.gs=null;save();renderGymW()}})),{l:'Start this day over',f:()=>{const t=today(),snap=JSON.stringify([S.sets&&S.sets[t],S.checks[t],S.glog]);L.forEach(q=>{if(S.sets&&S.sets[t])delete S.sets[t][q.id];if(S.checks[t])delete S.checks[t][q.id];if(S.glog&&S.glog[q.id])delete S.glog[q.id][t]});S.gs=null;save();renderGymW();
@@ -3328,8 +3329,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#v-gymw'))return;let
  if(e.target.closest('#gwnext')){gwNext();return}
  if(b=e.target.closest('[data-grest]')){if(!GRB)return;const d=+b.dataset.grest;if(!d){gwRestEnd();return}GRB.end+=d*1000;GRB.tot=Math.max(GRB.tot+d,1);gwRestPaint()}});
 $('#vmb').addEventListener('click',e=>{const k=e.target.closest('[data-gskip]');if(!k)return;const id=k.dataset.gskip,t=today();S.skip=S.skip||{};S.skip[t]=S.skip[t]||{};S.skip[t][id]=true;for(const d of Object.keys(S.skip).sort().slice(0,-14))delete S.skip[d];closeModal();gwStopTimer();
- const L=gwSteps(),i=gwCur(L),f0=L.findIndex((q,j)=>j>=i&&!gwDone(q)),f=f0<0?L.findIndex(q=>!gwDone(q)):f0;if(f<0){S.gsp=null;save();hepFinish();location.hash='plan';return}S.gsp.i=f;save();renderGymW();
+ const L=gwSteps(),i=gwCur(L),f0=L.findIndex((q,j)=>j>=i&&!gwDone(q)),f=f0<0?L.findIndex(q=>!gwDone(q)):f0;if(f<0){S.gsp=null;save();hepFinish();location.hash='plan';return}S.gsp.i=f;save();if(location.hash==='#gyminfo')history.back();else renderGymW();
  toast('Skipped for today.',()=>{delete S.skip[t][id];save();renderGymW()})});
+function gwHurt(id){openModal('If this exercise hurts',`<div class="alert amb" style="margin-top:0"><h3>Ease off today</h3><p>Go back to the last level that felt fine and mention it to your PT.</p></div><p class="small">Sharp pain, numbness or a pop? See <a href="#warnings">Warning signs</a>.</p><div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-close="1">Keep going</button><button type="button" class="pri" data-gskip="${id}">Skip this exercise</button></div>`,1)}
 function renderGymInfo(){const e=EXR[GINFO]||(gwBlocks().flatMap(b=>b.it).find(q=>q[0]===GINFO));if(!e){location.replace('#gymw');return}EXR[e[0]]=e;
  const L=gwP()?Object.fromEntries(wtDays(e[0]).map(p=>[p.d,p.a.filter(v=>v>0).map(v=>[v,null])])):gwLog(e[0]),days=Object.keys(L).filter(d=>(L[d]||[]).some(s=>s&&(s[0]||s[1]))).sort(),sec=(gwBlocks().find(b=>b.it.some(q=>q[0]===e[0]))||{}).h||(gwP()?'Arm care':'Strength'),how=e[3]||(gwP()&&CUES[e[0]])||'',hist=!gwP()||wtOK(e)||days.length;
  const tops=days.map(d=>({d,w:Math.max(0,...L[d].map(s=>+(s&&s[0])||0)),s:L[d]})),tw=tops.filter(t=>t.w>0).slice(-6),mx=Math.max(1,...tw.map(t=>t.w));
@@ -3339,9 +3341,10 @@ function renderGymInfo(){const e=EXR[GINFO]||(gwBlocks().flatMap(b=>b.it).find(q
   ${hist?`<details class="gicard"><summary><span><b>History</b><span class="small muted">${days.length?days.length+' session'+(days.length===1?'':'s'):'Your sets show up here'}</span></span><span class="chev">⌄</span></summary>${days.slice().reverse().map(d=>`<div class="gihr"><span>${fd(d)}</span><span>${L[d].filter(Boolean).map(s=>(s[0]?s[0]+' lb'+(gwP()?'':' × '):'')+(gwP()?'':(s[1]||'–'))).join(', ')}</span></div>`).join('')}</details>`:''}
   <div class="gicard"><p class="gilab">Your notes</p><textarea id="ginote" rows="2" placeholder="Add a note…">${esc((S.gnote||{})[e[0]]||'')}</textarea></div>
   ${how?`<div class="gicard"><p class="gilab">How to do it</p><p class="t-body" style="margin:0">${esc(how)}</p></div>`:''}
-  <div class="gicard"><p class="gilab">Stop if</p><p class="t-body" style="margin:0">You feel pain on the inside of your elbow, or tingling in your ring or little finger. ${gwP()?'Tap This hurts':'Tap This hurts on the Plan'}, or tell your PT.</p></div>`;
+  <div class="gicard"><p class="gilab">Stop if</p><p class="t-body" style="margin:0">You feel pain on the inside of your elbow, or tingling in your ring or little finger. ${gwP()?'Stop and tell your PT.':'Tap This hurts on the Plan, or tell your PT.'}</p>${gwP()?`<button type="button" class="gwchip" data-ghurt="${e[0]}" style="margin-top:var(--s3)">This hurts</button>`:''}</div>`;
  $('#ginote').addEventListener('change',ev=>{S.gnote=S.gnote||{};S.gnote[e[0]]=ev.target.value.trim();save()})}
 document.addEventListener('click',e=>{const b=e.target.closest('#v-gyminfo [data-gvid]');if(b)openInfo(b.dataset.gvid,'v')});
+document.addEventListener('click',e=>{const b=e.target.closest('#v-gyminfo [data-ghurt]');if(b)gwHurt(b.dataset.ghurt)});
 
 const VIEWS=['gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
 const TITLES={gymw:'Strength',gyminfo:'Exercise',gym:'Strength',today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
