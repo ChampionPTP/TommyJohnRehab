@@ -1864,12 +1864,10 @@ const BHY=BTJ;
 // Reconstruction = TJ3 plus one month from week 16. Internal brace by surgeon (throwing at 12/14/16 weeks): strength to 8/10/12, throw 3/3.5/4 mo, pens 6/7/8 mo, sport 10/11/12 mo.
 // Exercise tuple: [id,name,dose,how,fromWeek,graft,untilWeek]; weeks may be anchors A (advanced), T (throw), P (bullpens), R (sport), with an offset.
 const XC={ice:['ice','Ice and compression','15–20 min, 3–4×/day','Thin layer between ice and skin.',0,'',6],
- scar:['scar','Scar massage','2–3 min','Once the incision is fully closed. Light pressure at first.',2,'',6],
  knee:['knee','Knee bending (heel slides)','2×15','Keeps the knee moving after the tendon harvest. Ice the leg too. No stretching the back of the thigh for 4 weeks.',0,'gr',6],
  wrist:['wrist','Wrist motion (graft site)','2×10, a few times a day','Gentle wrist bending. Keep bending the wrist back small for the first 7–10 days. From week 3, light wrist stretching to get full motion back.',0,'pl',4],
  erom:['erom','Elbow motion in the brace','A few times a day','Bend and straighten within your brace settings only.',1,'',6],
  legs:['legs','Leg and core workouts','15–20 min','Single-leg squats, clamshells, lateral slides, leg press. No barbell squats, cleans, overhead presses or deadlifts yet.',3,'','A'],
- llld:['llld','Elbow straightening stretch','10–15 min, up to 4×/day','Only if your elbow is not as straight as your other arm.',4,'',12],
  bike:['bike','Stationary bike','15–20 min','Don\'t lean on your surgical arm.',2,'','A'],
  plyo:['plyo','4-week plyo program','3×/week, on arm care days','Two hands, then one hand. The drills change each week.','T-4','','T'],
  gym:['gym','Gym lifts with your surgical arm','3×10','Machines first: seated chest press and lat pulldown to the front. Add weight slowly.','A1','',99],
@@ -1882,9 +1880,9 @@ const XL=(...k)=>k.map(x=>Array.isArray(x)?x:XC[x]);
 // Program items per surgery (Champion PT clinic protocols, 2026). Weeks are 0-based (clinic "week 3" = 2).
 // Hitting: reconstruction week 16 (T-4), internal brace week 12 (T), hybrid with throwing (T). Unrestricted hitting about T+8 (hybrid 6-7 months, T+10).
 const XPNF=['pnf','Diagonal arm patterns with your PT','At PT','Light at first (weeks 7–8), then against your PT\'s hand from week 9.',6,'','T'];
-const EXREC=XL('ice','erom','wrist','knee','scar','bike','legs','llld',XPNF,['run','Easy running','10–20 min','Gracilis graft: wait for your surgeon\'s OK.',9,'',99],'plyo','gym',['hit',...XC.hit.slice(1,4),'T-4','','T8'],'itp','main','mound','maint');
-const EXIB=XL('ice','erom','scar','bike','legs','llld','plyo','gym','hit','itp','main','mound','maint').map(e=>e[0]==='erom'?[...e.slice(0,3),'From day 8, bend and straighten within your brace settings only.',...e.slice(4)]:e[0]==='legs'?[...e.slice(0,4),2,...e.slice(5)]:e);
-const EXHY=XL('ice','erom','wrist','knee','scar','bike','legs','llld',XPNF,'plyo','gym',['hit',...XC.hit.slice(1,4),'T','','T10'],'itp','main','mound','maint');
+const EXREC=XL('ice','erom','wrist','knee','bike','legs',XPNF,'plyo','gym',['hit',...XC.hit.slice(1,4),'T-4','','T8'],'itp','main','mound','maint');
+const EXIB=XL('ice','erom','bike','legs','plyo','gym','hit','itp','main','mound','maint').map(e=>e[0]==='erom'?[...e.slice(0,3),'From day 8, bend and straighten within your brace settings only.',...e.slice(4)]:e[0]==='legs'?[...e.slice(0,4),2,...e.slice(5)]:e);
+const EXHY=XL('ice','erom','wrist','knee','bike','legs',XPNF,'plyo','gym',['hit',...XC.hit.slice(1,4),'T','','T10'],'itp','main','mound','maint');
 const GRP='Gracilis graft: no hamstring strengthening before week 6',GRS='Gracilis graft: no stretching where the tendon was taken for 4 weeks',PLW='Palmaris graft: keep bending the wrist back small for 7–10 days';
 const PHD={
  prot:{n:'Protect',s:'Protect',c:'--p1',goal:()=>'Protect the repair and calm pain and swelling.',prec:k=>['Brace on at your surgeon\'s settings','Keep the incisions clean and dry for 2 weeks','No lifting, pushing or pulling with the surgical arm','No sideways stress on the elbow',...(k==='ib'?[]:[PLW,GRS,GRP])],ms:()=>['Pain and swelling settling','Incision clean and dry','Stitches out (around week 2)']},
