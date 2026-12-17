@@ -1840,6 +1840,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EST='<span class="g" title="Typical dose. The protocols leave dosing to your PT.">Our estimate</span>';
 const SRC=[
+ ['Champion-UCL','Champion Physical Therapy and Performance UCL rehab protocols: hybrid reconstruction (palmaris graft), reconstruction with palmaris or gracilis graft (accelerated), and repair with internal brace. Clinic documents, 2026. (Default plan for each surgery)',''],
  ['ACL-HS','Hamstring-graft ACL reconstruction rehabilitation protocol, ANZCTR trial 371670. Used only as a guide to the order of hamstring exercises after week 6.','https://dev.anzctr.org.au/AnzctrAttachments/371670-ACLR%20protocol%20for%20both%20groups%20ANZCTR.pdf'],
  ['MGB','Mass General Brigham Sports Medicine. Rehabilitation Guidelines for UCL Reconstruction (Palmaris Longus and Gracilis Grafts). Revised 6/2021.','https://www.massgeneralbrigham.org/content/dam/unified-xwalk/pdf/patient-education/english/rehabilitation-protocol-for-ucl-reconstruction-gracilis-graft.pdf'],
  ['Andrews','Andrews protocol: Post-op rehab after UCL reconstruction (palmaris longus autograft), as published by UVA Hand Center.','https://med.virginia.edu/hand-center/wp-content/uploads/sites/307/2015/11/AndrewsUCLProtocol.pdf'],
@@ -1852,51 +1853,59 @@ const SRC=[
  ['Champion-SC','Champion Physical Therapy and Performance UCL rehab strength and conditioning templates (internal brace, hybrid TJ3, palmaris graft and hamstring graft; 2- and 3-day versions) and PT-to-fitness transition guide. Clinic documents, 2026.',''],
  ['MGH-ITP','Mass General Interval Throwing Program (citing J Orthop Sports Phys Ther 2002;32(6):293-298).','https://www.massgeneralbrigham.org/content/dam/unified-xwalk/pdf/patient-education/english/mass-general-interval-throwing-program.pdf'],
  ['UF','University of Florida Orthopaedics. Interval Throwing Program: soreness rules.','https://www.ortho.ufl.edu/protocols/interval-throwing-program']];
-const BREC=[null,[90,90,'Splint or brace locked at 90°'],[30,100,'Hinged brace about 30° to 100°'],[15,110,'Hinged brace about 15° to 110–115°'],[10,120,'Hinged brace about 10° to 120–125°'],[5,130,'Hinged brace about 0–5° to 130–135°'],[0,145,'0° to 145°: brace usually comes off this week if motion is full']];
+// Reconstruction and hybrid brace (Champion PT clinic protocols, 2026: palmaris/gracilis reconstruction and hybrid palmaris). Same settings for all three.
+const BTJ=[null,[70,70,'Splint at 70° (elbow bent)'],[20,100,'Hinged brace 20° to 100°'],[10,120,'Hinged brace 10° to 120°'],[0,125,'Hinged brace 0° to 125°'],[0,135,'Hinged brace 0° to 135°'],[0,145,'Full motion (0° to 145°). The brace comes off at the end of this week']];
+const BREC=BTJ;
 // e: exercises [id,name,dose,how,fromWeek,graft]
-// Internal brace repair: Wilk, Thomas, Arrigo, Campbell, Shahien, Dugas. IJSPT 2022
-const BIB=[null,[90,90,'Brace locked at 90° for the first 7 days'],[30,110,'Hinged brace about 30° to 110° (from day 8)'],[10,125,'Hinged brace about 10° to 125°'],[0,145,'0° to 145°: full motion in the brace'],[0,145,'Full motion in the brace; usually stops by the end of week 6'],[0,145,'Full motion; brace usually comes off by the end of this week']];
-// Hybrid (TJ3) reconstruction + internal brace: Ahmad CS, Alexander F, Ciccone JL. Columbia Orthopedics TJ3 Rehabilitation Protocol (2025), refined with a Champion PT TJ3 case course (de-identified)
-const BHY=[null,[60,60,'Brace locked at 60°'],[20,80,'Brace opened to about 20° to 80°'],[0,90,'Brace about 0° to 90° (stitches out around now)'],[0,100,'Brace about 0° to 100°'],[0,145,'Brace fully unlocked. It can come off for sleeping'],[0,145,'Brace outside the house only'],[0,145,'Brace only in crowds or unpredictable places (games, concerts)'],[0,145,'Brace only in crowds or unpredictable places']];
+// Internal brace repair (Champion PT clinic protocol, 2026). [GUESS] Weeks 4-5: the clinic protocol gives the motion goal (0-145 by week 8), not brace settings.
+const BIB=[null,[70,70,'Brace locked at 70° for the first 7 days'],[30,110,'Hinged brace 30° to 110° (from day 8)'],[10,125,'Hinged brace 10° to 125°'],[0,145,'Brace opened up. Work toward full motion (0° to 145°) by week 8'],[0,145,'Full motion in the brace'],[0,145,'Full motion. The brace comes off at the end of this week']];
+const BHY=BTJ;
 // Phases (Anthony, Champion PT, 2026-12-10). TJ3: protect 0-2, restore 2-6, strength 6-12, advanced 12+, return to throw month 4, bullpens month 8, return to sport month 12.
 // Reconstruction = TJ3 plus one month from week 16. Internal brace by surgeon (throwing at 12/14/16 weeks): strength to 8/10/12, throw 3/3.5/4 mo, pens 6/7/8 mo, sport 10/11/12 mo.
 // Exercise tuple: [id,name,dose,how,fromWeek,graft,untilWeek]; weeks may be anchors A (advanced), T (throw), P (bullpens), R (sport), with an offset.
 const XC={ice:['ice','Ice and compression','15–20 min, 3–4×/day','Thin layer between ice and skin.',0,'',6],
- scar:['scar','Scar massage','2–3 min','Once the incision is fully closed.',2,'',6],
- knee:['knee','Knee bending (heel slides)','2×15','Keeps the knee moving after the tendon harvest.',0,'gr',6],
- bike:['bike','Stationary bike','15–20 min','Don\'t lean on your surgical arm.',0,'','A'],
+ scar:['scar','Scar massage','2–3 min','Once the incision is fully closed. Light pressure at first.',2,'',6],
+ knee:['knee','Knee bending (heel slides)','2×15','Keeps the knee moving after the tendon harvest. Ice the leg too. No stretching the back of the thigh for 4 weeks.',0,'gr',6],
+ wrist:['wrist','Wrist motion (graft site)','2×10, a few times a day','Gentle wrist bending. Keep bending the wrist back small for the first 7–10 days. From week 3, light wrist stretching to get full motion back.',0,'pl',4],
+ erom:['erom','Elbow motion in the brace','A few times a day','Bend and straighten within your brace settings only.',1,'',6],
+ legs:['legs','Leg and core workouts','15–20 min','Single-leg squats, clamshells, lateral slides, leg press. No barbell squats, cleans, overhead presses or deadlifts yet.',3,'','A'],
+ llld:['llld','Elbow straightening stretch','10–15 min, up to 4×/day','Only if your elbow is not as straight as your other arm.',4,'',12],
+ bike:['bike','Stationary bike','15–20 min','Don\'t lean on your surgical arm.',2,'','A'],
  plyo:['plyo','4-week plyo program','3×/week, on arm care days','Two hands, then one hand. The drills change each week.','T-4','','T'],
- gym:['gym','Gym lifts with your surgical arm','3×10','Floor press, half-kneeling cable row, landmine press, TRX row. Add weight slowly.','A1','',99],
- hit:['hit','Hitting progression (if you hit)','Every other day','Tee, then soft toss, then live pitching.','A','','T'],
+ gym:['gym','Gym lifts with your surgical arm','3×10','Machines first: seated chest press and lat pulldown to the front. Add weight slowly.','A1','',99],
+ hit:['hit','Hitting progression (if you hit)','Every other day','Tee, then soft toss, then live pitching. Start only with your surgeon\'s OK.','T','','T8'],
  itp:['itp','Throwing session','Throwing days only','Follow the soreness rules on the Throwing tab.','T','','R'],
  main:['main','Home program, plyos and gym','2–3×/week','On non-throwing days.','T','',99],
  mound:['mound','Bullpen session','See the Throwing tab','','P','','R'],
  maint:['maint','Lifelong arm care','2–3×/week','Keep up your arm care and gym program.','R','',99]};
 const XL=(...k)=>k.map(x=>Array.isArray(x)?x:XC[x]);
-const EXREC=XL('ice','bike','scar','knee',['llld','Elbow straightening stretch','10–15 min, up to 4×/day','Only if your elbow is not as straight as your other arm.',4,'',12],['ube','Arm bike, rows and lat pulldowns','Light, 3×10','',6,'','A'],['run','Easy running','10–20 min','Gracilis graft: wait for your surgeon\'s OK.',9,'',99],'plyo','gym','hit','itp','main','mound','maint');
-const EXIB=XL('ice','bike','scar','plyo','gym','hit','itp','main','mound','maint');
-const EXHY=XL('ice',['erom','Passive elbow motion','At PT','Your PT moves the elbow within the brace limits.',1,'',6],['bfr','Blood flow restriction (BFR) training','At PT, about 4 weeks','Expect some soreness after the first session.',2,'',6],'scar','knee',['legs','Leg workouts and stationary bike','15–20 min','No barbell squats, cleans, overhead presses or deadlifts.',2,'','A'],['man','Hands-on stabilization drills','At PT','Harder at weeks 6, 8 and 10. From week 10 the arm is in the throwing position.',4,'','T'],['mob','Whole-body mobility','10 min','',8,'','T'],['push','Push-up progression','3×8–10','Wall or bench first.',8,'','T'],['pull','Assisted pull-ups','3×6–8','Band or machine.',8,'','T'],'plyo','gym','hit','itp','main','mound','maint');
-const GRP='Gracilis graft: no hamstring strengthening before week 6';
+// Program items per surgery (Champion PT clinic protocols, 2026). Weeks are 0-based (clinic "week 3" = 2).
+// Hitting: reconstruction week 16 (T-4), internal brace week 12 (T), hybrid with throwing (T). Unrestricted hitting about T+8 (hybrid 6-7 months, T+10).
+const XPNF=['pnf','Diagonal arm patterns with your PT','At PT','Light at first (weeks 7–8), then against your PT\'s hand from week 9.',6,'','T'];
+const EXREC=XL('ice','erom','wrist','knee','scar','bike','legs','llld',XPNF,['run','Easy running','10–20 min','Gracilis graft: wait for your surgeon\'s OK.',9,'',99],'plyo','gym',['hit',...XC.hit.slice(1,4),'T-4','','T8'],'itp','main','mound','maint');
+const EXIB=XL('ice','erom','scar','bike','legs','llld','plyo','gym','hit','itp','main','mound','maint').map(e=>e[0]==='erom'?[...e.slice(0,3),'From day 8, bend and straighten within your brace settings only.',...e.slice(4)]:e[0]==='legs'?[...e.slice(0,4),2,...e.slice(5)]:e);
+const EXHY=XL('ice','erom','wrist','knee','scar','bike','legs','llld',XPNF,'plyo','gym',['hit',...XC.hit.slice(1,4),'T','','T10'],'itp','main','mound','maint');
+const GRP='Gracilis graft: no hamstring strengthening before week 6',GRS='Gracilis graft: no stretching where the tendon was taken for 4 weeks',PLW='Palmaris graft: keep bending the wrist back small for 7–10 days';
 const PHD={
- prot:{n:'Protect',s:'Protect',c:'--p1',goal:()=>'Protect the repair and calm pain and swelling.',prec:k=>['Brace on at your surgeon\'s settings','No lifting, pushing or pulling with the surgical arm','No sideways stress on the elbow',...(k==='hy'?['No wrist-curl strengthening yet']:[]),GRP],ms:()=>['Pain and swelling settling','Incision clean and dry','Stitches out (around week 2)']},
- rest:{n:'Restore motion',s:'Restore',c:'--p2',goal:()=>'Get your elbow motion back, within the brace limits.',prec:()=>['Move only within the brace limits','No sideways stress on the elbow','No lifting with the surgical arm',GRP],ms:()=>['Motion close to your other arm (normal by about week 8)','Home program pain-free','Your PT OKs moving on']},
- str:{n:'Strength',s:'Strength',c:'--p3',goal:()=>'Build arm strength, adding about 1 lb a week.',prec:()=>['No throwing','No sideways stress on the elbow'],ms:k=>['Full, pain-free motion','Weights going up without pain',k==='hy'?'Week 12 strength test. Goals: ER/IR 65%, ER 18%, IR 30% and scaption 15% of body weight':'Strength testing with your PT']},
- adv:{n:'Advanced strength',s:'Advanced',c:'--p4',goal:()=>'Add gym lifts with your surgical arm and start plyos.',prec:()=>['No throwing a baseball yet','Stop any drill that causes inside-elbow pain'],ms:()=>['Plyo program done without symptoms','Surgeon clears you to throw']},
+ prot:{n:'Protect',s:'Protect',c:'--p1',goal:()=>'Protect the repair and calm pain and swelling.',prec:k=>['Brace on at your surgeon\'s settings','Keep the incisions clean and dry for 2 weeks','No lifting, pushing or pulling with the surgical arm','No sideways stress on the elbow',...(k==='ib'?[]:[PLW,GRS,GRP])],ms:()=>['Pain and swelling settling','Incision clean and dry','Stitches out (around week 2)']},
+ rest:{n:'Restore motion',s:'Restore',c:'--p2',goal:()=>'Get your elbow motion back, within the brace limits.',prec:k=>['Move only within the brace limits','No sideways stress on the elbow','No lifting with the surgical arm',...(k==='ib'?[]:[GRS,GRP])],ms:k=>[`Motion close to your other arm (normal by about week ${k==='ib'?8:6})`,'Home program pain-free','Your PT OKs moving on']},
+ str:{n:'Strength',s:'Strength',c:'--p3',goal:()=>'Build arm strength, adding about 1 lb a week.',prec:()=>['No throwing','No sideways stress on the elbow'],ms:k=>['Full, pain-free motion','Weights going up without pain','Strength testing with your PT']},
+ adv:{n:'Advanced strength',s:'Advanced',c:'--p4',goal:()=>'Add gym lifts with your surgical arm and start plyos.',prec:()=>['No throwing a baseball yet','Stop any drill that causes inside-elbow pain'],ms:()=>['Plyo program done without symptoms','Surgeon clears you to throw','Strength test with your PT. Goals compared with your other arm: ER 90%, IR 110%, deltoid 100%, full can 95%, scap retraction 90%, scap full can 90%']},
  rtt:{n:'Return to throw',s:'Throw',c:'--p5',m:1,goal:(k,pit)=>pit?'Long toss, one step at a time.':'Your position throwing and hitting program.',prec:(k,pit)=>['Never throw two days in a row','Never skip a step',...(pit?['No mound until long toss is done']:[])],ms:(k,pit)=>pit?['Long toss done without pain','Surgeon OKs mound work']:['Throwing program done without pain','Surgeon clearance for games']},
  pen:{n:'Bullpens',s:'Pens',c:'--p6',m:1,goal:()=>'Throw off the mound, building up pitch counts.',prec:()=>['Follow the pitch counts and rest days','Stop if you feel inside-elbow pain'],ms:()=>['Bullpen program done without pain','Surgeon clearance for games']},
  rts:{n:'Return to sport',s:'Sport',c:'--p7',m:1,goal:()=>'Back to games, with arm care for the rest of your career.',prec:()=>['Games only with surgeon clearance'],ms:()=>['Surgeon clearance for full competition']}};
 function buildPH(k,tw){const P=PROTO[k],d=twFix(k,tw)-P.itp.def,ib=k==='ib',pit=progKeys().some(x=>x.endsWith('_bp'));
  const T=P.itp.def+d,A=Math.min(ib?8+d:12,T-1),Pn=ib?24+2*d:(k==='rec'?36:32)+d,Rs=ib?40+2*d:(k==='rec'?52:48)+d,an={A,T,P:Pn,R:Rs};
  const rs=x=>typeof x==='number'?x:an[x[0]]+(+x.slice(1)||0);
- const ex=P.ex.filter(e=>pit||e[0]!=='mound').map(e=>{const x=[...e];x[4]=rs(e[4]);x[6]=rs(e[6]);return x});
+ const ex=P.ex.filter(e=>pit||e[0]!=='mound').map(e=>{const x=[...e];x[4]=rs(e[4]);x[6]=rs(e[6]);if(!pit&&x[0]==='hit')x[6]=Math.min(x[6],T);return x}).filter(e=>e[6]>e[4]);
  const L=[['prot',0,2],['rest',2,6],['str',6,A],['adv',A,T],['rtt',T,pit?Pn:Rs],...(pit?[['pen',Pn,Rs]]:[]),['rts',Rs,Rs+4]];
  return L.map(([key,a,b])=>{const D=PHD[key];return{k:key,n:D.n,s:D.s,c:D.c,m:D.m,w:[a,b],goal:D.goal(k,pit),prec:D.prec(k,pit),ms:D.ms(k,pit),e:ex.filter(e=>e[4]<b&&e[6]>a)}})}
 const fm=x=>String(Math.round(x/4*10)/10);
 const wl=(p,last)=>p.m?(last?`month ${fm(p.w[0])}+`:`months ${fm(p.w[0])}–${fm(p.w[1])}`):(last?`week ${p.w[0]}+`:`weeks ${p.w[0]}–${p.w[1]}`);
 const PROTO={
- rec:{n:'UCL reconstruction',ex:EXREC,br:BREC,itp:{start:16,def:20,max:180,note:'Default: throwing starts at about 5 months (week 20). Pitchers do the TJ3 long-toss program, then the mound progression; catchers, infielders and outfielders have their own throwing and hitting programs.'},src:'Merged from Mass General Brigham (2021), Andrews, Ohio State (2020) and CHOP (2025). Throwing start set to about 5 months.'},
- ib:{n:'UCL repair with internal brace',ex:EXIB,br:BIB,itp:{start:12,def:12,max:120,note:'Default: throwing starts at week 12. Some surgeons wait until week 14 or 16; set yours under My details. Reach 90 ft in about 3 weeks and 120 ft by about 8 weeks, then mound. Steps past 120 ft are skipped.'},src:'Wilk, Thomas, Arrigo, Campbell, Shahien and Dugas, Int J Sports Phys Ther, 2022.'},
- hy:{n:'Hybrid (TJ3) reconstruction with internal brace',ex:EXHY,br:BHY,itp:{start:14,def:16,max:180,note:'Throwing starts at about 4 months (week 16), once plyometrics are done. Pitchers do the TJ3 long-toss program, then the mound progression; catchers, infielders and outfielders have their own throwing and hitting programs.'},src:'Columbia Orthopedics TJ3 Rehabilitation Protocol (Ahmad CS, Alexander F, Ciccone JL), 2025, with doses and timing from Champion PT\'s TJ3 course.',dose:'Doses and timing follow Champion PT\'s TJ3 course; your PT may adjust them.'}};
+ rec:{n:'UCL reconstruction',ex:EXREC,br:BREC,itp:{start:16,def:20,max:180,note:'Default: throwing starts at about 5 months (week 20). Pitchers do the TJ3 long-toss program, then the mound progression; catchers, infielders and outfielders have their own throwing and hitting programs.'},src:'Champion PT clinic protocols: UCL reconstruction with palmaris or gracilis graft (accelerated), 2026. Throwing start set to about 5 months.'},
+ ib:{n:'UCL repair with internal brace',ex:EXIB,br:BIB,itp:{start:12,def:12,max:120,note:'Default: throwing starts at week 12. Some surgeons wait until week 14 or 16; set yours under My details. Reach 90 ft in about 3 weeks and 120 ft by about 8 weeks, then mound. Steps past 120 ft are skipped.'},src:'Champion PT clinic protocol: UCL repair with internal brace, 2026.'},
+ hy:{n:'Hybrid (TJ3) reconstruction with internal brace',ex:EXHY,br:BHY,itp:{start:14,def:16,max:180,note:'Throwing starts at about 4 months (week 16), once plyometrics are done. Pitchers do the TJ3 long-toss program, then the mound progression; catchers, infielders and outfielders have their own throwing and hitting programs.'},src:'Champion PT clinic protocol: hybrid UCL reconstruction (palmaris graft), 2026. Throwing start set to about 4 months, as in the Columbia TJ3 protocol.',dose:'Doses and timing follow Champion PT\'s TJ3 course; your PT may adjust them.'}};
 let PK='rec',PH=[],BRACE=BREC;
 const shift=(k,tw)=>{const P=PROTO[k],st=P.itp.start,d=(tw||P.itp.def)-st;if(!d)return P.ph;
  return P.ph.map(p=>{const q=Object.assign({},p,{w:[...p.w]});if(p.w[0]>=st){q.w=[p.w[0]+d,p.w[1]+d];q.e=p.e.map(e=>{const x=[...e];x[4]+=d;return x})}else if(p.w[1]===st)q.w[1]+=d;return q})};
@@ -1961,7 +1970,7 @@ const wkN=d=>Math.floor(d/7),wkNow=()=>wkN(daysPost()),wkS=n=>n+' week'+(n===1?'
 function phaseIdx(w){const k=w-1;for(let i=PH.length-1;i>=0;i--)if(k>=PH[i].w[0])return i;return 0}
 const msk=pi=>PK+'2_'+pi;
 const gr=()=>S.profile?S.profile.gr:'un';
-const fits=e=>!e[5]||e[5]===gr()||(e[5]==='gr'&&gr()==='un');
+const fits=e=>!e[5]||e[5]===gr()||gr()==='un';
 
 // ---------- drawing ----------
 const progWeeks=k=>Math.max(...((PROG[k].weeks.map(w=>w.wk).join(' ').match(/\d+/g))||['4']).map(Number));
@@ -2010,7 +2019,7 @@ function drawRibbonHome(){const box=$('#ribbonh'),s=box.querySelector('svg'),W=b
  const line=toThr>0?`Throwing starts in ${toThr} week${toThr>1?'s':''}`:nx?`Next: ${nx.n}`:'Last phase: return to sport';
  const showL=!nextMark();if(showL)o+=`<text x="0" y="${by+bh+20}" font-size="${fs}" fill="var(--mute)">${esc(line)}</text>`;const H=by+bh+(showL?26:4);
  box.style.minHeight=H+'px';s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=o}
-const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion should be back to normal by about week 8.</span>';
+const ROMG='<br><span class="muted">Full motion means matching your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Motion is usually back to normal by week 6 to 8.</span>';
 function romWhy(){const w=weekOf(daysPost());if(w<=12)return 'early';const cut=new Date();cut.setDate(cut.getDate()-7);const c=S.ci.find(x=>parseD(x.date)>=cut&&(x.pain>=3||x.f.includes('pinch')||x.f.includes('fall')));return c?'pain':''}
 function braceNow(){const w=weekOf(daysPost());return w<BRACE.length?BRACE[w]:null}
 const brTxt=b=>!b?'off':b[0]===b[1]?`locked at ${b[0]}°`:b[0]<=0&&b[1]>=145?'unlocked, full motion':`${b[0]}° to ${b[1]}°`;
@@ -2419,7 +2428,7 @@ function renderPlan(){if(!S.profile)return;const d=daysPost(),w=weekOf(d),pi=pha
   return `<section class="blk"><h3 class="blkh">${esc(b.h)}</h3>${b.note?`<p class="blkn">${esc(b.note)}</p>`:''}${cards.join('')}</section>`}).join('')+(!S.unlock?`<section class="blk"><div class="hgl ssc" style="padding:var(--s4)">${unlockCard()}</div></section>`:acMode(daysPost())==='eod'&&!acDue()?`<section class="blk"><h3 class="blkh">Arm care</h3><p class="small muted">Rest day. Arm care is every other day, 3 days a week.</p></section>`:'');
  $('#thlock').innerHTML=st==='throw'?'':`<section class="blk"><h3 class="blkh">Throwing</h3><button type="button" class="card lockcard" id="lockbtn">${LOCK}<span><b>Unlocks after week ${itStart()}</b><span class="small muted" style="display:block;font-weight:400">${esc(lockMsg())}</span></span></button></section>`;
  plProg();plStart();wkDays()}
-function phGoals(pi){const p=PH[pi];if(!$('#ms'))return;$('#prec').innerHTML=p.prec.filter(x=>gr()==='gr'||gr()==='un'||!/Gracilis/.test(x)).map(x=>`<li>${esc(x)}</li>`).join('');
+function phGoals(pi){const p=PH[pi];if(!$('#ms'))return;$('#prec').innerHTML=p.prec.filter(x=>(!/Gracilis/.test(x)||gr()==='gr'||gr()==='un')&&(!/Palmaris/.test(x)||gr()==='pl'||gr()==='un')).map(x=>`<li>${esc(x)}</li>`).join('');
  const m=S.ms[msk(pi)]||{};
  $('#ms').innerHTML=(p.msEst?`<li class="small">Your protocol moves on by week, not by tests. These checks are a suggestion ${EST.replace('Typical dose. The protocols leave dosing to your PT.','Not in the clinic protocol.')}</li>`:'')+p.ms.map((x,i)=>`<li><label class="row"><input type="checkbox" data-ms="${i}" ${m[i]?'checked':''}><span>${esc(x)}</span></label></li>`).join('')+(p.note?`<li class="small muted">${esc(p.note)}</li>`:'')}
 // ---------- guided workout: one exercise at a time ----------
@@ -2590,7 +2599,7 @@ function renderBrace(){const w=weekOf(daysPost()),B=braceNow();
  <a class="card mscard" href="#measure"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg></span><span class="mt"><b>Measure with your camera</b><span>${romLast('op')?`Last: ${romLast('op').flex}° bend, ${esc(romFmtExt(romLast('op').ext).toLowerCase())} · ${esc(fmtD(romLast('op').d))}`:'Estimate how far your elbow bends and straightens'}</span></span><span class="chev" aria-hidden="true">›</span></a>
  <h3 style="margin-top:var(--s5)">Week by week in the brace</h3><ul class="list bwl">${BRACE.slice(1).map((b,i)=>`<li${i+1===w?' class="cur"':''}><b class="bwk">Weeks ${i}–${i+1}</b><span>${esc(b[2])}</span>${i+1===w?'<span class="pill now">Now</span>':''}</li>`).join('')}<li${w>=BRACE.length?' class="cur"':''}><b class="bwk">Week ${BRACE.length-1}+</b><span>Brace off. Your surgeon tells you when.</span></li></ul>
  <h3 style="margin-top:var(--s5)">Moving your elbow at home</h3><ul><li>${S.unlock?'Move only within the brace limits for the week. Your elbow motion exercise is on today\'s plan.':'Keep the brace on as your surgeon set it. Your elbow motion exercises start once your surgeon says you can unlock the brace.'}</li><li>Your PT also works on your motion at each visit.</li></ul>
- <h3>What full motion means</h3><p>Every elbow is different, so compare with your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Your motion should be back to normal by about week 8.</p>
+ <h3>What full motion means</h3><p>Every elbow is different, so compare with your other arm. Bending is usually 140° to 155°. Straightening should be within 5° of your other side, and some people straighten past 0°. Your motion should be back to normal by about week ${PK==='ib'?8:6}.</p>
  <h3>Tell your PT if</h3><ul><li>Your motion gets worse instead of better.</li><li>You feel pinching at the end of bending or straightening.</li><li>Pain stops you from reaching the brace limits.</li></ul>`}
 let ASK=null,MENU=null,TT=null;
 function openModal(title,html,sm){if(ASK){const r=ASK;ASK=null;r(false)}$('#vmt').textContent=title;$('#vmb').innerHTML=html;$('#vm').classList.toggle('sm',!!sm);$('#vm').hidden=false;document.body.style.overflow='hidden';$('#vmx').focus()}
