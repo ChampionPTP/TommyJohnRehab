@@ -821,6 +821,15 @@ body.has-rest-bar .exnext{visibility:hidden}
 #ms label.row{justify-content:flex-start}#ms input[type=checkbox]{order:-1}#ms label.row span{flex:1}
 .phhero .fold2 ul li{list-style:disc;padding:3px 0}
 /* ==== @components: end ==== */
+.osh{text-align:left}.osbig{font:800 56px/1 var(--font);font-variant-numeric:tabular-nums;margin:var(--s2) 0}.osbig span{font:500 16px var(--font);color:var(--ink-2);margin-left:var(--s2)}
+.oswks{display:flex;gap:4px;margin-top:var(--s3)}.oswks i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.oswks i.d{background:var(--success)}.oswks i.c{background:var(--action)}
+.osdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.osday{display:grid;gap:2px;justify-items:center;min-height:56px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:500 12px var(--font);box-shadow:none}
+.osday b{font:700 16px var(--font);font-variant-numeric:tabular-nums}.osday.rest{opacity:.55}.osday.t{box-shadow:inset 0 0 0 2px var(--action)}.osday.done b{color:var(--success)}
+.oswrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid rgba(255,255,255,.08)}.oswrow>div{display:grid;gap:2px}.oswrow.c b{color:var(--action)}
+.osall summary{display:flex;align-items:center;gap:var(--s2);cursor:pointer;list-style:none}.osall summary .chev{margin-left:auto}.osall[open] summary{margin-bottom:var(--s3)}
+.ostbl th{text-align:left;font:600 12px var(--font);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding-bottom:var(--s2)}.ostbl th:last-child{text-align:right}.ostbl tr+tr td{border-top:1px solid rgba(255,255,255,.06)}
+#v-offseason .hgl{padding:18px;margin-bottom:var(--s4)}#v-offseason .hgl h3{margin-bottom:var(--s3)}.osrole{display:grid;grid-template-columns:1fr 1fr}
+.osromf{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.osromf label{display:grid;gap:var(--s1);font:500 14px var(--font)}.osac{margin:var(--s2) 0 var(--s3);padding-left:1.4em}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -833,7 +842,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs></svg><header class="topbar"><button type="button" class="iconbtn backbtn" id="tbback" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span id="tbbl"></span></button><span class="sp" id="tbsp"></span><span class="tt" id="tbt">Today</span><button type="button" class="streakpill" id="tbstreak" hidden></button><button type="button" class="iconbtn" id="tbmenu" aria-label="Profile and more" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></header>
 <main>
 <section id="v-setup" class="band" hidden><div class="wrap" style="max-width:640px">
-  <div class="onbw" data-step="0"><div class="onbarc"></div><p class="eyebrow" style="color:var(--action)">After Tommy John surgery</p><div class="onbh1">Back on<br>the mound.</div><p class="onbsub">Your rehab plan, day by day, from the protocols Champion PT uses with pitchers and position players.</p><div class="onbstats"><div><b>3</b>surgery types</div><div><b>6–7</b>phases</div><div><b>Daily</b>arm check</div></div><button type="button" class="pri wide" data-onb="create">Create account</button><p class="onbsign">Already have an account? <button type="button" class="linkbtn" data-onb="signin">Sign in</button></p></div>
+  <div class="onbw" data-step="0"><div class="onbarc"></div><p class="eyebrow" style="color:var(--action)">After Tommy John surgery</p><div class="onbh1">Back on<br>the mound.</div><p class="onbsub">Your rehab plan, day by day, from the protocols Champion PT uses with pitchers and position players.</p><div class="onbstats"><div><b>3</b>surgery types</div><div><b>6–7</b>phases</div><div><b>Daily</b>arm check</div></div><button type="button" class="pri wide" data-onb="create">Create account</button><p class="onbsign">Already have an account? <button type="button" class="linkbtn" data-onb="signin">Sign in</button></p><p class="onbsign"><a href="#offseason" class="linkbtn">Cleared and getting ready for a season? Build a throwing plan</a></p></div>
   <div class="onbbar"><button type="button" class="iconbtn" data-onb="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="onbdots"><i></i><i></i><i></i><i></i></span><span class="onbn"></span></div>
   <h2>Your surgery and plan</h2>
   <p class="lede">These set your week and tailor a few precautions. They are saved to your account when available, otherwise in this browser.</p>
@@ -970,11 +979,13 @@ body.has-rest-bar .exnext{visibility:hidden}
     </div>
     <div>
       <details class="card fold" style="margin-top:0"><summary><h3>How to do it</h3></summary><ul class="small" id="thnotes"></ul></details>
+      <a class="hgl" href="#offseason" style="margin-top:var(--s5)"><b>Cleared and getting ready for a season?</b><span class="small muted" style="display:block">Build an offseason throwing plan that counts back from your game-ready date.</span></a>
       <h3 style="margin-top:var(--s5)">Recent sessions</h3><ul class="list small" id="thlog"></ul>
     </div>
   </div>
 </div></section>
 
+<section id="v-offseason" class="band" hidden><div class="wrap" style="max-width:640px"><p class="eyebrow" id="oseye"></p><h2 id="ostitle">Offseason throwing</h2><div id="osbody"></div></div></section>
 <section id="v-warnings" class="band" hidden><div class="wrap" style="max-width:860px">
   <h2>Warning signs</h2>
   <div class="alert red"><h3>Call 911 (or your local emergency number) now</h3><ul>
@@ -3354,8 +3365,289 @@ function renderGymInfo(){const e=EXR[GINFO]||(gwBlocks().flatMap(b=>b.it).find(q
 document.addEventListener('click',e=>{const b=e.target.closest('#v-gyminfo [data-gvid]');if(b)openInfo(b.dataset.gvid,'v')});
 document.addEventListener('click',e=>{const b=e.target.closest('#v-gyminfo [data-ghurt]');if(b)gwHurt(b.dataset.ghurt)});
 
-const VIEWS=['gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
-const TITLES={gymw:'Strength',gyminfo:'Exercise',gym:'Strength',today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
+// ---------- offseason throwing builder (spec approved by Anthony 2026-12-18) ----------
+// Builds a ramp-up plan backward from the player's game-ready date, from the clinic's offseason templates.
+// Every throw counts as 1 in the workload ratio. Weeks over 1.3x the average of the previous 4 weeks are trimmed
+// (light and long-toss throws first, never pens or on-a-line throws). The first 2 weeks are not checked.
+const OS={};
+{
+const r5=x=>Math.max(5,Math.round(x/5)*5);
+const osD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const osS=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const osAdd=(s,n)=>{const d=osD(s);d.setDate(d.getDate()+n);return osS(d)};
+const osDiff=(a,b)=>Math.round((osD(b)-osD(a))/864e5);
+OS.add=osAdd;OS.diff=osDiff;
+// A day: o = day offset in the week (0-6), k = kind, rows = [[distance label, throws]], pen = pitches per pen ([a] or [a,b] up and down),
+// pd = pulldowns, line = on-a-line finish, eff = effort note, hi = high-intent day (arm care after).
+const L=(o,rows,x)=>Object.assign({o,k:'full',rows,hi:1},x||{});
+const LIGHT=o=>({o,k:'light',rows:[[60,'15-20']],n:17.5,note:'Easy catch'});
+const CATCH=o=>({o,k:'catch',rows:[[60,25]],n:0,opt:1,note:'Optional easy catch (not counted)'});
+const LINE=[['105 on a line',5],['90 on a line',5],['60 on a line',5]];
+// ----- pitcher stages (12-week program, with week 3 day 3 at 55 and Sunday medium from pen week 5) -----
+const PF={
+ p45:{name:'45 ft',max:60,days:[L(0,[[30,20],[45,10]]),L(2,[[30,10],[45,20]]),L(4,[[30,10],[45,20],[60,10]])],note:'Nice and easy. Let the distance control your intensity.'},
+ p60:{name:'60 ft',max:75,days:[L(0,[[45,20],[60,20]]),L(2,[[45,20],[60,30]]),L(4,[[45,10],[60,40],[75,10]])],note:'Nice and easy. Let the distance control your intensity.'},
+ p75:{name:'75 ft',max:90,days:[L(0,[[60,30],[75,20]],{wu:1}),L(2,[[60,25],[75,30]],{wu:1}),L(4,[[60,15],[75,30],[90,10]],{wu:1})],note:'Warm up at 45 ft first (not counted). Still easy.'},
+ p90:{name:'90 ft',max:105,days:[L(0,[[60,30],[90,20]],{wu:1}),L(2,[[60,25],[90,30]],{wu:1}),L(4,[[60,20],[90,35],[105,10]],{wu:1})],note:'Once you reach 90 ft you can throw harder on the way back in from 90 to 60 ft.'},
+ p120:{name:'120 ft',max:120,days:[L(0,[[60,10],[90,30],[120,20]],{wu:1}),CATCH(1),L(2,[[60,10],[90,20],[120,30]],{wu:1}),CATCH(3),L(4,[[60,10],[90,20],[120,30]],{wu:1})],note:'Add more intensity at 90 ft. Throws past 90 ft stay on a small arc.'},
+ pd:{name:'Pulldowns',max:120,days:[L(0,[[60,10],[90,15],[120,25]],{wu:1,pd:5}),CATCH(1),L(2,[[60,10],[90,10],[120,30]],{wu:1,pd:10}),CATCH(3),L(4,[[60,10],[90,10],[120,30]],{wu:1,pd:10})],note:'Light pulldowns on the way back in after long toss.'},
+ // compressed stages
+ m6090:{name:'60 to 90 ft',max:90,days:[L(0,[[45,10],[60,30]]),L(2,[[60,30],[75,25]]),L(4,[[60,20],[75,20],[90,25]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
+ p120o:{name:'Up to 120 ft',max:120,days:[L(0,[[60,20],[90,30]]),L(2,[[60,15],[90,25],[120,15]]),L(4,[[60,10],[90,20],[120,30]])],note:'A very short plan: 60 ft up to 120 ft in one week. Keep it easy.'}
+};
+const LT=[[60,10],[75,10],[90,10],[105,10],[120,10]];
+const MED=[[60,10],[75,10],[90,10]];
+// pen sizes from the target game pitch count: peak = 60-65% of target, capped 30 relievers / 50 starters
+function penSizes(target,type){const peak=Math.min(type==='rp'?30:50,r5(target*0.62));
+ return{peak,p1:r5(peak/2),p2:r5(peak*.75),p3:r5(peak*.75)}}
+const split=n=>n>=30?[Math.ceil(n/2/5)*5,n-Math.ceil(n/2/5)*5]:[n];
+function penWeek(key,ps){
+ const heavy=(o,n,eff)=>L(o,LT.map(x=>x.slice()),{k:'heavy',wu:1,pen:split(n),eff,hi:1});
+ const lt=o=>L(o,LT.map(x=>x.slice()),{k:'lt',wu:1,hi:1});
+ const med=o=>L(o,MED.map(x=>x.slice()),{k:'med',wu:1,hi:0});
+ const D={
+  P1:[heavy(0,ps.p1,'75%, fastballs and changeups only. Focus on mechanics.'),LIGHT(1),LIGHT(2),lt(3),LIGHT(4),lt(5)],
+  P2:[heavy(0,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(1),LIGHT(2),lt(3),LIGHT(4),lt(5)],
+  P3:[heavy(0,ps.p3,'90-100%. Add breaking balls.'),LIGHT(1),LIGHT(2),heavy(3,ps.p3,'90-100%. Add breaking balls.'),LIGHT(4),lt(5)],
+  P4:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5)],
+  P5:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5),med(6)],
+  P6:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5),med(6)],
+  P12:[heavy(0,ps.p1,'75-90%, fastballs and changeups only.'),LIGHT(1),LIGHT(2),heavy(3,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(4),lt(5)],
+  P34:[heavy(0,ps.p3,'90-100%. Add breaking balls.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5)]};
+ const nm={P1:'Bullpens 1',P2:'Bullpens 2',P3:'Bullpens 3',P4:'Bullpens 4',P5:'Bullpens 5',P6:'Bullpens 6',P12:'Bullpens 1-2',P34:'Bullpens 3-4'}[key];
+ return{name:nm,max:120,days:D[key],pen:1,note:'Long toss out to 120 ft is your warm-up before each bullpen. Pens of 30 or more are an up and down: half, a seated break, then the rest.'}}
+// ----- position player stages (8-week positional program, smoothed 2026-12-18) -----
+const POSDRILL={'75':'Position throws at 75% (your normal drills at practice)','90':'Position throws at 90% (your normal drills at practice)','100':'Position throws at 90-100% (your normal drills at practice)'};
+const lt25=()=>[[45,5],[60,10],[90,5],[120,5]];
+const PL=o=>({o,k:'light',rows:[[45,5],[60,20]],note:'Light day'});
+const posDay=(o,n,eff)=>L(o,lt25().concat([[POSDRILL[eff],n]]),{line:1,hi:1});
+const QF={
+ q45:{name:'45 ft',max:60,days:PF.p45.days,note:'Nice and easy. Let the distance control your intensity.'},
+ q60:{name:'60 ft',max:75,days:[L(0,[[45,20],[60,20]]),L(2,[[45,10],[60,30]]),L(4,[[45,10],[60,20],[75,10]])],note:'Nice and easy. Let the distance control your intensity.'},
+ q90:{name:'90 ft',max:90,days:[L(0,[[45,10],[60,10],[75,20],[90,5]]),L(2,[[45,10],[60,10],[75,15],[90,10]]),L(4,[[45,10],[60,10],[75,15],[90,15]])],note:'Once you reach 90 ft you can throw harder on the way back in from 90 to 60 ft.'},
+ q120:{name:'120 ft',max:120,days:[L(0,[[45,5],[60,10],[90,25],[120,10]]),L(2,[[45,5],[60,10],[90,25],[120,10]]),L(4,[[45,5],[60,10],[90,30],[120,10]])],note:'Throws past 90 ft stay on a small arc.'},
+ q5:{name:'Positional 1',max:120,days:[posDay(0,5,'75'),PL(1),posDay(2,5,'75'),posDay(4,10,'75')],note:'Long toss, then position throws, then finish with on-a-line throws.'},
+ q6:{name:'Positional 2',max:120,days:[posDay(0,10,'90'),PL(1),posDay(2,15,'90'),posDay(4,15,'90')],note:'Long toss, then position throws, then finish with on-a-line throws.'},
+ q7:{name:'Positional 3',max:120,days:[posDay(0,10,'90'),PL(1),posDay(2,10,'90'),posDay(4,15,'90'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws.'},
+ q8:{name:'Positional 4',max:120,days:[posDay(0,15,'100'),PL(1),posDay(2,20,'100'),posDay(4,25,'100'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws. After this week you can move to daily throwing.'},
+ // compressed stages
+ m23:{name:'60 to 90 ft',max:90,days:[L(0,[[45,20],[60,20]]),L(2,[[45,10],[60,25],[75,10]]),L(4,[[45,10],[60,15],[75,15],[90,5]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
+ qab:{name:'Positional 1-2',max:120,days:[posDay(0,5,'75'),PL(1),posDay(2,10,'90'),posDay(4,15,'90')],note:'Long toss, then position throws, then finish with on-a-line throws.'}
+};
+const PSEQ=['p45','p60','p75','p90','p120','pd','P1','P2','P3','P4','P5','P6'],QSEQ=['q45','q60','q90','q120','q5','q6','q7','q8'];
+OS.FULL={p:12,q:8};OS.MIN=4;
+const isPen=k=>/^P/.test(k);
+// Fit a run of stages into n weeks (approved compression order 2026-12-18).
+function fitP(seq,n){let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
+ let pn=Math.min(P.length,Math.floor(n/2)),fn=Math.min(F.length,n-pn);pn=Math.min(P.length,n-fn);
+ const drop=(A,k)=>{const i=A.indexOf(k);if(i<0)return false;A.splice(i,1);return true};
+ while(P.length>pn){if(drop(P,'P5')||drop(P,'P6'))continue;
+  if(P.includes('P1')&&P.includes('P2')){P.splice(P.indexOf('P1'),2,'P12');continue}
+  if(P.includes('P3')&&P.includes('P4')){P.splice(P.indexOf('P3'),2,'P34');continue}
+  P.shift()}
+ while(F.length>fn){if(drop(F,'p75')||drop(F,'p45'))continue;
+  if(F.includes('p60')&&F.includes('p90')){F.splice(F.indexOf('p60'),2,'m6090');continue}
+  const i120=F.indexOf('p120');if(i120>0){F.splice(0,i120+1,'p120o');continue}
+  if(i120<0&&F.length>1&&F[0]!=='pd'){F.shift();continue}
+  break}
+ return F.concat(P)}
+function fitQ(seq,n){const A=seq.slice();
+ const drop=k=>{const i=A.indexOf(k);if(i<0||A.length<=1)return false;A.splice(i,1);return true};
+ while(A.length>n){if(drop('q7')||drop('q45'))continue;
+  if(A.includes('q5')&&A.includes('q6')){A.splice(A.indexOf('q5'),2,'qab');continue}
+  if(A.includes('q60')&&A.includes('q90')){A.splice(A.indexOf('q60'),2,'m23');continue}
+  break}
+ return A}
+const clone=x=>JSON.parse(JSON.stringify(x));
+function stageWeek(k,cfg){if(isPen(k))return clone(penWeek(k,penSizes(cfg.target,cfg.type)));return clone((PF[k]||QF[k]))}
+const dayN=d=>d.k==='catch'?0:d.n!=null?d.n:d.rows.reduce((a,r)=>a+(typeof r[1]==='number'?r[1]:0),0)+(d.pen?d.pen.reduce((a,b)=>a+b,0):0)+(d.pd||0)+(d.line?15:0);
+const weekN=w=>w.days.reduce((a,d)=>a+dayN(d),0);
+OS.dayN=dayN;OS.weekN=weekN;
+// Trim a week down to the 1.3 cap: light/long-toss first, never pens, pulldowns or on-a-line throws.
+function trimWeek(w,cap){let guard=60;
+ while(weekN(w)>cap+.01&&guard--){
+  const lt=w.days.filter(d=>d.k==='lt');if(lt.length){const d=lt[lt.length-1],r=d.rows.filter(x=>x[1]>0).sort((a,b)=>b[0]-a[0])[0];
+   if(r)r[1]-=5;d.rows=d.rows.filter(x=>x[1]>0);if(dayN(d)<=20){const o=d.o;for(const k in d)delete d[k];Object.assign(d,LIGHT(o))}w.trim=1;continue}
+  const hv=w.days.filter(d=>d.k==='heavy');if(hv.length>1){const d=hv[hv.length-1],i=d.rows.findIndex(r=>r[0]===120);if(i>=0){d.rows.splice(i,1);d.trimNote='Warm-up stops at 105 ft';w.trim=1;continue}}
+  const lights=w.days.filter(d=>d.k==='light');if(lights.length>1){w.days.splice(w.days.indexOf(lights[lights.length-1]),1);w.trim=1;continue}
+  // take 5 throws off the fullest day's longest long-toss row (numbers only, never pens or on-a-line)
+  const full=w.days.filter(d=>d.k==='full'||d.k==='heavy'||d.k==='med').sort((a,b)=>dayN(b)-dayN(a)||b.o-a.o);let done=false;
+  for(const d of full){const rs=d.rows.map((r,i)=>[r,i]).filter(([r])=>typeof r[0]==='number'&&typeof r[1]==='number'&&r[1]>=5).sort((a,b)=>b[0][0]-a[0][0]);
+   if(rs.length){const r=rs[0][0];r[1]-=5;if(!r[1])d.rows.splice(rs[0][1],1);done=true;w.trim=1;break}}
+  if(!done)break}
+ return w}
+OS.trimWeek=trimWeek;
+// Build weeks for a stage list; hist = throw totals of weeks already done (for the ratio).
+function weeksFor(keys,cfg,hist,skipN){const out=[],T=(hist||[]).slice();
+ keys.forEach(k=>{const w=stageWeek(k,cfg);w.key=k;const i=T.length;
+  if(i>=(skipN==null?2:skipN)){const p=T.slice(Math.max(0,i-4)),cap=1.3*p.reduce((a,b)=>a+b,0)/p.length;trimWeek(w,cap)}
+  w.n=weekN(w);T.push(w.n);out.push(w)});
+ return out}
+OS.ratios=T=>T.map((a,i)=>{if(i<2)return null;const p=T.slice(Math.max(0,i-4),i);return a/(p.reduce((x,y)=>x+y,0)/p.length)});
+// Main entry. cfg: {role:'p'|'c'|'if'|'of', type:'sp'|'rp', target, game:'YYYY-MM-DD', off: weeks since last threw}, from = start date (today)
+OS.build=function(cfg,from){const pos=cfg.role!=='p',full=pos?OS.FULL.q:OS.FULL.p,days=osDiff(from,cfg.game),avail=Math.floor(days/7);
+ const res={avail,full,need:Math.min(full,Math.max(OS.MIN,cfg.off||0)),ok:avail>=OS.MIN};
+ if(!res.ok){res.suggest=osAdd(from,full*7);return res}
+ const n=Math.min(avail,full),keys=pos?fitQ(QSEQ,n):fitP(PSEQ,n);
+ res.weeks=weeksFor(keys,cfg,[]);res.start=osAdd(cfg.game,-7*res.weeks.length);res.n=res.weeks.length;
+ res.short=res.n<full;res.warn=avail<res.need;res.suggest=osAdd(from,Math.max(res.need,full)*7);
+ return res};
+// Rebuild after missed weeks: resume at stage index ri of the old plan, fit into the weeks left.
+OS.rebuild=function(cfg,oldKeys,ri,from,hist){const pos=cfg.role!=='p',seq=pos?QSEQ:PSEQ;
+ // expand merged stages back to their parts so the remaining run can be refitted
+ const EXP={P12:['P1','P2'],P34:['P3','P4'],m6090:['p60','p90'],p120o:['p120'],qab:['q5','q6'],m23:['q60','q90']};
+ const rest=oldKeys.slice(ri).flatMap(k=>EXP[k]||[k]);const startI=seq.indexOf(rest[0]);let run=seq.slice(startI<0?0:startI);
+ const avail=Math.floor(osDiff(from,cfg.game)/7);if(avail<1)return{ok:false,avail};
+ const keys=pos?fitQ(run,Math.min(avail,run.length)):fitP(run,Math.min(avail,run.length));
+ const weeks=weeksFor(keys,cfg,[],2);/* a restart after missed weeks ramps like a new start */return{ok:avail>=Math.min(OS.MIN,run.length),avail,weeks,start:from,n:weeks.length}};
+OS.stageName=k=>isPen(k)?penWeek(k,{p1:0,p2:0,p3:0,peak:0}).name:(PF[k]||QF[k]).name;
+}
+
+// ----- offseason builder screen (#offseason) -----
+const OSWD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const osLong=s=>parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const osShort=s=>parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const OSROLE={p:'Pitcher',c:'Catcher',if:'Infielder',of:'Outfielder'};
+const OSAC=['Band ER/IR','Standing full can (45°, thumb up)','Standing lateral raises (palms in)','Biceps curls','Side-lying ER','Prone I (palm back)','Prone T (palm toward you)','Prone Y (thumb up)','Prone row','Forearm flexion (palm up)','Forearm extension (palm down)','Forearm pronation/supination','Ulnar deviation (toward pinky)','Radial deviation (toward thumb)','Grip','Finger grip'];
+let OSED=null;// intake draft while editing
+const osS=()=>S.os||(S.os={log:{},ac:{}});
+function osCfgDefault(){const p=S.profile||{};const role=p.ps==='p'||!p.ps?'p':(['c','if','of'].includes(p.ps)?p.ps:'if');
+ return{role,type:'sp',target:65,game:'',off:'',dist:'',elbow:S.profile?'y':''}}
+// Week/day helpers on the stored plan
+function osPlan(){const o=S.os;return o&&o.plan}
+function osWeekIdx(d){const P=osPlan();if(!P)return -1;const k=Math.floor(OS.diff(P.start,d)/7);return k}
+function osDayAt(d){const P=osPlan(),wi=osWeekIdx(d);if(!P||wi<0||wi>=P.weeks.length)return null;const o=OS.diff(P.start,d)-wi*7,w=P.weeks[wi];return{w,wi,day:w.days.find(x=>x.o===o)||null,o}}
+const osWkStart=wi=>OS.add(osPlan().start,wi*7);
+function osWeekLogged(wi){const P=osPlan();if(!P)return 0;let n=0;for(let i=0;i<7;i++){const L=S.os.log[OS.add(P.start,wi*7+i)];if(L)n+=(L.n||0)+(L.x||0)}return n}
+function osRatioNow(){const P=osPlan(),wi=osWeekIdx(today());if(!P||wi<2||wi>=P.weeks.length)return null;
+ const hist=S.os.hist||[];const T=hist.concat(P.weeks.slice(0,wi).map((_,i)=>osWeekLogged(i)));const prev=T.slice(-4);const avg=prev.reduce((a,b)=>a+b,0)/prev.length;
+ const cur=osWeekLogged(wi);return avg>0?{r:cur/avg,cur,avg,plan:P.weeks[wi].n}:null}
+// ---- intake ----
+function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
+ const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
+ let prev='';const t=today();
+ if(c.game&&c.off!==''){const r=OS.build(osCfgNum(c),t);
+  if(!r.ok)prev=`<div class="alert red"><b>That's less than 4 weeks away.</b> We can't build a safe ramp-up that fast. The earliest date we suggest is ${osLong(r.suggest)}.<div class="btnrow"><button type="button" class="pri" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div></div>`;
+  else{const end=`${r.n}-week plan, ${osShort(r.start)} to ${osShort(OS.add(c.game,-1))}`;
+   prev=`<div class="alert ${r.warn?'amb':r.short?'info':'ok'}"><b>${end}.</b> `+
+    (r.warn?`You've been off ${c.off} weeks, and a ramp-up usually takes about as long as the time off (up to ${r.full} weeks). This plan is squeezed into ${r.n}. For the full ramp-up, move your date to ${osLong(r.suggest)}.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div>`
+    :r.short?`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`
+    :r.avail>r.full?`The full ${r.full}-week program. It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:`The full ${r.full}-week program.`)+`</div>`}}
+ return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>
+ <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
+ ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
+ <div class="field"><label for="ostg">Pitches you want to throw in a game</label><input type="number" id="ostg" min="40" max="80" step="5" inputmode="numeric" value="${esc(c.target)}"><span class="small muted">40 to 80. Your biggest bullpen will be about 60-65% of this${c.type==='rp'?' (30 at most for relievers)':' (50 at most)'}.</span></div>`:''}
+ <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
+ <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
+ <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone starts at the beginning of the program, so this doesn't change your plan.</span></div>
+ <div class="field"><label>Have you had elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, we'll ask you to check your elbow motion before and after you throw.</span></div>
+ ${prev}
+ <button type="button" class="pri wide" id="osbuild"${c.game&&c.off!==''&&c.elbow?'':' disabled'}>${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
+ ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
+ <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
+function osCfgNum(c){return{role:c.role,type:c.type,target:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow}}
+// ---- one day's session ----
+function osRows(day){const ft=x=>typeof x==='number'?x+' ft':esc(x);
+ const rows=day.rows.map(r=>`<tr><td>${ft(r[0])}</td><td>${esc(r[1])}</td></tr>`);
+ if(day.pd)rows.push(`<tr><td>Pulldowns (on the way back in)</td><td>${day.pd}</td></tr>`);
+ if(day.line)rows.push(...[['105 ft on a line',5],['90 ft on a line',5],['60 ft on a line',5]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`));
+ if(day.pen)rows.push(`<tr><td><b>Bullpen</b>${day.pen.length>1?' (up and down)':''}</td><td><b>${day.pen.join(' + ')}</b></td></tr>`);
+ return `<table class="it ostbl"><tr><th>Distance</th><th>Throws</th></tr>${day.wu?`<tr><td>45 ft</td><td>Warm-up</td></tr>`:''}${rows.join('')}</table>`}
+function osDayLabel(d){return{full:'Throwing day',heavy:'Bullpen day',lt:'Long toss',light:'Light catch',med:'Medium day',catch:'Optional easy catch'}[d.k]||'Throwing day'}
+function osSession(day,w){return `${osRows(day)}<p class="small muted" style="margin:var(--s3) 0 0">${[day.eff,day.trimNote,day.note,day.k==='heavy'||day.k==='lt'?'Long toss out to 120 ft, then the bullpen.':'',w.note].filter(Boolean).map(esc).join(' ')}</p>`}
+// ---- main render ----
+function renderOffseason(){const box=$('#osbody');const o=S.os;
+ if(!o||!o.plan||OSED){$('#oseye').textContent='Offseason throwing';$('#ostitle').textContent=o&&o.plan?'Change your plan':'Build your throwing plan';box.innerHTML=osIntake();return}
+ osMissed();const P=o.plan,t=today(),wi=osWeekIdx(t),c=o.cfg,cur=osDayAt(t),left=OS.diff(t,c.game);
+ $('#oseye').textContent=`${OSROLE[c.role]}${c.role==='p'?` · ${c.target}-pitch target`:''}`;$('#ostitle').textContent='Offseason throwing';
+ let h=`<div class="hgl osh"><p class="eyebrow">Game ready ${osLong(c.game)}</p><div class="osbig">${left>0?left:0}<span>${left===1?'day':'days'} to go</span></div>`+
+  (wi<0?`<p class="small">Your plan starts ${osLong(P.start)}. Rest until then.</p>`:wi>=P.weeks.length?`<p class="small">You've finished the plan.</p>`:`<p class="small">Week ${wi+1} of ${P.weeks.length} · ${esc(P.weeks[wi].name)}</p>`)+
+  `<div class="oswks">${P.weeks.map((w,i)=>`<i class="${i<wi?'d':i===wi?'c':''}" title="${esc(w.name)}"></i>`).join('')}</div></div>`;
+ if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
+ if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
+ const W=osRatioNow();if(W&&W.r>1.3)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} this week, ${W.r.toFixed(1)} times your average of the last 4 weeks (aim for 0.8 to 1.3). Ease back the rest of this week.</div>`;
+ h+=osToday(t,cur);
+ h+=osArmCare(t,cur);
+ if(wi<P.weeks.length)h+=osWeekCard(Math.max(0,wi));
+ h+=`<details class="hgl osall"><summary><b>Your whole plan</b> <span class="muted small">${P.weeks.length} weeks</span><span class="chev" aria-hidden="true">›</span></summary>${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</details>`;
+ h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
+ h+=`<p class="small muted" style="margin-top:var(--s4)">From Champion PT's offseason programs. Normal soreness is OK. Sharp pain, soreness that lasts more than 48 hours, or losing elbow motion are reasons to slow down. This is a guide, not medical advice.</p>`;
+ box.innerHTML=h}
+function osToday(t,cur){const o=S.os,L=o.log[t],P=o.plan;
+ if(!cur){const wi=osWeekIdx(t);if(wi<0)return '';return `<div class="hgl"><h3 style="margin-top:0">You're game ready</h3><p class="small">Keep throwing on your team's schedule and keep doing arm care after hard days.</p></div>`}
+ let day=cur.day;const rep=o.repeat&&o.lastDay&&day&&day.k!=='catch'&&!(L&&L.done);if(rep)day=o.lastDay;
+ if(!day){const nx=osNext(t);return `<div class="hgl"><p class="eyebrow">Today · ${osLong(t)}</p><h3 style="margin-top:0">Rest day</h3><p class="small muted" style="margin:0">${nx?`Next: ${osDayLabel(nx.day).toLowerCase()} ${osLong(nx.d)}.`:''}</p></div>`}
+ const pre=day.k!=='catch'&&day.k!=='light';
+ let h=`<div class="hgl ostoday"><p class="eyebrow">Today · ${osLong(t)}</p><h3 style="margin-top:0">${rep?'Repeat your last session':osDayLabel(day)}${day.opt?' (optional)':''}</h3>`;
+ if(o.stop)return h+`<p class="small">No throwing until you've been checked.</p></div>`;
+ if(L&&L.done){h+=`<p class="small">✓ Done${L.n?` · ${L.n} throws`:''}${L.sore?` · ${esc({none:'No soreness',ok:'Normal soreness',sharp:'Sharp pain'}[L.sore])}`:''}</p>`;
+  if(o.cfg.elbow==='y'&&!L.post)h+=osRomForm('post');
+  if(!L.sore)h+=`<p class="thq" style="margin-top:var(--s3)">How did it go?</p><div class="seg">${[['none','No soreness'],['ok','Normal soreness'],['sharp','Sharp pain']].map(([v,l])=>`<button type="button" class="chip" data-ossore="${v}">${l}</button>`).join('')}</div>`;
+  return h+`<details style="margin-top:var(--s3)"><summary class="small">See today's session</summary>${osSession(day,cur.w)}</details></div>`}
+ if(pre&&!(L&&L.pre)){h+=`<p class="thq">Before you throw</p><div class="field"><label>Are you still sore from your last throwing day, 48 hours or more later?</label><div class="seg"><button type="button" class="chip" data-os48="0" aria-pressed="${L&&L.s48===0}">No</button><button type="button" class="chip" data-os48="1" aria-pressed="${L&&L.s48===1}">Yes</button></div></div>`;
+  if(o.cfg.elbow==='y')h+=osRomForm('pre');else h+=`<button type="button" class="pri wide" data-osready="1"${L&&L.s48!=null?'':' disabled'}>Show today's session</button>`;
+  return h+'</div>'}
+ h+=osSession(day,cur.w)+`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" class="pri wide" data-osdone="1">Done</button></div></div>`;return h}
+function osRomForm(when){const b=S.os.base;return `<div class="osrom" data-osrom="${when}"><p class="small" style="margin:var(--s3) 0 var(--s2)">${when==='pre'?'Measure your elbow before you throw.':'Measure your elbow after throwing (optional, for your trend).'}${b?` Your baseline: bend ${b.f}°, straighten ${b.e}°.`:''}</p><div class="osromf"><label>Bend (°)<input type="number" inputmode="numeric" data-rf="f" min="60" max="170"></label><label>Straighten (°)<input type="number" inputmode="numeric" data-rf="e" min="-60" max="20" placeholder="0 = straight"></label></div><div class="btnrow"><button type="button" class="${when==='pre'?'pri':''}" data-osromsave="${when}">${when==='pre'?'Save and show session':'Save'}</button>${when==='post'?'':'<a href="#measure" class="small">Use the camera test</a>'}</div></div>`}
+function osNext(t){for(let i=1;i<=14;i++){const d=OS.add(t,i),x=osDayAt(d);if(x&&x.day&&x.day.k!=='catch')return{d,day:x.day}}return null}
+function osWeekCard(wi){const P=S.os.plan,w=P.weeks[wi],s=osWkStart(wi),t=today();
+ const cells=[0,1,2,3,4,5,6].map(i=>{const d=OS.add(s,i),day=w.days.find(x=>x.o===i),L=S.os.log[d];
+  return `<button type="button" class="osday${d===t?' t':''}${L&&L.done?' done':''}${day&&day.k!=='catch'?'':' rest'}" data-osday="${d}"><span>${OSWD[parseD(d).getDay()]}</span><b>${L&&L.done?'✓':day?day.k==='catch'?'·':Math.round(OS.dayN(day))||'·':'–'}</b></button>`}).join('');
+ const R=osRatioNow();
+ return `<div class="hgl"><p class="eyebrow">${osWeekIdx(t)<0?'Week 1 · starts '+osShort(s):'This week'} · ${esc(w.name)}</p><div class="osdays">${cells}</div><p class="small muted" style="margin:var(--s3) 0 0">${Math.round(osWeekLogged(wi))} of ${Math.round(w.n)} planned throws done.${R?` Workload: ${R.r.toFixed(2)} times your 4-week average (aim for 0.8 to 1.3).`:''} ${esc(w.note)}</p></div>`}
+function osArmCare(t,cur){const o=S.os,P=o.plan,wi=osWeekIdx(t);if(!P||wi<0||wi>=P.weeks.length)return '';
+ const s=osWkStart(wi);let n=0;for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])n++;
+ const hiToday=cur&&cur.day&&cur.day.hi,doneT=!!o.ac[t],L=o.log[t];
+ // missed arm care last week(s): count weeks with high-intent throwing but no arm care
+ let miss=0;for(let k=wi-1;k>=0&&k>=wi-2;k--){const ws=osWkStart(k);let hi=0,ac=0;for(let i=0;i<7;i++){const d=OS.add(ws,i);if(o.log[d]&&o.log[d].done&&o.log[d].hi)hi++;if(o.ac[d])ac++}if(hi&&!ac)miss++;else break}
+ let h=miss>=2?`<div class="alert red"><b>No arm care for ${miss} weeks.</b> Arm care after hard throwing days is part of the program. Please get back to it.</div>`:miss===1?`<div class="alert amb">You missed arm care last week. Aim for 2-3 times a week, after your hard throwing days.</div>`:'';
+ if(!hiToday&&!doneT)return h;
+ return h+`<div class="hgl"><p class="eyebrow">Arm care · ${n} this week (aim for 2-3)</p><h3 style="margin-top:0">${doneT?'✓ Arm care done':'Arm care after you throw'}</h3><details><summary class="small">The routine: 2 sets of 10, slow, 10 sec rest</summary><ol class="small osac">${OSAC.map(x=>`<li>${esc(x)}</li>`).join('')}<li>Self elbow motion at the end of a table (2 min)</li></ol></details>${doneT?`<button type="button" class="quiet" data-osac="0">Undo</button>`:`<button type="button" class="pri wide" data-osac="1"${L&&L.done?'':' disabled'}>Done arm care</button>${L&&L.done?'':'<p class="small muted" style="margin:var(--s2) 0 0">Do it after today\'s throwing.</p>'}`}</div>`}
+// ---- missed weeks: repeat last completed week (1 missed) or drop back one stage (2+), then refit into the time left ----
+function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const wi=osWeekIdx(t);if(wi<1||wi>=P.weeks.length+1)return;
+ const days=Object.keys(o.log).filter(d=>o.log[d].done&&d>=P.start&&d<t).sort();const lastWi=days.length?osWeekIdx(days[days.length-1]):-1;
+ const missed=wi-lastWi-1;if(missed<1)return;
+ const ri=lastWi<0?0:missed===1?lastWi:Math.max(0,lastWi-1);
+ const hist=[];
+ const keys=P.weeks.map(w=>w.key),R=OS.rebuild(o.cfg,keys,ri,t,hist);
+ o.hist=hist;Object.keys(o.log).forEach(d=>{if(d<t&&!o.log[d].done)delete o.log[d]});
+ if(!R.ok||!R.weeks||!R.weeks.length){o.plan={start:t,weeks:R.weeks||[]};o.notice={red:1,date:1,txt:`You missed ${missed} week${missed>1?'s':''}, and there isn't enough time left before ${osLong(o.cfg.game)} to ramp back up safely. Please push your game-ready date back.`};save();return}
+ o.plan={start:t,weeks:R.weeks};o.repeat=false;
+ o.notice={date:1,txt:`You missed ${missed===1?'a week':missed+' weeks'}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${R.n} week${R.n>1?'s':''} before ${osShort(o.cfg.game)}. You can push your date back instead if you can.`};save()}
+// ---- events ----
+document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
+ if(d.osset){OSED[d.osset]=d.v;if(d.osset==='type')OSED.target=d.v==='rp'?40:65;return renderOffseason()}
+ if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
+ if(b.id==='osbuild'){const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok)return;o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');return renderOffseason()}
+ if(d.oscancel){OSED=null;return renderOffseason()}
+ if(d.osedit){OSED=Object.assign(osCfgDefault(),o.cfg);o.notice=null;save();scrollTo(0,0);return renderOffseason()}
+ if(d.osok){o.notice=null;save();return renderOffseason()}
+ if(d.osdel){ask({title:'Delete your throwing plan?',body:'Your plan and the sessions you logged in it will be removed.',ok:'Delete'}).then(y=>{if(!y)return;const old=S.os;S.os=null;save();renderOffseason();toast('Plan deleted',()=>{S.os=old;save();renderOffseason()})});return}
+ if(d.oscleared){o.stop=null;o.flags=0;o.repeat=false;save();return renderOffseason()}
+ if(d.os48!=null){const L=o.log[t]||(o.log[t]={});L.s48=+d.os48;save();if(+d.os48===1)osFlag('You were still sore 48 hours after your last throwing day.');return renderOffseason()}
+ if(d.osready){const L=o.log[t]||(o.log[t]={});L.pre=1;save();return renderOffseason()}
+ if(d.osromsave){const f=b.closest('[data-osrom]'),fv=+f.querySelector('[data-rf="f"]').value,ev=f.querySelector('[data-rf="e"]').value;const L=o.log[t]||(o.log[t]={});
+  if(d.osromsave==='pre'){if(L.s48==null){toast('Answer the soreness question first');return}
+   if(fv&&ev!==''){L.pre={f:fv,e:+ev};if(!o.base)o.base={f:fv,e:+ev};else if(o.base.f-fv>=10||o.base.e-(+ev)>=10)osFlag(`Your elbow motion is down 10° or more from your baseline (bend ${o.base.f}°, straighten ${o.base.e}°).`)}else L.pre=1}
+  else if(fv&&ev!=='')L.post={f:fv,e:+ev};else L.post=1;save();return renderOffseason()}
+ if(d.osdone){const cur=osDayAt(t),day=o.repeat&&o.lastDay?o.lastDay:cur&&cur.day;if(!day)return;const L=o.log[t]||(o.log[t]={});L.done=1;L.n=OS.dayN(day);L.hi=day.hi?1:0;if(o.repeat){o.repeat=false}o.lastDay=day;save();return renderOffseason()}
+ if(d.ossore){const L=o.log[t];if(!L)return;L.sore=d.ossore;if(d.ossore==='sharp'){o.stop={d:t,why:'You reported sharp pain.'}}save();return renderOffseason()}
+ if(d.osac){if(d.osac==='1')o.ac[t]=1;else delete o.ac[t];save();return renderOffseason()}
+ if(d.osextra){openModal('Log extra throws',`<p class="small">Throws you made outside your plan today (practice, catch, games). They count in your weekly workload.</p><div class="field"><label for="osxn">Extra throws today</label><input type="number" id="osxn" min="0" max="300" inputmode="numeric" value="${(o.log[t]&&o.log[t].x)||''}"></div><button type="button" class="pri wide" id="osxsave">Save</button>`,1);return}
+ if(d.oswk!=null||d.osday){const wi=d.oswk!=null?+d.oswk:osWeekIdx(d.osday),w=o.plan.weeks[wi],s=osWkStart(wi);
+  const list=(d.osday?w.days.filter(x=>OS.add(s,x.o)===d.osday):w.days).map(x=>`<h3 style="margin:var(--s4) 0 var(--s2)">${osLong(OS.add(s,x.o))} · ${osDayLabel(x)}</h3>${osSession(x,{})}`).join('');
+  openModal(d.osday?osLong(d.osday):`Week ${wi+1}: ${w.name}`,list||'<p>Rest day.</p>');return}
+});
+document.addEventListener('click',e=>{if(e.target.id!=='osxsave')return;const t=today(),o=osS(),n=+($('#osxn').value||0);const L=o.log[t]||(o.log[t]={});L.x=n;save();closeModal();renderOffseason()});
+document.addEventListener('input',e=>{if(!OSED||!e.target.closest('#v-offseason'))return;const id=e.target.id;
+ if(id==='ostg')OSED.target=e.target.value;else if(id==='osgame')OSED.game=e.target.value;else if(id==='osoff')OSED.off=e.target.value;else if(id==='osdist')OSED.dist=e.target.value;else return;
+ if(id!=='ostg'&&id!=='osdist'){const a=document.activeElement&&document.activeElement.id;renderOffseason();const el=a&&document.getElementById(a);if(el&&el.focus){el.focus();if(el.type==='number'){const v=el.value;el.value='';el.value=v}}}});
+// soreness 48 h or ROM loss: repeat the step once; a second time means see a doctor or PT
+function osFlag(why){const o=S.os;o.flags=(o.flags||0)+1;if(o.flags>=2){o.stop={d:today(),why:why+' This has happened twice.'};return}
+ o.repeat=true;o.notice={txt:why+' Repeat your last session today instead of moving ahead. If it happens again, get checked by your doctor or PT.'}}
+
+const VIEWS=['offseason','gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
+const TITLES={offseason:'Offseason',gymw:'Strength',gyminfo:'Exercise',gym:'Strength',today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
 const GROUPS={program:['roadmap','plan','throwing','gym'],elbow:['measure','brace'],team:['community','expert']},
  GTITLE={program:'Your program',elbow:'Measure',team:'Team'},GTAB={program:'Program',elbow:'Measure',team:'Team'},
  SEGL={gym:'Strength',roadmap:'Journey',plan:'This week',throwing:'Throwing',measure:'Camera test',brace:'Brace',community:'Community',expert:'Training room'},
@@ -3406,14 +3698,14 @@ function navTrack(v){const prev=STACK[STACK.length-2];
    setTimeout(()=>{if(go){el.hidden=true;reset();scrollTo(0,0);NAVANIM='none';goBack()}else{pv.hidden=true;reset()}},ms+20)};
   addEventListener('touchend',()=>end(false));addEventListener('touchcancel',()=>end(true))}}
 $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic,t,d)=>`<li><a href="#${h}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b><span>${d}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`;
- openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Your surgery and plan','Surgery date, type and sport role')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>${window.tjAccount&&window.tjAccount.user()?'Account':'Create account or sign in'}</b><span>${window.tjAccount&&window.tjAccount.user()?'Signed in as '+esc(window.tjAccount.user().email):'Back up your progress to any phone'}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
+ openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Your surgery and plan','Surgery date, type and sport role')}${row('offseason',`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7 7c3 3 3 7 0 10M17 7c-3 3-3 7 0 10"/></svg>`,'Offseason throwing plan','Ramp up for a new season')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>${window.tjAccount&&window.tjAccount.user()?'Account':'Create account or sign in'}</b><span>${window.tjAccount&&window.tjAccount.user()?'Signed in as '+esc(window.tjAccount.user().email):'Back up your progress to any phone'}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
 function route(){document.body.classList.toggle('noprof',!S.profile);{const h=location.hash.slice(1);GWSRC=h==='gym'?'gym':h==='plan'?'plan':S.gwsrc==='plan'?'plan':'gym'}TITLES.gymw=GWSRC==='plan'?'Arm care':'Strength';let v=location.hash.slice(1);if(GROUPS[v]){v=LASTSEG[v];history.replaceState(null,'','#'+v)}if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace','ex','gym','gymw','gyminfo'].includes(v))v='setup';useProto();closeModal();if(GRPOF(v))LASTSEG[GRPOF(v)]=v;
  if(v!=='measure')stopMeasure();if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
  const anim=navTrack(v),useAnim=NAVANIM==='none'?'':anim;NAVANIM='';
  VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=GRPOF(v)?GTAB[GRPOF(v)]:TITLES[v];segHead($('#v-'+v),v);$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(GRPOF(v)||v)));
  useProto();if(S.profile){$('#nm').value=S.profile.nm||'';$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'||S.profile.ps==='sb'?'if':S.profile.ps;$('#side').value=S.profile.side||''};syncIbl();
- if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='gym')renderGym();if(v==='gymw')renderGymW();if(v==='gyminfo')renderGymInfo();if(v!=='gymw'){gwStopTimer();gwRestEnd()}document.body.classList.toggle('ingw',v==='gymw');if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();if(v==='trophy')renderTrophy();if(v==='cal')renderCal();renderPill(v==='today');xBadge()}
+ if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='gym')renderGym();if(v==='gymw')renderGymW();if(v==='gyminfo')renderGymInfo();if(v!=='gymw'){gwStopTimer();gwRestEnd()}document.body.classList.toggle('ingw',v==='gymw');if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();if(v==='trophy')renderTrophy();if(v==='cal')renderCal();if(v==='offseason')renderOffseason();renderPill(v==='today');xBadge()}
 window.TJ_ACCOUNT_IN_APP=true;
 addEventListener('hashchange',()=>{route();placePill()});route();tourSoon();
 // Tab bar: the gliding capsule and hold-and-slide (from the Champion Training app's js/components/tab-scrub.js).
