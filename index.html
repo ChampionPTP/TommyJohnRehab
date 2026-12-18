@@ -696,7 +696,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .onbw,.onbbar,.onbt,.onbnext,.onbonly,.optl{display:none}
 .onb .lede,.onb>.wrap>h2,.onb .onbsave{display:none}
 .onb [data-step]{display:none}.onb[data-step="0"] .onbw{display:block}.onb[data-step="0"] form{display:none}
-.onb[data-step="1"] [data-step="1"],.onb[data-step="2"] [data-step="2"],.onb[data-step="3"] [data-step="3"],.onb[data-step="4"] [data-step="4"]{display:block}
+.onb[data-step="p"] [data-step="p"],.onb[data-step="1"] [data-step="1"],.onb[data-step="2"] [data-step="2"],.onb[data-step="3"] [data-step="3"],.onb[data-step="4"] [data-step="4"]{display:block}
 .onb:not([data-step="0"]) .onbbar{display:flex}.onb:not([data-step="0"]) .onbnext{display:block;margin-top:var(--s6)}.onb .onbonly{display:block}
 .onb .optl{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)}.onb .field select{display:none}
 .optc{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);text-align:left;padding:15px var(--s4);border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 15.5px/1.3 var(--font);box-shadow:none;min-height:52px}
@@ -709,9 +709,9 @@ body.has-rest-bar .exnext{visibility:hidden}
 .onbstats{display:flex;gap:10px;margin-bottom:var(--s6)}.onbstats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--mute)}.onbstats b{display:block;font:800 24px/1.1 var(--font-display);color:#fff}
 .onbsign{text-align:center;color:var(--mute);margin-top:var(--s4)}.linkbtn{background:none;border:0;color:#fff;font:600 15px var(--font);padding:0;min-height:0;box-shadow:none}
 /* Home screen E: under the lights (Dec 2026) */
-#v-today{position:relative;isolation:isolate}
-#v-today::before{content:"";position:absolute;left:0;right:0;top:calc(-56px - env(safe-area-inset-top,0px));height:calc(760px + 56px + env(safe-area-inset-top,0px));z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.14),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.10),transparent 60%),radial-gradient(ellipse 120% 45% at 50% 100%,rgba(220,38,38,.22),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
-#v-today .greet{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(34px,9vw,44px);line-height:1;letter-spacing:.01em;margin:var(--s2) 0 var(--s5)}
+#v-today,#v-hhome{position:relative;isolation:isolate}
+#v-today::before,#v-hhome::before{content:"";position:absolute;left:0;right:0;top:calc(-56px - env(safe-area-inset-top,0px));height:calc(760px + 56px + env(safe-area-inset-top,0px));z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.14),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.10),transparent 60%),radial-gradient(ellipse 120% 45% at 50% 100%,rgba(220,38,38,.22),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-today .greet,#v-hhome .greet{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(34px,9vw,44px);line-height:1;letter-spacing:.01em;margin:var(--s2) 0 var(--s5)}
 .hgl{display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:inherit;text-decoration:none}
 .hhero{display:flex;align-items:center;gap:var(--s5)}
 .hring{position:relative;flex:none;width:128px;height:128px;color:inherit;text-decoration:none}.hring svg{width:100%;height:100%}
@@ -828,8 +828,14 @@ body.has-rest-bar .exnext{visibility:hidden}
 .oswrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid rgba(255,255,255,.08)}.oswrow>div{display:grid;gap:2px}.oswrow.c b{color:var(--action)}
 .osall summary{display:flex;align-items:center;gap:var(--s2);cursor:pointer;list-style:none}.osall summary .chev{margin-left:auto}.osall[open] summary{margin-bottom:var(--s3)}
 .ostbl th{text-align:left;font:600 12px var(--font);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding-bottom:var(--s2)}.ostbl th:last-child{text-align:right}.ostbl tr+tr td{border-top:1px solid rgba(255,255,255,.06)}
-#v-offseason .hgl{padding:18px;margin-bottom:var(--s4)}#v-offseason .hgl h3{margin-bottom:var(--s3)}.osrole{display:grid;grid-template-columns:1fr 1fr}
+#v-offseason .hgl,#v-hhome #hhbody>.hgl:not(.hstats),#v-hprog .hgl{padding:18px;margin-bottom:var(--s4)}#v-offseason .hgl h3,#v-hhome .hgl h3,#v-hprog .hgl h3{margin-bottom:var(--s3)}.osrole{display:grid;grid-template-columns:1fr 1fr}
 .osromf{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.osromf label{display:grid;gap:var(--s1);font:500 14px var(--font)}.osac{margin:var(--s2) 0 var(--s3);padding-left:1.4em}
+/* Healthy-thrower path (Dec 18) */
+.healthy #v-measure .gseg{display:none}.healthy:not(.hel) .bn[href="#elbow"]{display:none}
+#v-hhome .hstats>a{cursor:pointer}.hsbar{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4)}.hsbar .t{flex:1;font-size:15px}.hsbar .t span{display:block;font-size:13px;color:var(--mute)}.hsbar b{font-size:15px;min-width:54px;text-align:right}.hsbar .p{width:34%;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.hsbar .p i{display:block;height:100%;background:var(--green,#34c77b)}
+.hgbars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:var(--s4)}.hgbars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--mute)}.hgbars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--green,#34c77b);min-height:3px}.hgbars i.c{background:#fff}.hgbars b{font-size:12px;color:var(--ink)}.hgdots{display:flex;gap:5px;flex-wrap:wrap;margin-top:var(--s3)}.hgdots span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.06);color:var(--mute)}.hgdots span.g{background:rgba(52,199,123,.2);color:#8ef0b5}.hgdots span.a{background:rgba(245,165,36,.2);color:#fbbf24}.hgdots span.r{background:rgba(220,38,38,.25);color:#fca5a5}
+.hypre>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer}.hypre>summary::-webkit-details-marker{display:none}.hypre[open]>summary .chev{transform:rotate(90deg)}.hypre>summary .chev{transition:transform .2s}
+.hyprow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}.hyprow>span{display:flex;flex-direction:column;gap:2px}.hacl{list-style:none;padding:0;margin:var(--s3) 0 0}.hacl li{padding:12px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px}.hacl li:first-child{border-top:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -842,11 +848,13 @@ body.has-rest-bar .exnext{visibility:hidden}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs></svg><header class="topbar"><button type="button" class="iconbtn backbtn" id="tbback" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span id="tbbl"></span></button><span class="sp" id="tbsp"></span><span class="tt" id="tbt">Today</span><button type="button" class="streakpill" id="tbstreak" hidden></button><button type="button" class="iconbtn" id="tbmenu" aria-label="Profile and more" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></header>
 <main>
 <section id="v-setup" class="band" hidden><div class="wrap" style="max-width:640px">
-  <div class="onbw" data-step="0"><div class="onbarc"></div><p class="eyebrow" style="color:var(--action)">After Tommy John surgery</p><div class="onbh1">Back on<br>the mound.</div><p class="onbsub">Your rehab plan, day by day, from the protocols Champion PT uses with pitchers and position players.</p><div class="onbstats"><div><b>3</b>surgery types</div><div><b>6–7</b>phases</div><div><b>Daily</b>arm check</div></div><button type="button" class="pri wide" data-onb="create">Create account</button><p class="onbsign">Already have an account? <button type="button" class="linkbtn" data-onb="signin">Sign in</button></p><p class="onbsign"><a href="#offseason" class="linkbtn">Cleared and getting ready for a season? Build a throwing plan</a></p></div>
+  <div class="onbw" data-step="0"><div class="onbarc"></div><p class="eyebrow" style="color:var(--action)">Champion PT · Throwing arm</p><div class="onbh1">Back on<br>the mound.</div><p class="onbsub">Rehab after Tommy John surgery, or a throwing plan that gets a healthy arm ready for the season. From the programs Champion PT uses every day.</p><div class="onbstats"><div><b>3</b>surgery plans</div><div><b>4–12</b>week ramp-ups</div><div><b>Daily</b>arm care</div></div><button type="button" class="pri wide" data-onb="create">Create account</button><p class="onbsign">Already have an account? <button type="button" class="linkbtn" data-onb="signin">Sign in</button></p></div>
   <div class="onbbar"><button type="button" class="iconbtn" data-onb="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span class="onbdots"><i></i><i></i><i></i><i></i></span><span class="onbn"></span></div>
   <h2>Your surgery and plan</h2>
   <p class="lede">These set your week and tailor a few precautions. They are saved to your account when available, otherwise in this browser.</p>
   <form id="f">
+    <div class="onbt" data-step="p"><div class="onbtt">What brings you here?</div><p class=onbts>This picks which plan you get.</p></div>
+    <div data-step="p"><select id="path" hidden><option value="tj">I'm recovering from Tommy John surgery</option><option value="healthy">I'm healthy and getting ready for the season</option></select></div>
     <div class="onbt" data-step="1"><div class="onbtt">Which surgery did you have?</div><p class=onbts>Your surgeon&#39;s note says which one. Each has its own plan.</p></div>
     <div data-step="1"><div class="field"><label for="st">Type of surgery</label>
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select>
@@ -985,6 +993,9 @@ body.has-rest-bar .exnext{visibility:hidden}
   </div>
 </div></section>
 
+<section id="v-hhome" class="band" hidden><div class="wrap"><p class="eyebrow tdate" id="hhdate"></p><h2 class="greet" id="hhgreet">Today</h2><div id="hhbody"></div></div></section>
+<section id="v-hprogress" class="band" hidden><div class="wrap" style="max-width:640px"><div id="hgbody"></div></div></section>
+<section id="v-hprog" class="band" hidden><div class="wrap" style="max-width:640px"><div id="hpbody"></div></div></section>
 <section id="v-offseason" class="band" hidden><div class="wrap" style="max-width:640px"><p class="eyebrow" id="oseye"></p><h2 id="ostitle">Offseason throwing</h2><div id="osbody"></div></div></section>
 <section id="v-warnings" class="band" hidden><div class="wrap" style="max-width:860px">
   <h2>Warning signs</h2>
@@ -2557,7 +2568,7 @@ $('#exbody').addEventListener('change',e=>{if(e.target.id==='exwt'&&EXS[EXI])wtS
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const visEl=s=>[...document.querySelectorAll(s)].find(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0});
 const TABSEL=h=>`.bottomnav a[href="#${h}"],.sidebar a[href="#${h}"]`;
-const TOUR=[
+const TOUR_TJ=[
  {v:'today',t:'Welcome to Champion TJ',b:'Here is a one-minute tour of the app. You can restart it any time from the profile button at the top right.'},
  {v:'today',s:'.hhero',t:'Where you are',b:'How many weeks since surgery and which phase you are in. Tap the timeline to see every phase on the way back to throwing.'},
  {v:'today',s:'#tbstreak',t:'Your streak',b:'Days in a row that you check in and do your program. One missed day a week is covered by a rest-day pass. Tap it for your badges and records.'},
@@ -2572,16 +2583,29 @@ const TOUR=[
  {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your rehab.'},
  {s:'#tbmenu',t:'You',b:'Change your surgery details, manage your account, see warning signs, or take this tour again.'},
  {v:'today',t:'You\'re all set',b:'If something feels wrong, open Warning signs on the Today screen and call your surgeon. Follow your surgeon and PT if they tell you something different from the app.'}];
+// healthy players get their own tour (Anthony, Dec 18)
+const TOUR_HY=[
+ {v:'hhome',t:'Welcome to Champion',b:'Here is a one-minute tour of your throwing plan. You can restart it any time from the profile button at the top right.'},
+ {v:'hhome',s:'#v-hhome .hhero',t:'Countdown to game day',b:'Weeks left until your game-ready date, and where you are in the plan. Tap it to see your whole plan.'},
+ {v:'hhome',s:'#v-hhome .hstats',t:'Arm health and streak',b:'Your arm health score comes from following the plan, doing arm care and how your arm feels. Tap it to see how it is scored.'},
+ {v:'hhome',s:'#v-hhome .ostoday',t:'Today\'s throwing',b:'On throwing days, do the band warm-up and pre-throw plyos, answer a quick soreness check, then follow the session. Tap Done when you finish and tell us how the arm feels.'},
+ {v:'hhome',s:'#v-hhome [data-hystartac]',t:'Arm care',b:'After your hard throwing days, tap Start arm care. The app walks you through each exercise with videos and timers.'},
+ {v:'hprog',s:'#v-hprog .seg',t:'Your plan',b:'Every week of your ramp-up, plus your arm care routine.'},
+ {v:'hprogress',s:'#hgbody .hgl',t:'Progress',b:'Your arm health and arm care week by week, and how your arm felt after throwing.'},
+ {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your throwing.'},
+ {s:'#tbmenu',t:'You',b:'Change your plan, manage your account, or take this tour again.'},
+ {v:'hhome',t:'You\'re all set',b:'Normal soreness is fine. Sharp pain, or soreness that lasts more than 2 days, means slow down and get it checked. Follow your doctor, PT or coach if they tell you something different.'}];
+const tourSteps=()=>isHealthy()?TOUR_HY:TOUR_TJ;
 let TR=null;
 function tour(){if(TR)return;closeModal();closeMenu();const o=document.createElement('div');o.id='tour';o.className='tour';
  o.innerHTML='<div class="tspot none"></div><div class="ttip" role="dialog" aria-modal="true" aria-labelledby="ttt"></div>';document.body.appendChild(o);
  TR={i:0,el:null};o.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||TR.busy)return;const a=b.dataset.t;
-  if(a==='skip'||(a==='next'&&TR.i===TOUR.length-1))return tourEnd();tourGo(TR.i+(a==='next'?1:-1))});tourGo(0)}
-async function tourGo(i){TR.busy=true;TR.i=i;const st=TOUR[i];if(st.v&&location.hash.slice(1)!==st.v){location.hash=st.v;await sleep(460)}
+  if(a==='skip'||(a==='next'&&TR.i===tourSteps().length-1))return tourEnd();tourGo(TR.i+(a==='next'?1:-1))});tourGo(0)}
+async function tourGo(i){TR.busy=true;TR.i=i;const st=tourSteps()[i];if(st.v&&location.hash.slice(1)!==st.v){location.hash=st.v;await sleep(460)}
  let el=st.s?visEl(st.s):null;if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110){el.scrollIntoView({block:'center'});await sleep(80)}}
  TR.el=el;TR.busy=false;tourPlace(true)}
-function tourPlace(fill){if(!TR)return;const o=$('#tour'),sp=o.querySelector('.tspot'),tip=o.querySelector('.ttip'),st=TOUR[TR.i],N=TOUR.length,el=TR.el;
- if(fill){tip.innerHTML=`<p class="tn">${TR.i+1} of ${N}</p><h3 id="ttt">${esc(st.t)}</h3><p class="tbd">${esc(st.b)}</p><div class="tdots">${TOUR.map((_,k)=>`<span class="${k<=TR.i?'on':''}"></span>`).join('')}</div>
+function tourPlace(fill){if(!TR)return;const o=$('#tour'),sp=o.querySelector('.tspot'),tip=o.querySelector('.ttip'),st=tourSteps()[TR.i],N=tourSteps().length,el=TR.el;
+ if(fill){tip.innerHTML=`<p class="tn">${TR.i+1} of ${N}</p><h3 id="ttt">${esc(st.t)}</h3><p class="tbd">${esc(st.b)}</p><div class="tdots">${tourSteps().map((_,k)=>`<span class="${k<=TR.i?'on':''}"></span>`).join('')}</div>
   <div class="tbtns">${TR.i<N-1?'<button type="button" class="quiet" data-t="skip">Skip</button>':''}<span class="sp"></span>${TR.i?'<button type="button" data-t="back">Back</button>':''}<button type="button" class="pri" data-t="next">${TR.i===N-1?'Done':TR.i?'Next':'Show me'}</button></div>`;
   setTimeout(()=>{const n=tip.querySelector('[data-t="next"]');n&&n.focus({preventScroll:true})},50)}
  const W=innerWidth,H=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight,m=16;
@@ -2592,8 +2616,8 @@ function tourPlace(fill){if(!TR)return;const o=$('#tour'),sp=o.querySelector('.t
  else{sp.classList.add('none');Object.assign(sp.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});Object.assign(tip.style,{left:(W-tw)/2+'px',top:Math.max(m,(H-th)/2)+'px'})}}
 function tourEnd(){const o=$('#tour');if(o)o.remove();TR=null;S.tourDone=1;save();if(location.hash!=='#today')location.hash='today';scrollTo(0,0)}
 addEventListener('resize',()=>TR&&tourPlace());
-addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&TR.i<TOUR.length-1)tourGo(TR.i+1);else if(e.key==='ArrowLeft'&&TR.i)tourGo(TR.i-1)});
-function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(()=>{if(document.getElementById('launch')||!S.profile||preOpDays()||!$('#vm').hidden||location.hash==='#setup')return;
+addEventListener('keydown',e=>{if(!TR)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'&&TR.i<tourSteps().length-1)tourGo(TR.i+1);else if(e.key==='ArrowLeft'&&TR.i)tourGo(TR.i-1)});
+function tourSoon(){if(S.tourDone||TR||tourSoon.t)return;tourSoon.t=setInterval(()=>{if(document.getElementById('launch')||!(S.profile||isHealthy()&&hyHasPlan())||location.hash==='#offseason'||preOpDays()||!$('#vm').hidden||location.hash==='#setup')return;
  clearInterval(tourSoon.t);tourSoon.t=0;if(!S.tourDone)setTimeout(tour,500)},400)}
 let JUST=null,EXBUSY=false; // the set just ticked, so renderEx can play it; a tick playing before the slide
 $('#exprev').addEventListener('click',()=>{if(EXI<=0)return;EXI--;const x=EXS[EXI];exMark(x.id,Math.min(setsDone(x.id),x.set-1));S.exAt={d:today(),id:x.id,set:x.set};save();scrollTo(0,0);renderEx('nav-pop')});
@@ -2765,17 +2789,18 @@ $('#ci').addEventListener('submit',e=>{e.preventDefault();const t=today(),f=CIQ.
  const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);ciStat(S.ci[0]);closeModal();renderHome(S.ci[0]);renderPill(1);gameCheck();$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
  toast('Check-in saved.',()=>{S.ci=prev;save();renderToday();openCi()})});
 let ONB=0;const ONBN=4;
-function onbCards(){['st','side','ps','gr','ibl'].forEach(id=>{const sel=$('#'+id);let box=sel.nextElementSibling;if(!box||!box.classList.contains('optl')){box=document.createElement('div');box.className='optl';sel.after(box);
+function onbCards(){['path','st','side','ps','gr','ibl'].forEach(id=>{const sel=$('#'+id);let box=sel.nextElementSibling;if(!box||!box.classList.contains('optl')){box=document.createElement('div');box.className='optl';sel.after(box);
   box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;box.classList.remove('need');sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));onbCards()})}
   box.innerHTML=[...sel.options].filter(o=>!o.disabled&&o.value!==''||id==='ibl').map(o=>`<button type="button" class="optc" data-v="${o.value}" aria-pressed="${sel.value===o.value}"><span>${esc(o.textContent)}</span><i></i></button>`).join('')})}
 function onbRender(){const sec=$('#v-setup'),on=!S.profile;sec.classList.toggle('onb',on);if(!on){sec.removeAttribute('data-step');return}
- sec.dataset.step=ONB;onbCards();sec.querySelectorAll('.onbdots i').forEach((d,i)=>d.classList.toggle('on',i<ONB));sec.querySelector('.onbn').textContent=ONB?ONB+'/'+ONBN:'';
+ sec.dataset.step=ONB;onbCards();sec.querySelectorAll('.onbdots i').forEach((d,i)=>d.classList.toggle('on',ONB!=='p'&&i<ONB));sec.querySelector('.onbn').textContent=ONB&&ONB!=='p'?ONB+'/'+ONBN:'';
  sec.querySelector('.onbnext').textContent=ONB===ONBN?'Build my plan':'Continue';$('#tbt').textContent=ONB?'Set up your plan':''}
 $('#v-setup').addEventListener('click',e=>{const b=e.target.closest('[data-onb]');if(!b)return;const a=b.dataset.onb;
  if(a==='signin'){window.tjAccount&&window.tjAccount.open('in');return}
- if(a==='create'){const go=()=>{if(S.profile)return;ONB=1;onbRender();scrollTo(0,0)};if(window.tjAccount)window.tjAccount.open('up',go);else go();return}
- if(a==='back'){ONB=Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
+ if(a==='create'){const go=()=>{if(S.profile)return;ONB='p';onbRender();scrollTo(0,0)};if(window.tjAccount)window.tjAccount.open('up',go);else go();return}
+ if(a==='back'){ONB=ONB==='p'?0:ONB===1?'p':Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
  if(ONB>0){const bad=[...$('#v-setup').querySelectorAll(`#f>[data-step="${ONB}"] input,#f>[data-step="${ONB}"] select`)].find(x=>!x.closest('[hidden]')&&!x.checkValidity());if(bad){const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');bx.scrollIntoView({behavior:'smooth',block:'center'});toast('Pick one to continue.')}else bad.reportValidity();return}}
+ if(ONB==='p'){if($('#path').value==='healthy'){S.path='healthy';save();ONB=0;location.hash='today';return}S.path='tj';ONB=1;onbRender();scrollTo(0,0);return}
  if(ONB===ONBN){$('#f').requestSubmit();return}ONB++;onbRender();scrollTo(0,0)});
 function syncIbl(){const ib=$('#st').value==='ib',tw0=PROTO[$('#st').value];if(tw0)$('#tw').min=tw0.itp.start;$('#iblf').hidden=!ib||$('#ps').value!=='p';$('#grf').hidden=ib;$('#gr').required=!ib}$('#st').addEventListener('change',syncIbl);$('#ps').addEventListener('change',syncIbl);// 5 vs 6-month only changes pitchers' programs (Anthony, Dec 11)
 $('#f').addEventListener('submit',e=>{e.preventDefault();S.profile={nm:$('#nm').value.trim(),sd:$('#sd').value,st:$('#st').value,tw:+$('#tw').value||0,ibl:$('#st').value==='ib'?$('#ibl').value:'',gr:$('#st').value==='ib'?'none':$('#gr').value,ps:$('#ps').value,side:$('#side').value||(S.profile||{}).side||''};save();ONB=0;location.hash='today';tourSoon()});
@@ -2993,7 +3018,7 @@ function renderMeasure(){stopMeasure();romTakeTest();const side=surgSide(),op=ro
   const eFrac=first&&first.ext-gE>0?(first.ext-op.ext)/(first.ext-gE):1-eGap/30;
   bars=bar('Flexion',fGap,op.flex/gF,ot?'':'Goal 140–155°. Measure your other arm to set your own.')+bar('Extension',eGap,eFrac,ot?'':'Goal: within 5° of your other arm.')}
  $('#msbody').innerHTML=`<div class="msarms">${arm('Surgical arm',op,1)}${arm('Other arm',ot,0)}</div>${bars}
- <button type="button" class="pri wide msgo" data-mtest>Measure</button><p class="small muted mscap">${ot?'Surgical arm · about 1 minute':'Both arms · about 2 minutes'}${S.unlock&&Math.round((parseD(today())-parseD(S.unlock))/864e5)<42?'<br>Measure every day for 6 weeks after your brace unlocks. More often is fine.':''}${braceNow()?'<br>Follow your surgeon\'s brace instructions.':''}</p>
+ <button type="button" class="pri wide msgo" data-mtest>Measure</button><p class="small muted mscap">${ot?'Surgical arm · about 1 minute':'Both arms · about 2 minutes'}${S.unlock&&Math.round((parseD(today())-parseD(S.unlock))/864e5)<42?'<br>Measure every day for 6 weeks after your brace unlocks. More often is fine.':''}${!isHealthy()&&braceNow()?'<br>Follow your surgeon\'s brace instructions.':''}</p>
  ${romTrend()}<p class="small muted msfoot">Your phone's camera estimates how far your elbow bends and straightens. Bend and straighten only as far as is comfortable.</p>`}
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
  let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
@@ -3256,7 +3281,7 @@ let GOPEN={},GTM=null,GRB=null,GINFO='',GWSRC='gym';
 const gwP=()=>GWSRC==='plan',gsk=()=>gwP()?'gsp':'gs';
 function gwSrc(v){if(GWSRC!==v){gwStopTimer();gwRestEnd();GOPEN={}}GWSRC=v;S.gwsrc=v;save()}
 // Arm care blocks for the workout: Plan's blocks minus the throwing tile and anything done at PT. A block with no supersets is one circuit.
-function acBlocks(){return buildBlocks().filter(b=>!b.tile).map(b=>{const grp=(b.grp||[b.it]).map(g=>g.filter(e=>!atPT(e))).filter(g=>g.length);return{h:b.h,note:b.note,it:grp.flat(),grp,hep:b.hep}}).filter(b=>b.it.length)}
+function acBlocks(){if(isHealthy())return hyAcBlocks();return buildBlocks().filter(b=>!b.tile).map(b=>{const grp=(b.grp||[b.it]).map(g=>g.filter(e=>!atPT(e))).filter(g=>g.length);return{h:b.h,note:b.note,it:grp.flat(),grp,hep:b.hep}}).filter(b=>b.it.length)}
 const gwBlocks=()=>gwP()?acBlocks():gymBlocks();
 function acTitle(){return 'Arm care'}
 function openAC(id){gwSrc('plan');const L=gwSteps();if(!L.length)return;let i=gwCur(L);if(gwDone(L[i])){const f=L.findIndex(q=>!gwDone(q));if(f>=0)i=f}
@@ -3307,7 +3332,7 @@ function gwFocus(x,i,L){const e=x.e,secN=x.b.h,ss=x.grp.length>1,inSec=L.filter(
  return `<div class="gwfoc" id="gwfoc"><div class="gweye"><span>${esc(eye)}</span>${pills}</div><h3 class="gwft">${esc(e[1])}</h3><p class="gwdose">${esc(e[2])}</p>
   <div class="gwchips"><button type="button" class="gwchip" data-gvid="${x.id}"><span class="vpl" aria-hidden="true"></span>Video</button><button type="button" class="gwchip" data-ginfo="${x.id}">ⓘ Info</button></div>${body}
   ${ls&&ls[0]?`<p class="gwlast">Last time ${ls[0]}${gwP()?' lb':` × ${ls[1]||'–'}`}</p>`:''}${nx?`<div class="gwthen">Then <i>${gwLet(nx)}</i> <b>${esc(gwShort(nx.e[1]))}</b> · Set ${nx.set}</div>`:''}</div>`}
-function renderGymW(){if(!S.profile)return;const L=gwSteps();if(!L.length){location.replace(gwP()?'#plan':'#gym');return}const i=gwCur(L),x=L[i],dn=L.filter(gwDone).length,lab=gwP()?'':scDayLabel(),B=gwBlocks();
+function renderGymW(){if(!S.profile&&!isHealthy())return;const L=gwSteps();if(!L.length){location.replace(gwP()?'#plan':'#gym');return}const i=gwCur(L),x=L[i],dn=L.filter(gwDone).length,lab=gwP()?'':scDayLabel(),B=gwBlocks();
  EXR={};B.forEach(b=>b.it.forEach(e=>EXR[e[0]]=e));const ttl=gwP()?acTitle():'Day '+lab;
  const secs=B.map((b,bi)=>{const st=L.filter(q=>q.bi===bi),sd=st.filter(gwDone).length,all=sd===st.length,k=gwP()?'a':GSECK[b.h]||'r',unit=st.length>b.it.length?'sets':'';
   if(all&&!GOPEN[bi]&&x.bi!==bi)return `<button type="button" class="gwfold" data-gfold="${bi}"><span class="gwck">✓</span><b>${esc(b.h)}</b><span class="muted">${sd} of ${st.length}${unit?' sets':''}</span><span class="chev" aria-hidden="true">⌄</span></button>`;
@@ -3317,13 +3342,13 @@ function renderGymW(){if(!S.profile)return;const L=gwSteps();if(!L.length){locat
   const rsA=gwP()?[...new Set(b.it.map(e=>tParse(e).rest))]:[],rsT=gwP()?(rsA.length===1&&rsA[0]?'rest '+mmss(rsA[0]):''):GREST[k]?'rest '+mmss(GREST[k]):'';
   return `<div class="gwsh"><h3>${esc(b.h)}</h3><span>${rsT}</span></div>${b.note&&k!=='w'&&!gwP()?`<p class="blkn">${esc(b.note)}</p>`:''}<div class="gwcard">${rows}</div>`}).join('');
  const nx=L.slice(i+1).find(q=>!gwDone(q))||L.find((q,j)=>j!==i&&!gwDone(q));
- const H=gwP()?hepT():null,sub=gwP()?`${H.n>1?`Session ${Math.min(H.n,hepN()+1)} of ${H.n}`:'Home program'} · week ${weekOf(daysPost())-1}`:`Strength · week ${wkNow()}`;
+ const H=gwP()?hepT():null,sub=isHealthy()?'After throwing · 2-3 times a week':gwP()?`${H.n>1?`Session ${Math.min(H.n,hepN()+1)} of ${H.n}`:'Home program'} · week ${weekOf(daysPost())-1}`:`Strength · week ${wkNow()}`;
  $('#gwbody').innerHTML=`<div class="gwhead"><div><div class="gwtitle">${esc(ttl)}</div><p class="small muted">${sub}</p></div><div class="gwhr"><button type="button" class="gwopt" id="gwopt" data-more>Options</button><div class="gwcount"><b>${dn}</b> / ${L.length}</div></div></div><div class="gwprog"><i style="width:${(100*dn/L.length).toFixed(1)}%"></i></div>${secs}`;
  $('#gwnext').innerHTML=nx?`Next<small>${x.sets>1||!gwDone(x)?`Set ${x.set} · ${esc(gwShort(x.e[1]))}`:esc(gwShort(nx.e[1]))}</small>`:`Finish<small>${esc(ttl)}</small>`;
  $('#gwprev').disabled=i===0;gwRestPaint()}
 function gwNext(){const L=gwSteps(),i=gwCur(L),x=L[i];if(!x)return;gwStopTimer();gwMark(x);
  const j=L.findIndex((q,k)=>k>i&&!gwDone(q)),f=j<0?L.findIndex(q=>!gwDone(q)):j;
- if(f<0){S[gsk()]=null;gwRestEnd();if(gwP()){hepFinish();location.hash='plan'}else{gymFinish();location.hash='gym'}return}
+ if(f<0){S[gsk()]=null;gwRestEnd();if(isHealthy()){osS().ac[today()]=1;save();toast('Arm care done. Nice work.');location.hash='today';return}if(gwP()){hepFinish();location.hash='plan'}else{gymFinish();location.hash='gym'}return}
  S[gsk()].i=f;save();const rs=gwP()?tParse(x.e).rest:GREST[x.sec]||0,sameGrp=L[f].bi===x.bi&&L[f].gi===x.gi&&L[f].set===x.set;if(rs&&!sameGrp)gwRest(rs);
  renderGymW();const c=$('#gwfoc');if(c){const r=c.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)scrollTo({top:scrollY+r.top-120,behavior:'smooth'})}}
 function gwKeypad(k){const L=gwSteps(),x=L[gwCur(L)];if(!x)return;let v=String(gwVal(x,k)??'');const step=k||gwP()?[-1,1,2]:[-5,5,10];
@@ -3615,10 +3640,10 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const w
  o.plan={start:t,weeks:R.weeks};o.repeat=false;
  o.notice={date:1,txt:`You missed ${missed===1?'a week':missed+' weeks'}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${R.n} week${R.n>1?'s':''} before ${osShort(o.cfg.game)}. You can push your date back instead if you can.`};save()}
 // ---- events ----
-document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
+document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
  if(d.osset){OSED[d.osset]=d.v;if(d.osset==='type')OSED.target=d.v==='rp'?40:65;return renderOffseason()}
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
- if(b.id==='osbuild'){const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok)return;o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');return renderOffseason()}
+ if(b.id==='osbuild'){const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok)return;o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){location.hash='today';return}return renderOffseason()}
  if(d.oscancel){OSED=null;return renderOffseason()}
  if(d.osedit){OSED=Object.assign(osCfgDefault(),o.cfg);o.notice=null;save();scrollTo(0,0);return renderOffseason()}
  if(d.osok){o.notice=null;save();return renderOffseason()}
@@ -3646,13 +3671,118 @@ document.addEventListener('input',e=>{if(!OSED||!e.target.closest('#v-offseason'
 function osFlag(why){const o=S.os;o.flags=(o.flags||0)+1;if(o.flags>=2){o.stop={d:today(),why:why+' This has happened twice.'};return}
  o.repeat=true;o.notice={txt:why+' Repeat your last session today instead of moving ahead. If it happens again, get checked by your doctor or PT.'}}
 
-const VIEWS=['offseason','gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
+// ===== Healthy-thrower path (Anthony, Dec 18): players who didn't have Tommy John. =====
+// Picked on the first setup question. They have no surgery profile (S.profile stays null, so no TJ screen runs);
+// S.path==='healthy' routes them to their own Today (#hhome) and Program (#hprog), built on the offseason builder (S.os).
+function isHealthy(){return S.path==='healthy'&&!S.profile}
+function hyHasPlan(){return !!(S.os&&S.os.plan&&S.os.cfg)}
+function hyRoute(){const h=location.hash.slice(1),pl=hyHasPlan(),el=pl&&S.os.cfg.elbow==='y';let v=h;
+ const team=['team','community','expert','sources'];
+ if(!pl||OSED){if(!team.includes(h))v='offseason'}
+ else if(h===''||h==='today')v='hhome';
+ else if((h==='gymw'||h==='gyminfo')&&GWSRC==='plan'){}
+ else if(h==='program'||(GROUPS.program||[]).includes(h)||['gym','gymw','gyminfo','ex'].includes(h))v='hprog';
+ else if(h==='elbow')v=el?'measure':'hhome';
+ else if(h==='measure'&&!el)v='hhome';
+ else if(h==='progress')v='hprogress';
+ else if(['brace','trophy','cal','warnings','setup'].includes(h))v='hhome';
+ if(v!==h)history.replaceState(null,'','#'+v)}
+{const _ro=renderOffseason;renderOffseason=function(){if(isHealthy()&&route.v!=='offseason'){if(OSED||!hyHasPlan()){location.hash='offseason';return}return route.v==='hprog'?renderHProg():renderHHome()}return _ro()}}
+// arm health score /100: workload 40, arm care 40, how the arm feels 20 (Anthony, Dec 18). Encouraging words only.
+function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add(t,-i));
+ let wl=40,wlT='Right on plan';const R=t===today()?osRatioNow():null;
+ {let pl=0,dn=0;last.forEach(d=>{const x=osDayAt(d),L=o.log[d],did=L&&L.done;if(x&&x.day&&x.day.k!=='catch'&&(d<t||did)){pl++;if(did)dn++}});if(pl){wl=Math.round(40*dn/pl);wlT=dn===pl?`All ${pl} throwing days done`:`${dn} of ${pl} throwing days done`}}
+ if(R&&R.r>1.3){wl=Math.round(wl*Math.max(0,1-(R.r-1.3)/.5));wlT='Ramping up a little fast'}
+ let hi=0,an=0;last.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi)hi++;if(o.ac[d])an++});const need=Math.min(2,hi);
+ const ac=need?Math.round(40*Math.min(1,an/need)):40,acT=need?(an>=need?`${an} after your hard days, nice work`:`${an} of ${need} after your hard days`):an?`${an} this week`:'No hard days yet this week';
+ let fe=20,feT='No pain logged';const sharp=last.some(d=>o.log[d]&&o.log[d].sore==='sharp'),s48=last.filter(d=>o.log[d]&&o.log[d].s48===1).length;
+ if(o.stop||sharp){fe=0;feT='Get checked before you throw again'}else if(s48){fe=Math.max(0,20-8*s48);feT='Sore 2 days after throwing'}else if(last.some(d=>o.log[d]&&o.log[d].sore==='ok'))feT='Normal soreness only';
+ const n=wl+ac+fe;return{n,wl,wlT,ac,acT,fe,feT,w:n>=85?'Great':n>=70?'Good':n>=50?'Building':'Getting going'}}
+function hyStreak(){const o=S.os,P=o.plan,t=today();let n=0;
+ for(let i=0;i<500;i++){const d=OS.add(t,-i);if(d<P.start)break;const x=osDayAt(d),L=o.log[d],did=!!(L&&(L.done||L.x)||o.ac[d]),planned=!!(x&&x.day&&x.day.k!=='catch');
+  if(planned){if(L&&L.done)n++;else if(i)break}else if(x){n++}else{if(did)n++;else if(i)break}}
+ return n}
+function hyRing(f,col,u,num){const r=55,C=2*Math.PI*r;f=Math.max(.03,Math.min(1,f));return `<svg viewBox="0 0 126 126" aria-hidden="true"><circle cx="63" cy="63" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="63" cy="63" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 63 63)"/></svg><div class="in"><div class="u">${u}</div><div class="n">${num}</div></div>`}
+function hyAlerts(){const o=S.os;let h='';
+ if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
+ if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
+ const W=osRatioNow();if(W&&W.r>1.3)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} this week, ${W.r.toFixed(1)} times your average of the last 4 weeks (aim for 0.8 to 1.3). Ease back the rest of this week.</div>`;
+ return h}
+function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),cur=osDayAt(t),left=OS.diff(t,c.game),done=wi>=P.weeks.length,inS=left<0;
+ {const hr=new Date().getHours();$('#hhgreet').textContent=hr<5?'Good evening':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}
+ $('#hhdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · '+(inS?'In season':wi<0?'Plan starts '+osShort(P.start):done?'Game ready':`Week ${wi+1} of ${P.weeks.length}`);
+ const tot=Math.max(1,OS.diff(P.start,c.game)),sw=Math.floor(-left/7)+1;
+ const ring=inS?hyRing(sw/12,'var(--green,#34c77b)','SEASON WK',sw):left<14?hyRing(1-left/tot,'var(--action)',left===1?'DAY LEFT':'DAYS LEFT',left):hyRing(1-left/tot,'var(--action)','WEEKS LEFT',Math.ceil(left/7));
+ const msg=inS?`<h3>In season</h3><p>Log every outing so we can keep an eye on your workload.</p>`:done?`<h3>Game ready</h3><p>First game ${osLong(c.game)}. Keep throwing on your team's schedule.</p>`:wi<0?`<h3>Almost time</h3><p>Your plan starts ${osLong(P.start)}. Game day is ${osShort(c.game)}.</p>`:`<h3>${esc(P.weeks[wi].name)}</h3><p>${cur&&cur.day&&cur.day.k!=='catch'?'Throwing day today.':'Easy day today.'} Game day is ${osShort(c.game)}.</p>`;
+ const sc=hyScore(),st=hyStreak();
+ let wk;if(wi>=0&&!done){const w=P.weeks[wi];wk=`<a data-hyprog><div class="k">Throws</div><div class="v">${Math.round(osWeekLogged(wi))}<small>/${Math.round(w.n)}</small></div><div class="hg">This week</div></a>`}
+ else{let n=0;for(let i=0;i<7;i++){const L=o.log[OS.add(t,-i)];if(L)n+=(L.n||0)+(L.x||0)}wk=`<a data-hyprog><div class="k">Throws</div><div class="v">${n}</div><div class="hg">Last 7 days</div></a>`}
+ let h=`<div class="hhero"><a class="hring" data-hyprog aria-label="Open your plan">${ring}</a><div class="hmsg">${msg}</div></div>`+
+  `<div class="hgl hstats">${wi<0?`<a><div class="k">Arm health</div><div class="v">–</div><div class="hg">Starts ${osShort(P.start)}</div></a>`:`<a data-hyscore><div class="k">Arm health</div><div class="v" style="color:#8ef0b5">${sc.n}<small>${sc.w.toLowerCase()}</small></div><div class="hg">Tap for details</div></a>`}${wk}<a><div class="k">Streak</div><div class="v">${st}<small>${st===1?'day':'days'}</small></div><div class="hg">Keep it going</div></a></div>`;
+ h+=`<div style="margin-top:var(--s5)">${hyAlerts()}</div>`;
+ if(inS||done){h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Log an outing</p><h3 style="margin-top:0">Games, bullpens, catch play</h3><p class="small muted" style="margin:0 0 var(--s3)">Add the throws you made today. They count in your weekly workload.</p><button type="button" class="pri wide" data-osextra="1">Log throws</button></div>`;
+  let an=0;const ms=monOf(t);for(let i=0;i<7;i++)if(o.ac[OS.add(ms,i)])an++;
+  h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care · ${an} this week (aim for 2-3)</p><h3 style="margin-top:0">${o.ac[t]?'✓ Arm care done':'After your hard throwing days'}</h3>${o.ac[t]?'<button type="button" class="quiet" data-osac="0">Undo</button>':'<button type="button" class="pri wide" data-hystartac>Start arm care</button>'}</div>`}
+ else{if(wi>=0)h+=`<div class="hsrow"><span>Today's throwing</span><span>Week ${wi+1} · ${esc(P.weeks[wi].name)}</span></div>`+hyPre(t,cur)+osToday(t,cur)+hyAcCard(osArmCare(t,cur));
+  if(c.role==='p'){const pi=P.weeks.findIndex(w=>w.days.some(d=>d.pen));if(pi>wi){const n=pi-Math.max(wi,0);h+=`<a class="hgl hmile" data-hyprog style="display:flex;margin-top:var(--s4)"><span class="mt"><b>Bullpens start ${n===1?'next week':'in '+n+' weeks'}</b><span class="small muted">Week ${pi+1} · ${esc(P.weeks[pi].name)}</span></span><span class="chev" aria-hidden="true">›</span></a>`}}}
+ h+=`<p class="small muted" style="margin-top:var(--s5)">Normal soreness is OK. Sharp pain, soreness that lasts more than 48 hours${c.elbow==='y'?', or losing elbow motion':''} are reasons to slow down. This is a guide, not medical advice.</p>`;
+ $('#hhbody').innerHTML=h}
+let HPSEG='throw';
+function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t);
+ let h=`<p class="eyebrow">${P.weeks.length} weeks · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${c.target} pitches`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
+ if(HPSEG==='ac'){let an=0;if(wi>=0){const s=osWkStart(Math.min(wi,P.weeks.length-1));for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])an++}
+  h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">After throwing · 2-3 times a week</p><h3 style="margin-top:0">Arm care</h3><p class="small muted" style="margin:0">Champion PT's standard routine, the same every time. Do it after your hard throwing days.${wi>=0?` ${an} done this week.`:''}</p>${hyAcList()}<button type="button" class="pri wide" data-hystartac style="margin-top:var(--s4)">${o.ac[t]?'Arm care done today · Do it again':'Start arm care'}</button></div>`}
+ else{if(wi>=0&&wi<P.weeks.length)h+=osWeekCard(wi);
+  h+=`<div class="hgl osall" style="padding:6px 18px">${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</div>`;
+  h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`}
+ $('#hpbody').innerHTML=h}
+// swap the builder's "Done arm care" for the guided workout (videos, timers, sets), which marks it done at the end
+function hyAcCard(h){return h.replace(/<details><summary class="small">The routine:[\s\S]*?<\/details>/,'<p class="small muted" style="margin:0 0 var(--s3)">'+(hyAcBlocks()[0]||{it:[]}).it.length+' exercises with videos and timers.</p>').replace(/<button type="button" class="pri wide" data-osac="1"[^>]*>Done arm care<\/button>/,'<button type="button" class="pri wide" data-hystartac>Start arm care</button>')}
+// band warm-up and pre-throw plyos: part of every throwing day, shown with videos, not checked off (Anthony, Dec 18)
+function hyPre(t,cur){const o=S.os,day=cur&&cur.day,L=o.log[t];if(!day||o.stop||L&&L.done)return '';
+ const row=e=>{EXR[e[0]]=e;const v=vids(e[0]).length;return `<li class="hyprow"><span><b>${esc(e[1])}</b><span class="small muted">${esc(e[2])}</span></span>${v?`<button type="button" class="gwib" data-hyvid="${e[0]}" aria-label="Video"><span class="vpl"></span></button>`:''}</li>`};
+ return `<details class="hgl hypre"><summary><span><p class="eyebrow">Before you throw</p><h3 style="margin:0">Warm-up</h3><span class="small muted">Band warm-up (${BW.length}), then pre-throw plyos (${PRE.length})</span></span><span class="chev" aria-hidden="true">›</span></summary><p class="thq" style="margin:var(--s4) 0 0">Band warm-up</p><ul class="hacl">${BW.map(row).join('')}</ul><p class="thq" style="margin:var(--s3) 0 0">Pre-throw plyos</p><ul class="hacl">${PRE.map(row).join('')}</ul></details>`}
+// Progress for healthy players (Anthony, Dec 18): arm health and arm care over time, how the arm felt, elbow motion if they had surgery. No throw counts, no badges.
+function renderHProgress(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),N=P.weeks.length;
+ const ends=[];for(let k=Math.min(Math.max(wi,0),N+52);k>=0&&ends.length<8;k--){const e=OS.add(P.start,k*7+6);ends.unshift({k,d:e<t?e:t})}
+ const started=wi>=0;
+ const sc=ends.map(x=>({k:x.k,n:hyScore(x.d).n}));
+ const acW=ends.map(x=>{let n=0;for(let i=0;i<7;i++)if(o.ac[OS.add(P.start,x.k*7+i)])n++;return{k:x.k,n}});
+ const bars=(a,max,lab)=>`<div class="hgbars">${a.map((x,i)=>`<div><b>${x.n}</b><i class="${i===a.length-1?'c':''}" style="height:${Math.max(3,Math.round(90*x.n/max))}px"></i>${lab(x)}</div>`).join('')}</div>`;
+ const wk=x=>x.k<N?'W'+(x.k+1):'S'+(x.k-N+1);
+ let h=`<p class="eyebrow">${started?(wi<N?`Week ${wi+1} of ${N}`:'In season'):'Plan starts '+osShort(P.start)} · game ready ${osShort(c.game)}</p><h2 style="margin:var(--s2) 0 var(--s4)">Progress</h2>`;
+ if(!started){$('#hgbody').innerHTML=h+`<div class="hgl" style="padding:18px"><h3 style="margin-top:0">Nothing here yet</h3><p class="small muted" style="margin:0">Your progress shows up once your plan starts on ${osLong(P.start)}.</p></div>`;return}
+ const now=hyScore();
+ h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Arm health</p><h3 style="margin-top:0">${now.w} week · ${now.n}</h3><p class="small muted" style="margin:0">Your score at the end of each week. Following the plan, arm care and how the arm feels.</p>${bars(sc,100,wk)}<button type="button" class="quiet" data-hyscore style="margin-top:var(--s3)">How it's scored</button></div>`;
+ h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care</p><h3 style="margin-top:0">${acW[acW.length-1].n} this week</h3><p class="small muted" style="margin:0">Sessions each week. Aim for 2-3, after your hard throwing days.</p>${bars(acW,3,wk)}</div>`;
+ // how the arm felt, last 28 days of throwing
+ const days=[];for(let i=27;i>=0;i--){const d=OS.add(t,-i);if(d<P.start)continue;const L=o.log[d];if(!L||!(L.done||L.x||L.s48!=null))continue;const bad=L.sore==='sharp',amb=L.s48===1;days.push(`<span class="${bad?'r':amb?'a':'g'}" title="${osLong(d)}">${parseD(d).getDate()}</span>`)}
+ h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">How the arm felt</p><h3 style="margin-top:0">Last 4 weeks of throwing</h3><p class="small muted" style="margin:0">Green: felt fine or normal soreness. Yellow: still sore 2 days later. Red: sharp pain.</p>${days.length?`<div class="hgdots">${days.join('')}</div>`:'<p class="small" style="margin:var(--s3) 0 0">No throwing logged yet.</p>'}</div>`;
+ if(c.elbow==='y'){const R=Object.keys(o.log).sort().filter(d=>o.log[d].pre&&o.log[d].pre.f).slice(-8).map(d=>({d,...o.log[d].pre}));
+  h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Elbow motion</p><h3 style="margin-top:0">${R.length?`Bend ${R[R.length-1].f}° · straighten ${R[R.length-1].e}°`:'No readings yet'}</h3><p class="small muted" style="margin:0">${o.base?`Your baseline: bend ${o.base.f}°, straighten ${o.base.e}°. A drop of 10° or more is a reason to slow down.`:'Measure before you throw. Your first reading becomes your baseline.'}</p>${R.length>1?`<ul class="hacl">${R.slice().reverse().map(r=>`<li class="hyprow"><span>${osLong(r.d)}</span><span class="small">${r.f}° / ${r.e}°</span></li>`).join('')}</ul>`:''}</div>`}
+ $('#hgbody').innerHTML=h}
+function hyAcBlocks(){const H=HEP.find(h=>h.n==='Phase 2');if(!H)return[];const by=Object.fromEntries(H.e.map(e=>[e[0],e])),grp=(SS['Phase 2']||[H.e.map(e=>e[0])]).map(g=>g.map(id=>by[id]).filter(Boolean)).filter(g=>g.length);
+ return [{h:'Arm care',note:'Champion PT\'s standard routine, the same every time.',it:grp.flat(),grp}]}
+function hyStartAC(){gwSrc('plan');openAC()}
+function hyAcList(){const B=hyAcBlocks()[0];if(!B)return '';return `<ul class="hacl">${B.grp.map(g=>`<li>${g.map(e=>`<b>${esc(e[1])}</b>`).join('<span class="muted"> + </span>')}<div class="small muted">${esc(g[0][2])}</div></li>`).join('')}</ul>`}
+function hyScoreSheet(){const s=hyScore(),bar=(t,sub,v,m)=>`<div class="hsbar"><div class="t">${t}<span>${esc(sub)}</span></div><b>${v}<small class="muted">/${m}</small></b><div class="p"><i style="width:${Math.round(100*v/m)}%"></i></div></div>`;
+ const tip=s.ac<40?'Arm care after your next hard throwing day will bump this up.':s.wl<40?'Sticking to your plan this week will bump this up.':s.fe<20?'Take it easy and follow the plan. Your score comes back as the arm settles.':'Keep doing what you\'re doing.';
+ openModal('Arm health',`<div class="hhero" style="gap:var(--s4)"><div class="hring" style="width:104px;height:104px">${hyRing(s.n/100,'var(--green,#34c77b)','OF 100',s.n)}</div><div class="hmsg"><h3>${s.w} week</h3><p class="small">Built from your last 7 days: following the plan, arm care and how the arm feels.</p></div></div>${bar('Workload',s.wlT,s.wl,40)}${bar('Arm care',s.acT,s.ac,40)}${bar('How it feels',s.feT,s.fe,20)}<p class="small muted" style="margin-top:var(--s4)">${tip}</p>`,1)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hyscore],[data-hyprog],[data-hpseg],[data-hyac],[data-hyswitch],[data-hystartac],[data-hyvid]');if(!b)return;const d=b.dataset;
+ if(d.hyvid)return openInfo(d.hyvid,'v');
+ if(d.hystartac!=null)return hyStartAC();
+ if(d.hyscore!=null)return hyScoreSheet();
+ if(d.hyprog!=null){location.hash='hprog';return}
+ if(d.hpseg){HPSEG=d.hpseg;return renderHProg()}
+ if(d.hyac!=null)return openModal('Arm care',`<p class="small">Champion PT's standard routine, the same every time. 2 sets of 10, slow, 10 seconds rest.</p>${hyAcList()}`,1);
+ if(d.hyswitch!=null){closeModal();ask({title:'Switch to Tommy John rehab?',body:'You\'ll set up your surgery plan. Your throwing plan stays saved.',ok:'Switch'}).then(y=>{if(!y)return;S.path='tj';save();ONB=1;location.hash='setup';route()})}});
+const VIEWS=['hhome','hprog','hprogress','offseason','gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
 const TITLES={offseason:'Offseason',gymw:'Strength',gyminfo:'Exercise',gym:'Strength',today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
 const GROUPS={program:['roadmap','plan','throwing','gym'],elbow:['measure','brace'],team:['community','expert']},
  GTITLE={program:'Your program',elbow:'Measure',team:'Team'},GTAB={program:'Program',elbow:'Measure',team:'Team'},
  SEGL={gym:'Strength',roadmap:'Journey',plan:'This week',throwing:'Throwing',measure:'Camera test',brace:'Brace',community:'Community',expert:'Training room'},
  GRPOF=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v)),LASTSEG={program:'plan',elbow:'measure',team:'community'};
-const TABS=['today','progress',...Object.values(GROUPS).flat()];let LASTTAB='today';
+const TABS=['today','progress',...Object.values(GROUPS).flat()];let LASTTAB='today';TABS.push('hhome','hprog','hprogress');TITLES.hhome='Today';TITLES.hprog='Program';TITLES.hprogress='Progress';
 function gEyebrow(g){const p=S.profile;if(!p)return '';const side=p.side==='L'?'Left elbow':p.side==='R'?'Right elbow':'';
  if(g==='program')return [{rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid'}[PK],side].filter(Boolean).join(' · ');if(g==='elbow')return 'Week '+wkNow();return 'Champion Tommy John'}
 function segHead(sec,v){const g=GRPOF(v);let h=sec.querySelector(':scope>.wrap>.ghead');if(!g){if(h)h.remove();sec.classList.remove('ingrp');return}
@@ -3698,14 +3828,15 @@ function navTrack(v){const prev=STACK[STACK.length-2];
    setTimeout(()=>{if(go){el.hidden=true;reset();scrollTo(0,0);NAVANIM='none';goBack()}else{pv.hidden=true;reset()}},ms+20)};
   addEventListener('touchend',()=>end(false));addEventListener('touchcancel',()=>end(true))}}
 $('#tbmenu').addEventListener('click',()=>{const ac=!!window.tjAccount,row=(h,ic,t,d)=>`<li><a href="#${h}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b><span>${d}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`;
+ if(isHealthy()){const ar=row('offseason',`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7 7c3 3 3 7 0 10M17 7c-3 3-3 7 0 10"/></svg>`,'Your throwing plan','Position, game date and pitch target');const acc=ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>${window.tjAccount.user()?'Account':'Create account or sign in'}</b><span>${window.tjAccount.user()?'Signed in as '+esc(window.tjAccount.user().email):'Back up your progress to any phone'}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:'';openModal('You',`<ul class="mlist">${ar}${acc}<li><button type="button" data-hyswitch="1"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span><span class="mt"><b>Had Tommy John surgery?</b><span>Switch to the rehab plan</span></span><span class="chev" aria-hidden="true">›</span></button></li><li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1);return}
  openModal('You',`<ul class="mlist">${row('setup',`<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`,'Your surgery and plan','Surgery date, type and sport role')}${row('offseason',`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7 7c3 3 3 7 0 10M17 7c-3 3-3 7 0 10"/></svg>`,'Offseason throwing plan','Ramp up for a new season')}${ac?`<li><button type="button" data-acctmenu="1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="mt"><b>${window.tjAccount&&window.tjAccount.user()?'Account':'Create account or sign in'}</b><span>${window.tjAccount&&window.tjAccount.user()?'Signed in as '+esc(window.tjAccount.user().email):'Back up your progress to any phone'}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`:''}${row('warnings',`<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>`,'Warning signs','When to call your surgeon or 911')}${row('sources',`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>`,'Sources','The protocols this plan is built on')}<li><button type="button" data-tour="1"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="mt"><b>Restart tutorial</b><span>Walk through how the app works again</span></span><span class="chev" aria-hidden="true">›</span></button></li></ul>`,1)});
 $('#vmb').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){closeModal();S.tourDone=1;tour();return}if(e.target.closest('[data-acctmenu]')){closeModal();window.tjAccount&&window.tjAccount.open()}else if(e.target.closest('a[href^="#"]'))closeModal()});
-function route(){document.body.classList.toggle('noprof',!S.profile);{const h=location.hash.slice(1);GWSRC=h==='gym'?'gym':h==='plan'?'plan':S.gwsrc==='plan'?'plan':'gym'}TITLES.gymw=GWSRC==='plan'?'Arm care':'Strength';let v=location.hash.slice(1);if(GROUPS[v]){v=LASTSEG[v];history.replaceState(null,'','#'+v)}if(!VIEWS.includes(v))v='today';if(!S.profile&&['today','throwing','plan','brace','ex','gym','gymw','gyminfo'].includes(v))v='setup';useProto();closeModal();if(GRPOF(v))LASTSEG[GRPOF(v)]=v;
- if(v!=='measure')stopMeasure();if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub;$('#tbsp').hidden=sub;closeMenu();
+function route(){const HY=isHealthy();document.body.classList.toggle('noprof',!S.profile&&(!HY||!hyHasPlan()));document.body.classList.toggle('healthy',HY);document.body.classList.toggle('hel',HY&&!!(S.os&&S.os.cfg&&S.os.cfg.elbow==='y'));if(HY)hyRoute();{const h=location.hash.slice(1);GWSRC=h==='gym'?'gym':h==='plan'?'plan':S.gwsrc==='plan'?'plan':'gym'}TITLES.gymw=GWSRC==='plan'?'Arm care':'Strength';let v=location.hash.slice(1);if(GROUPS[v]){v=LASTSEG[v];history.replaceState(null,'','#'+v)}if(!VIEWS.includes(v))v='today';if(!S.profile&&!HY&&['today','throwing','plan','brace','ex','gym','gymw','gyminfo'].includes(v))v='setup';useProto();closeModal();if(GRPOF(v))LASTSEG[GRPOF(v)]=v;
+ if(v!=='measure')stopMeasure();if(v!=='ex'){restEnd();if(XTIMER){XTIMER.stop();XTIMER=null}}if(TABS.includes(v))LASTTAB=v;{const t=$('#toast');if(t&&!t.hidden&&v!==route.v){t.hidden=true;clearTimeout(TT)}}route.v=v;const sub=!TABS.includes(v)&&!(v==='setup'&&!S.profile);$('#tbback').hidden=!sub||(HY&&v==='offseason'&&!hyHasPlan());$('#tbsp').hidden=sub;closeMenu();
  const anim=navTrack(v),useAnim=NAVANIM==='none'?'':anim;NAVANIM='';
- VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=GRPOF(v)?GTAB[GRPOF(v)]:TITLES[v];segHead($('#v-'+v),v);$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(GRPOF(v)||v)));
+ VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);{const sec=$('#v-'+v);sec.classList.remove('nav-push','nav-pop','nav-tab');if(useAnim){void sec.offsetWidth;sec.classList.add(useAnim)}}$('#tbt').textContent=GRPOF(v)?GTAB[GRPOF(v)]:TITLES[v];segHead($('#v-'+v),v);$('#tbbl').textContent=sub?TITLES[STACK.length>1?STACK[STACK.length-2]:LASTTAB]:'';scrollTo(0,0);{const nk=v==='hhome'?'today':v==='hprog'?'program':v==='hprogress'?'progress':(GRPOF(v)||v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nk))}
  useProto();if(S.profile){$('#nm').value=S.profile.nm||'';$('#st').value=S.profile.st||'rec';$('#tw').value=S.profile.tw||'';$('#ibl').value=S.profile.ibl||'';$('#sd').value=S.profile.sd;$('#gr').value=['pl','gr','al'].includes(S.profile.gr)?S.profile.gr:'';$('#ps').value=S.profile.ps==='pos'||S.profile.ps==='sb'?'if':S.profile.ps;$('#side').value=S.profile.side||''};syncIbl();
- if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='gym')renderGym();if(v==='gymw')renderGymW();if(v==='gyminfo')renderGymInfo();if(v!=='gymw'){gwStopTimer();gwRestEnd()}document.body.classList.toggle('ingw',v==='gymw');if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();if(v==='trophy')renderTrophy();if(v==='cal')renderCal();if(v==='offseason')renderOffseason();renderPill(v==='today');xBadge()}
+ if(v==='setup')onbRender();if(v==='today')renderToday();if(v==='plan')renderPlan();if(v==='gym')renderGym();if(v==='gymw')renderGymW();if(v==='gyminfo')renderGymInfo();if(v!=='gymw'){gwStopTimer();gwRestEnd()}document.body.classList.toggle('ingw',v==='gymw');if(v==='ex')renderEx();if(v==='throwing')renderThrow();if(v==='roadmap')renderRoadmap();if(v==='brace')renderBrace();if(v==='expert')renderExpert();if(v==='community')renderCommunity();if(v==='measure')renderMeasure();if(v==='progress')renderProgress();if(v==='trophy')renderTrophy();if(v==='cal')renderCal();if(v==='offseason')renderOffseason();if(v==='hhome')renderHHome();if(v==='hprog')renderHProg();if(v==='hprogress')renderHProgress();if(!HY)renderPill(v==='today');else{const p=$('#tbstreak');if(p)p.hidden=true}xBadge()}
 window.TJ_ACCOUNT_IN_APP=true;
 addEventListener('hashchange',()=>{route();placePill()});route();tourSoon();
 // Tab bar: the gliding capsule and hold-and-slide (from the Champion Training app's js/components/tab-scrub.js).
