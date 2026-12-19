@@ -3455,6 +3455,10 @@ const PF={
  pd:{name:'Pulldowns',max:120,days:[L(0,[[60,10],[90,15],[120,25]],{wu:1,pd:5}),CATCH(1),L(2,[[60,10],[90,10],[120,30]],{wu:1,pd:10}),CATCH(3),L(4,[[60,10],[90,10],[120,30]],{wu:1,pd:10})],note:'Light pulldowns on the way back in after long toss.'},
  // 4-week plan only (approved 2026-12-18): 120 ft all week, light pulldowns on days 2 and 3, right before the pen weeks
  p120pd:{name:'120 ft + pulldowns',max:120,days:[L(0,[[60,10],[90,30],[120,20]],{wu:1}),CATCH(1),L(2,[[60,10],[90,20],[120,30]],{wu:1,pd:5}),CATCH(3),L(4,[[60,10],[90,10],[120,30]],{wu:1,pd:10})],note:'120 ft all week. Light pulldowns on the way back in on days 2 and 3.'},
+ // extra steps for plans longer than 12 weeks (Anthony 2026-12-19: stretch the first weeks, add a step to each phase, up to 16 weeks)
+ p45a:{name:'Easy start',max:45,days:[L(0,[[30,20],[45,5]]),L(2,[[30,15],[45,10]]),L(4,[[30,10],[45,20]])],note:'An easy base week before the program. Short, easy throws to get your arm used to throwing again.'},
+ p60a:{name:'45 to 60 ft',max:60,days:[L(0,[[45,20],[60,15]]),L(2,[[45,20],[60,20]]),L(4,[[45,15],[60,25]])],note:'A small step up to 60 ft. Nice and easy. Let the distance control your intensity.'},
+ p105:{name:'105 ft',max:105,days:[L(0,[[60,10],[90,30],[105,15]],{wu:1}),CATCH(1),L(2,[[60,10],[90,25],[105,25]],{wu:1}),CATCH(3),L(4,[[60,10],[90,20],[105,30]],{wu:1})],note:'A step between 90 and 120 ft. Add more intensity at 90 ft. Throws past 90 ft stay on a small arc.'},
  // compressed stages
  m6090:{name:'60 to 90 ft',max:90,days:[L(0,[[45,10],[60,30]]),L(2,[[60,30],[75,25]]),L(4,[[60,20],[75,20],[90,25]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
  p120o:{name:'Up to 120 ft',max:120,days:[L(0,[[60,20],[90,30]]),L(2,[[60,15],[90,25],[120,15]]),L(4,[[60,10],[90,20],[120,30]])],note:'A very short plan: 60 ft up to 120 ft in one week. Keep it easy.'}
@@ -3476,13 +3480,14 @@ function penWeek(key,ps){
  const D={
   P1:[heavy(0,ps.p1,'75%, fastballs and changeups only. Focus on mechanics.'),LIGHT(1),LIGHT(2),lt(3),LIGHT(4),lt(5)],
   P2:[heavy(0,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(1),LIGHT(2),lt(3),LIGHT(4),lt(5)],
+  P2b:[heavy(0,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(1),LIGHT(2),heavy(3,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(4),lt(5)],
   P3:[heavy(0,ps.p3,'90-100%. Add breaking balls.'),LIGHT(1),LIGHT(2),heavy(3,ps.p3,'90-100%. Add breaking balls.'),LIGHT(4),lt(5)],
   P4:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5)],
   P5:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5),med(6)],
   P6:[heavy(0,ps.peak,'90-100%.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5),med(6)],
   P12:[heavy(0,ps.p1,'75-90%, fastballs and changeups only.'),LIGHT(1),LIGHT(2),heavy(3,ps.p2,'75-90%, fastballs and changeups only.'),LIGHT(4),lt(5)],
   P34:[heavy(0,ps.p3,'90-100%. Add breaking balls.'),LIGHT(1),LIGHT(2),heavy(3,ps.peak,'90-100%.'),LIGHT(4),lt(5)]};
- const nm={P1:'Bullpens 1',P2:'Bullpens 2',P3:'Bullpens 3',P4:'Bullpens 4',P5:'Bullpens 5',P6:'Bullpens 6',P12:'Bullpens 1-2',P34:'Bullpens 3-4'}[key];
+ const nm={P1:'Bullpens 1',P2:'Bullpens 2',P2b:'Bullpens 2, twice',P3:'Bullpens 3',P4:'Bullpens 4',P5:'Bullpens 5',P6:'Bullpens 6',P12:'Bullpens 1-2',P34:'Bullpens 3-4'}[key];
  return{name:nm,max:120,days:D[key],pen:1,note:'Long toss out to 120 ft is your warm-up before each bullpen. Pens of 30 or more are an up and down: half, a seated break, then the rest.'}}
 // ----- position player stages (8-week positional program, smoothed 2026-12-18) -----
 const POSDRILL={'75':'Position throws at 75% (your normal drills at practice)','90':'Position throws at 90% (your normal drills at practice)','100':'Position throws at 90-100% (your normal drills at practice)'};
@@ -3498,15 +3503,27 @@ const QF={
  q6:{name:'Positional 2',max:120,days:[posDay(0,10,'90'),PL(1),posDay(2,15,'90'),posDay(4,15,'90')],note:'Long toss, then position throws, then finish with on-a-line throws.'},
  q7:{name:'Positional 3',max:120,days:[posDay(0,10,'90'),PL(1),posDay(2,10,'90'),posDay(4,15,'90'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws.'},
  q8:{name:'Positional 4',max:120,days:[posDay(0,15,'100'),PL(1),posDay(2,20,'100'),posDay(4,25,'100'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws. After this week you can move to daily throwing.'},
+ // extra steps for plans longer than 8 weeks (Anthony 2026-12-19)
+ q45a:{name:'Easy start',max:45,days:PF.p45a.days,note:'An easy base week before the program. Short, easy throws to get your arm used to throwing again.'},
+ q75:{name:'75 ft',max:75,days:[L(0,[[45,10],[60,15],[75,15]]),L(2,[[45,10],[60,10],[75,20]]),L(4,[[45,10],[60,10],[75,25]])],note:'A step between 60 and 90 ft. Still easy.'},
+ q105:{name:'105 ft',max:105,days:[L(0,[[45,5],[60,10],[90,25],[105,10]]),L(2,[[45,5],[60,10],[90,25],[105,10]]),L(4,[[45,5],[60,10],[90,25],[105,15]])],note:'A step between 90 and 120 ft. Throws past 90 ft stay on a small arc.'},
+ q7b:{name:'Positional 3, harder',max:120,days:[posDay(0,10,'100'),PL(1),posDay(2,15,'100'),posDay(4,15,'100'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws. First week at full effort.'},
  // compressed stages
  m23:{name:'60 to 90 ft',max:90,days:[L(0,[[45,20],[60,20]]),L(2,[[45,10],[60,25],[75,10]]),L(4,[[45,10],[60,15],[75,15],[90,5]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
  qab:{name:'Positional 1-2',max:120,days:[posDay(0,5,'75'),PL(1),posDay(2,10,'90'),posDay(4,15,'90')],note:'Long toss, then position throws, then finish with on-a-line throws.'}
 };
 const PSEQ=['p45','p60','p75','p90','p120','pd','P1','P2','P3','P4','P5','P6'],QSEQ=['q45','q60','q90','q120','q5','q6','q7','q8'];
 OS.FULL={p:12,q:8};OS.MIN=4;
+// Longer runway: add one step at a time, in this order, up to 16 weeks (pitchers) / 12 weeks (position players). Anthony 2026-12-19.
+const PADD=['p45a','p60a','P2b','p105'],QADD=['q45a','q75','q105','q7b'];
+const PLONG=['p45a','p45','p60a','p60','p75','p90','p105','p120','pd','P1','P2','P2b','P3','P4','P5','P6'],QLONG=['q45a','q45','q60','q75','q90','q105','q120','q5','q6','q7','q7b','q8'];
+OS.MAX={p:PLONG.length,q:QLONG.length};
+const EXTRA=new Set(PADD.concat(QADD));
+function longKeys(pos,n){const add=(pos?QADD:PADD).slice(0,n-(pos?QSEQ:PSEQ).length);return(pos?QLONG:PLONG).filter(k=>!EXTRA.has(k)||add.includes(k))}
 const isPen=k=>/^P/.test(k);
 // Fit a run of stages into n weeks (approved compression order 2026-12-18).
-function fitP(seq,n){let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
+function fitP(seq,n){seq=seq.slice();for(let i=PADD.length-1;i>=0&&seq.length>n;i--){const j=seq.indexOf(PADD[i]);if(j>=0)seq.splice(j,1)}// extra long-plan steps go first
+ let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
  let pn=Math.min(P.length,Math.floor(n/2)),fn=Math.min(F.length,n-pn);pn=Math.min(P.length,n-fn);if(P.length&&!pn&&n>=2){pn=1;fn=n-1}
  const drop=(A,k)=>{const i=A.indexOf(k);if(i<0)return false;A.splice(i,1);return true};
  while(P.length>pn){if(drop(P,'P5')||drop(P,'P6'))continue;
@@ -3521,7 +3538,7 @@ function fitP(seq,n){let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
  // 4 weeks: 60-90, then 120 ft all week with the pulldowns in it, then the pens (Anthony 2026-12-18)
  const io=F.indexOf('p120o');if(io>=0&&F[io+1]==='pd')F.splice(io,2,'m6090','p120pd');
  return F.concat(P)}
-function fitQ(seq,n){const A=seq.slice();
+function fitQ(seq,n){const A=seq.slice();for(let i=QADD.length-1;i>=0&&A.length>n;i--){const j=A.indexOf(QADD[i]);if(j>=0)A.splice(j,1)}
  const drop=k=>{const i=A.indexOf(k);if(i<0||A.length<=1)return false;A.splice(i,1);return true};
  while(A.length>n){if(drop('q7')||drop('q45'))continue;
   if(A.includes('q5')&&A.includes('q6')){A.splice(A.indexOf('q5'),2,'qab');continue}
@@ -3555,10 +3572,10 @@ function weeksFor(keys,cfg,hist,skipN){const out=[],T=(hist||[]).slice();
  return out}
 OS.ratios=T=>T.map((a,i)=>{if(i<2)return null;const p=T.slice(Math.max(0,i-4),i);return a/(p.reduce((x,y)=>x+y,0)/p.length)});
 // Main entry. cfg: {role:'p'|'c'|'if'|'of', type:'sp'|'rp', target, game:'YYYY-MM-DD', off: weeks since last threw}, from = start date (today)
-OS.build=function(cfg,from){const pos=cfg.role!=='p',full=pos?OS.FULL.q:OS.FULL.p,days=osDiff(from,cfg.game),avail=Math.floor(days/7);
- const res={avail,full,need:Math.min(full,Math.max(OS.MIN,cfg.off||0)),ok:avail>=OS.MIN};
+OS.build=function(cfg,from){const pos=cfg.role!=='p',full=pos?OS.FULL.q:OS.FULL.p,max=pos?OS.MAX.q:OS.MAX.p,days=osDiff(from,cfg.game),avail=Math.floor(days/7);
+ const res={avail,full,max,need:Math.min(full,Math.max(OS.MIN,cfg.off||0)),ok:avail>=OS.MIN};
  if(!res.ok){res.suggest=osAdd(from,full*7);return res}
- const n=Math.min(avail,full),keys=pos?fitQ(QSEQ,n):fitP(PSEQ,n);
+ const n=Math.min(avail,max),keys=n>full?longKeys(pos,n):pos?fitQ(QSEQ,n):fitP(PSEQ,n);res.long=n>full;
  res.weeks=weeksFor(keys,cfg,[]);res.start=osAdd(cfg.game,-7*res.weeks.length);res.n=res.weeks.length;
  res.short=res.n<full;res.warn=avail<res.need;res.suggest=osAdd(from,Math.max(res.need,full)*7);
  return res};
@@ -3576,17 +3593,18 @@ const SD={
 OS.SD=SD;
 OS.sdRow=down=>down<10?7:down<14?10:down<21?14:down<28?21:28;
 const EXP={P12:['P1','P2'],P34:['P3','P4'],m6090:['p60','p90'],p120o:['p120'],p120pd:['p120','pd'],qab:['q5','q6'],m23:['q60','q90']};
-const runFrom=(seq,keys)=>{const rest=keys.filter(k=>k!=='sd'&&k!=='gap').flatMap(k=>EXP[k]||[k]);if(!rest.length)return[];const i=seq.indexOf(rest[0]);return seq.slice(i<0?0:i)};
+// the stages still to come; the long plan's extra steps stay only if the old plan had them
+const runFrom=(seq,keys)=>{const rest=keys.filter(k=>k!=='sd'&&k!=='gap').flatMap(k=>EXP[k]||[k]);if(!rest.length)return[];const i=seq.indexOf(rest[0]);return seq.slice(i<0?0:i).filter(k=>!EXTRA.has(k)||rest.includes(k))};
 // Rebuild after missed weeks (approved 2026-12-18). Never refuses: the player always gets a plan, and a notice if time is short.
 // m = {ri: stage index to repeat, li: index of the last week with throwing (-1 none), down: days since the last throw}
 // Pitchers who were already in bullpens get the matching short-duration return program, then the rest of their pens.
 // Everyone else repeats a stage (1 missed week: the last one; 2+: one back) and the rest is refit. The plan ends the day before the game.
-OS.rebuild=function(cfg,oldKeys,m,from,hist){const pos=cfg.role!=='p',seq=pos?QSEQ:PSEQ,left=osDiff(from,cfg.game);
+OS.rebuild=function(cfg,oldKeys,m,from,hist){const pos=cfg.role!=='p',seq=pos?QLONG:PLONG,left=osDiff(from,cfg.game);
  if(left<1)return{ok:false};
  const lastKey=m.li>=0?oldKeys[m.li]:null;
  if(!pos&&lastKey&&(isPen(lastKey)||lastKey==='sd')&&m.down>=7){
   const row=OS.sdRow(m.down),sd=SD[row],Ls=sd.length;
-  let run=runFrom(PSEQ,oldKeys.slice(m.li+1)).filter(isPen);const lastPen=[...oldKeys.slice(0,m.li+1)].reverse().find(isPen)||'P4';
+  let run=runFrom(PLONG,oldKeys.slice(m.li+1)).filter(isPen);const lastPen=[...oldKeys.slice(0,m.li+1)].reverse().find(isPen)||'P4';
   let nW=Math.max(0,Math.floor((left-Ls)/7));let keys=nW?fitP(run.length?run:[lastPen],Math.min(nW,Math.max(1,run.length))):[];while(keys.length<nW)keys.push(keys[keys.length-1]||lastPen);
   const K=Math.max(Math.ceil(left/7),Math.ceil(Ls/7)),start=Ls>left?from:osAdd(cfg.game,-7*K),off=osDiff(start,from);
   const flat=new Array(7*K).fill(null);sd.forEach((d,i)=>{flat[off+i]=d?clone(d):null});
@@ -3597,7 +3615,7 @@ OS.rebuild=function(cfg,oldKeys,m,from,hist){const pos=cfg.role!=='p',seq=pos?QS
    const w={key:'sd',name:`${row}-day return program`,max:120,fixed:1,days,note:`Your return program after ${m.down} days off. Long toss to 120 ft comes before every bullpen (called a side).`};w.n=weekN(w);weeks.push(w)}
   return{ok:true,sd:row,weeks,start,n:weeks.length,late:Ls>left}}
  let ri=Math.max(0,Math.min(m.ri,oldKeys.length-1));if(oldKeys[ri]==='gap'&&ri+1<oldKeys.length)ri++;
- const rep=oldKeys[ri],repK=rep==='sd'?([...oldKeys].reverse().find(isPen)||'P1'):rep==='gap'?seq[0]:rep;
+ const rep=oldKeys[ri],repK=rep==='sd'?([...oldKeys].reverse().find(isPen)||'P1'):rep==='gap'?(pos?QSEQ:PSEQ)[0]:rep;
  const run=runFrom(seq,oldKeys.slice(ri+1));const n=Math.max(1,Math.floor(left/7));
  let keys=[repK].concat(n>1&&run.length?(pos?fitQ(run,Math.min(n-1,run.length)):fitP(run,Math.min(n-1,run.length))):[]);
  while(keys.length<n)keys.push(keys[keys.length-1]);// finished early: keep going with the last stage until the game
@@ -3639,7 +3657,8 @@ function osPrev(c){let prev='';const t=today();
    prev=`<div class="alert ${r.warn||(c.role==='p'&&r.n<5)?'amb':r.short?'info':'ok'}"><b>${end}.</b> `+
     (r.warn?`You've been off ${c.off} weeks, and a ramp-up usually takes about as long as the time off (up to ${r.full} weeks). This plan is squeezed into ${r.n}. For the full ramp-up, move your date to ${osLong(r.suggest)}.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div>`
     :r.short?(c.role==='p'&&r.n<5?`A 4-week plan is a last resort: only use it if you have no other choice. Your arm gets a lot less time to build up.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)} instead</button></div>`:`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`)
-    :r.avail>r.full?`The full ${r.full}-week program. It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:`The full ${r.full}-week program.`)+`</div>`}}
+    :r.long?`The full ${r.full}-week program, stretched to ${r.n} weeks with extra steps so each jump is smaller.`+(r.avail>r.max?` It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:'')
+    :`The full ${r.full}-week program.`)+`</div>`}}
  return prev}
 function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
  const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
