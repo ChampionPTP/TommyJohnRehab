@@ -2244,7 +2244,7 @@ function renderThrow(){const w=weekOf(daysPost()),it=PROTO[PK].itp,early=w-1<itS
  $('#thgate').innerHTML='';$('#v-throwing').classList.remove('gold');
  const top=thTop(cur.it);
  $('#thnow').innerHTML=(S.thhold?`<div class="alert red" style="margin-top:0"><h3>Check with your surgeon or PT first</h3><p>You reported sharp pain on ${esc(fmtD(S.thhold))}. Don't throw again until your surgeon or PT has checked your elbow.</p><button type="button" class="sec wide" data-thclear>They cleared me to throw</button></div>`:'')+thLadder(cur,ix);$('#thstart').hidden=!!S.thhold;{const P0=thPlan(1)[0],t=today(),rest=!S.thhold&&P0&&P0.d!==t,b=$('#thstart');b.className=rest?'sec wide':'pri wide';b.textContent=rest?'Throw today anyway':'Start throwing →';
-  if(rest)$('#thnow').insertAdjacentHTML('afterbegin',`<p class="small muted" style="margin:0 0 var(--s3)">${S.thlog.some(l=>l.date===t)?'You already threw today.':S.thlog.some(l=>l.date===addD(t,-1))&&slotOf(cur)<0?'You threw yesterday. Rest today: never throw two days in a row.':'Rest day on your throwing calendar.'}</p>`)}$('#thallsum').textContent=`All ${TF.length} sessions`;thStrip();
+  if(rest)$('#thnow').insertAdjacentHTML('afterbegin',`<p class="small muted" style="margin:0 0 var(--s3)">${S.thlog.some(l=>l.date===t)?'You already threw today.':S.thlog.some(l=>l.date===addD(t,-1))&&slotOf(cur)<0?'You threw yesterday. We recommend resting today, since back-to-back throwing days aren\'t advised. You can still throw if you choose.':'Rest day on your throwing calendar.'}</p>`)}$('#thallsum').textContent=`All ${TF.length} sessions`;thStrip();
  
  const dayCard=(x,k,wi,si)=>{if(x.r)return `<div class="day rest"><b>${esc(x.l)}</b>Rest</div>`;const gi=TF.findIndex(f=>f.k===k&&f.wi===wi&&f.si===si);return `<div class="day ${gi===ix?'cur':gi<ix?'done':''}"><b>${esc(x.l)}${gi===ix?' · next':gi<ix?' ✓':''}</b><ul>${itRows(x.it)}</ul></div>`};
   const wkState=(k,wi)=>{const g=TF.filter(f=>f.k===k&&f.wi===wi).map(f=>TF.indexOf(f));return k===cur.k&&wi===cur.wi?'cur':g.length&&g[g.length-1]<ix?'done':''};
@@ -2258,7 +2258,7 @@ const ADV={none:['ok','Nice work. Rest as the program shows, then do the next se
 $('#sore').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-v]');if(!b)return;const v=b.dataset.v,t=today();
  if(v!=='pain'){if(S.thhold)return toast('Check with your surgeon or PT first, then tap "They cleared me".');
   const P1=thPlan(1)[0],twice=S.thlog.some(l=>l.date===t),yest=slotOf(TF[(S.tp||{})[TK]||0])<0&&S.thlog.some(l=>l.date===addD(t,-1));
-  if(twice||yest||!P1||P1.d!==t){const why=twice?'You already logged a session today.':yest?'You threw yesterday. Your program needs a rest day between throwing days.':'Today is a rest day on your throwing calendar.';
+  if(twice||yest||!P1||P1.d!==t){const why=twice?'You already logged a session today.':yest?'You threw yesterday. We recommend a rest day between throwing days.':'Today is a rest day on your throwing calendar.';
    if(!await ask({title:'Rest day',body:why+' Log this session anyway?',ok:'Log it anyway',cancel:'Not today',danger:false}))return}}
  const a=ADV[v];S.tp=S.tp||{};const ix=S.tp[TK]||0,c=TF[ix],k=TK,prevLog=S.thlog.slice(),prevHold=S.thhold;if(v==='pain')S.thhold=t;
  S.thlog.push({date:today(),s:`${c.ph}${c.wk?' '+c.wk:''}, ${c.l}`,label:b.dataset.l||b.textContent,n:(CTN&&CTN.d===today()&&CTN.ix===ix)?CTN.n:thCount(c.it)});S.tp[TK]=Math.max(0,Math.min(TF.length-1,ix+a[2]));S.thlog=S.thlog.slice(-60);const prevDone=S.rtpDone;if(ix===TF.length-1&&a[2]>0)S.rtpDone=t;save();
@@ -3744,7 +3744,7 @@ document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#
  if(d.osdone){const cur=osDayAt(t),day=o.repeat&&o.lastDay?o.lastDay:cur&&cur.day;if(!day)return;const L=o.log[t]||(o.log[t]={});L.done=1;L.n=OS.dayN(day);L.hi=day.hi?1:0;if(o.repeat){o.repeat=false}o.lastDay=day;save();return renderOffseason()}
  if(d.ossore){const L=o.log[t];if(!L)return;L.sore=d.ossore;if(d.ossore==='sharp'){o.stop={d:t,why:'You reported sharp pain.'}}save();return renderOffseason()}
  if(d.osac){if(d.osac==='1')o.ac[t]=1;else delete o.ac[t];save();return renderOffseason()}
- if(d.osextra){openModal('Log extra throws',`<p class="small">Throws you made outside your plan today (practice, catch, games). They count in your weekly workload.</p><div class="field"><label for="osxn">Extra throws today</label><input type="number" id="osxn" min="0" max="300" inputmode="numeric" value="${(o.log[t]&&o.log[t].x)||''}"></div><button type="button" class="pri wide" id="osxsave">Save</button>`,1);return}
+ if(d.osextra){openModal('Log extra throws',`<p class="small">Throws you made outside your plan today (practice, catch, games). They count in your weekly workload.</p>${osThrew(OS.add(t,-1))?'<p class="small" style="color:var(--amber,#f5b942)">You threw yesterday. If you can, give your arm today off: back-to-back throwing days lower your arm health score.</p>':''}<div class="field"><label for="osxn">Extra throws today</label><input type="number" id="osxn" min="0" max="300" inputmode="numeric" value="${(o.log[t]&&o.log[t].x)||''}"></div><button type="button" class="pri wide" id="osxsave">Save</button>`,1);return}
  if(d.oswk!=null||d.osday){const wi=d.oswk!=null?+d.oswk:osWeekIdx(d.osday),w=o.plan.weeks[wi],s=osWkStart(wi);
   const list=(d.osday?w.days.filter(x=>OS.add(s,x.o)===d.osday):w.days).map(x=>`<h3 style="margin:var(--s4) 0 var(--s2)">${osLong(OS.add(s,x.o))} · ${osDayLabel(x)}</h3>${osSession(x,{})}`).join('');
   openModal(d.osday?osLong(d.osday):`Week ${wi+1}: ${w.name}`,list||'<p>Rest day.</p>');return}
@@ -3779,12 +3779,22 @@ function hyRoute(){const h=location.hash.slice(1),pl=hyHasPlan(),el=pl&&S.os.cfg
  if(v!==h)history.replaceState(null,'','#'+v)}
 {const _ro=renderOffseason;renderOffseason=function(){if(isHealthy()&&route.v!=='offseason'){if(OSED||!hyHasPlan()){location.hash='offseason';return}return route.v==='hprog'?renderHProg():renderHHome()}return _ro()}}
 // arm health score /100: workload 40, arm care 40, how the arm feels 20 (Anthony, Dec 18). Encouraging words only.
+// a day counts as throwing for the back-to-back check when a hard session was done or extra throws were logged (light and optional catch don't count)
+function osThrew(d){const L=S.os.log[d];return !!(L&&((L.done&&L.hi)||(L.x>0)))}
+// two planned hard sessions in a row only happen in the short return program after time off, which is the plan itself, so that pair isn't counted
+function osB2B(t){const pl=d=>{const L=S.os.log[d];return !!(L&&L.done&&L.hi&&!(L.x>0))};let n=0;for(let i=0;i<7;i++){const d=OS.add(t,-i),y=OS.add(d,-1);if(osThrew(d)&&osThrew(y)&&!(pl(d)&&pl(y)))n++}return n}
 function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add(t,-i));
  let wl=40,wlT='Right on plan';const R=t===today()?osRatioNow():null;
  {let pl=0,dn=0;last.forEach(d=>{const x=osDayAt(d),L=o.log[d],did=L&&L.done;if(x&&x.day&&x.day.k!=='catch'&&(d<t||did)){pl++;if(did)dn++}});if(pl){wl=Math.round(40*dn/pl);wlT=dn===pl?`All ${pl} throwing days done`:`${dn} of ${pl} throwing days done`}}
  if(R&&R.r>1.3){wl=Math.round(wl*Math.max(0,1-(R.r-1.3)/.5));wlT='Ramping up a little fast'}
- let hi=0,an=0;last.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi)hi++;if(o.ac[d])an++});const need=Math.min(2,hi);
- const ac=need?Math.round(40*Math.min(1,an/need)):40,acT=need?(an>=need?`${an} after your hard days, nice work`:`${an} of ${need} after your hard days`):an?`${an} this week`:'No hard days yet this week';
+ // back-to-back hard throwing (Anthony, Dec 19): a hard session or extra throws on two days in a row costs 10 workload points per pair (20 at most; size is a guess)
+ const b2b=osB2B(t);if(b2b){wl=Math.max(0,wl-Math.min(20,10*b2b));wlT='Threw on back-to-back days. Rest a day between throwing days'}
+ // arm care (Anthony, Dec 19): one session owed per hard throwing day over the last 2 weeks (4 at most),
+ // not owed until that day and the next are over; each missed session costs 10 of the 40 points
+ const last14=[...Array(14).keys()].map(i=>OS.add(t,-i));let due=0,pend=0,an=0;
+ last14.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi){if(OS.add(d,1)<t)due++;else pend++}if(o.ac[d])an++});
+ const owed=Math.min(4,due),miss=Math.max(0,owed-an),ac=Math.max(0,40-10*miss);
+ const acT=miss?`${an} of ${owed} after your hard days (last 2 weeks)`:pend&&an<=owed?'Arm care due by tomorrow after your hard day':owed||pend?`${an} after your hard days, nice work`:an?`${an} in the last 2 weeks`:'No hard days yet';
  let fe=20,feT='No pain logged';const sharp=last.some(d=>o.log[d]&&o.log[d].sore==='sharp'),s48=last.filter(d=>o.log[d]&&o.log[d].s48===1).length;
  if(o.stop||sharp){fe=0;feT='Get checked before you throw again'}else if(s48){fe=Math.max(0,20-8*s48);feT='Sore 2 days after throwing'}else if(last.some(d=>o.log[d]&&o.log[d].sore==='ok'))feT='Normal soreness only';
  const n=wl+ac+fe;return{n,wl,wlT,ac,acT,fe,feT,w:n>=85?'Great':n>=70?'Good':n>=50?'Building':'Getting going'}}
@@ -3873,7 +3883,7 @@ function hyStartAC(){gwSrc('plan');openAC()}
 function hyAcList(){const B=hyACB();if(!B)return '';return `<ul class="hacl">${B.grp.map(g=>`<li>${g.map(e=>`<b>${esc(e[1])}</b>`).join('<span class="muted"> + </span>')}<div class="small muted">${esc(g[0][2])}</div></li>`).join('')}</ul>`}
 function hyScoreSheet(){const s=hyScore(),bar=(t,sub,v,m)=>`<div class="hsbar"><div class="t">${t}<span>${esc(sub)}</span></div><b>${v}<small class="muted">/${m}</small></b><div class="p"><i style="width:${Math.round(100*v/m)}%"></i></div></div>`;
  const tip=s.ac<40?'Arm care after your next hard throwing day will bump this up.':s.wl<40?'Sticking to your plan this week will bump this up.':s.fe<20?'Take it easy and follow the plan. Your score comes back as the arm settles.':'Keep doing what you\'re doing.';
- openModal('Arm health',`<div class="hhero" style="gap:var(--s4)"><div class="hring" style="width:104px;height:104px">${hyRing(s.n/100,'var(--green,#34c77b)','OF 100',s.n)}</div><div class="hmsg"><h3>${s.w} week</h3><p class="small">Built from your last 7 days: following the plan, arm care and how the arm feels.</p></div></div>${bar('Workload',s.wlT,s.wl,40)}${bar('Arm care',s.acT,s.ac,40)}${bar('How it feels',s.feT,s.fe,20)}<p class="small muted" style="margin-top:var(--s4)">${tip}</p>`,1)}
+ openModal('Arm health',`<div class="hhero" style="gap:var(--s4)"><div class="hring" style="width:104px;height:104px">${hyRing(s.n/100,'var(--green,#34c77b)','OF 100',s.n)}</div><div class="hmsg"><h3>${s.w} week</h3><p class="small">Built from following the plan and how the arm feels this week, and arm care over the last 2 weeks.</p></div></div>${bar('Workload',s.wlT,s.wl,40)}${bar('Arm care',s.acT,s.ac,40)}${bar('How it feels',s.feT,s.fe,20)}<p class="small muted" style="margin-top:var(--s4)">${tip}</p>`,1)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hyscore],[data-hyprog],[data-hpseg],[data-hyac],[data-hyswitch],[data-hystartac],[data-hyvid],[data-hyblk]');if(!b)return;const d=b.dataset;
  if(d.hyblk){const k=d.hyblk,on=!hySecDone(k);if(k==='ac'){if(on)S.os.ac[today()]=1;else delete S.os.ac[today()]}blkMark(hySecList(k),on);if(on)toast((k==='ac'?'Arm care':k==='bw'?'Band warm-up':'Pre-throw plyos')+' done');return route.v==='hprog'?renderHProg():renderHHome()}
  if(d.hyvid)return openInfo(d.hyvid,'v');
