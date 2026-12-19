@@ -3778,8 +3778,9 @@ function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add
  let wl=40,wlT='Right on plan';const R=t===today()?osRatioNow():null;
  {let pl=0,dn=0;last.forEach(d=>{const x=osDayAt(d),L=o.log[d],did=L&&L.done;if(x&&x.day&&x.day.k!=='catch'&&(d<t||did)){pl++;if(did)dn++}});if(pl){wl=Math.round(40*dn/pl);wlT=dn===pl?`All ${pl} throwing days done`:`${dn} of ${pl} throwing days done`}}
  if(R&&R.r>1.3){wl=Math.round(wl*Math.max(0,1-(R.r-1.3)/.5));wlT='Ramping up a little fast'}
- let hi=0,an=0;last.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi)hi++;if(o.ac[d])an++});const need=Math.min(2,hi);
- const ac=need?Math.round(40*Math.min(1,an/need)):40,acT=need?(an>=need?`${an} after your hard days, nice work`:`${an} of ${need} after your hard days`):an?`${an} this week`:'No hard days yet this week';
+ // arm care after a hard day isn't owed until that day and the next are over (Anthony, Dec 19)
+ let hi=0,due=0,an=0;last.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi){hi++;if(OS.add(d,1)<t)due++}if(o.ac[d])an++});const need=Math.min(2,due),pend=hi>due;
+ const ac=need?Math.round(40*Math.min(1,an/need)):40,acT=need&&an<need?`${an} of ${need} after your hard days`:pend&&!an?'Arm care due by tomorrow after your hard day':hi&&an?`${an} after your hard days, nice work`:an?`${an} this week`:'No hard days yet this week';
  let fe=20,feT='No pain logged';const sharp=last.some(d=>o.log[d]&&o.log[d].sore==='sharp'),s48=last.filter(d=>o.log[d]&&o.log[d].s48===1).length;
  if(o.stop||sharp){fe=0;feT='Get checked before you throw again'}else if(s48){fe=Math.max(0,20-8*s48);feT='Sore 2 days after throwing'}else if(last.some(d=>o.log[d]&&o.log[d].sore==='ok'))feT='Normal soreness only';
  const n=wl+ac+fe;return{n,wl,wlT,ac,acT,fe,feT,w:n>=85?'Great':n>=70?'Good':n>=50?'Building':'Getting going'}}
