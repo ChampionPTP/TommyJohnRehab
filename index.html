@@ -704,7 +704,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .onbbar{align-items:center;justify-content:space-between;margin:0 0 var(--s5)}.onbdots{display:flex;gap:6px}.onbdots i{width:30px;height:4px;border-radius:2px;background:#2f3036}.onbdots i.on{background:#fff}.onbn{width:40px;text-align:right;color:var(--mute);font-size:13px}
 .onbt .onbtt{font:var(--t-title);font-size:36px;text-transform:uppercase}.onbts{color:var(--mute);margin:var(--s2) 0 var(--s4)}
 .onb[data-step="1"] .onbt[data-step="1"],.onb[data-step="2"] .onbt[data-step="2"],.onb[data-step="3"] .onbt[data-step="3"],.onb[data-step="4"] .onbt[data-step="4"]{display:block}
-.onbw{position:relative;padding-top:18vh}.noprof .bottomnav{display:none!important}.onbw{overflow-x:clip}.optl.need .optc{border-color:var(--red)}.onbarc{position:absolute;right:-140px;top:-60px;width:400px;height:400px;border-radius:50%;border:40px solid rgba(220,38,38,.16);border-left-color:transparent;border-bottom-color:transparent;pointer-events:none}
+.onbw{position:relative;padding-top:18vh}.noprof .bottomnav{display:none!important}.onbw{overflow-x:clip}.optl.need .optc{border-color:var(--red)}.field.need input,.field.need .chip{border-color:var(--red)}.onbarc{position:absolute;right:-140px;top:-60px;width:400px;height:400px;border-radius:50%;border:40px solid rgba(220,38,38,.16);border-left-color:transparent;border-bottom-color:transparent;pointer-events:none}
 .onbh1{font:800 58px/.95 var(--font-display);text-transform:uppercase;margin:var(--s3) 0}.onbsub{color:var(--mute);font-size:16px;line-height:1.5;margin:0 0 var(--s5)}
 .onbstats{display:flex;gap:10px;margin-bottom:var(--s6)}.onbstats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--mute)}.onbstats b{display:block;font:800 24px/1.1 var(--font-display);color:#fff}
 .onbsign{text-align:center;color:var(--mute);margin-top:var(--s4)}.linkbtn{background:none;border:0;color:#fff;font:600 15px var(--font);padding:0;min-height:0;box-shadow:none}
@@ -2817,7 +2817,10 @@ $('#v-setup').addEventListener('click',e=>{const b=e.target.closest('[data-onb]'
  if(a==='back'){ONB=ONB==='p'?0:ONB===1?'p':Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
  if(ONB>0){const bad=[...$('#v-setup').querySelectorAll(`#f>[data-step="${ONB}"] input,#f>[data-step="${ONB}"] select`)].find(x=>!x.closest('[hidden]')&&!x.checkValidity());if(bad){const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');bx.scrollIntoView({behavior:'smooth',block:'center'});toast('Pick one to continue.')}else bad.reportValidity();return}}
  if(ONB==='p'){if($('#path').value==='healthy'){S.path='healthy';save();ONB=0;location.hash='today';return}S.path='tj';ONB=1;onbRender();scrollTo(0,0);return}
- if(ONB===ONBN){$('#f').requestSubmit();return}ONB++;onbRender();scrollTo(0,0)});
+ if(ONB===ONBN){// Last page: send them back to any earlier answer that's missing, never a silent dead button (Dec 19).
+  const bad=[...$('#f').querySelectorAll('input,select')].find(x=>!x.closest('[hidden]')&&!x.checkValidity());const st=bad&&bad.closest('#f>[data-step]');
+  if(st&&st.dataset.step!==String(ONB)){ONB=st.dataset.step==='p'?'p':+st.dataset.step;onbRender();scrollTo(0,0);setTimeout(()=>{const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');toast('Pick one to continue.')}else bad.reportValidity()},60);return}
+  $('#f').dispatchEvent(new Event('submit',{cancelable:true}));return}ONB++;onbRender();scrollTo(0,0)});
 function syncIbl(){const ib=$('#st').value==='ib',tw0=PROTO[$('#st').value];if(tw0)$('#tw').min=tw0.itp.start;$('#iblf').hidden=!ib||$('#ps').value!=='p';$('#grf').hidden=ib;$('#gr').required=!ib}$('#st').addEventListener('change',syncIbl);$('#ps').addEventListener('change',syncIbl);// 5 vs 6-month only changes pitchers' programs (Anthony, Dec 11)
 $('#f').addEventListener('submit',e=>{e.preventDefault();S.profile={nm:$('#nm').value.trim(),sd:$('#sd').value,st:$('#st').value,tw:+$('#tw').value||0,ibl:$('#st').value==='ib'?$('#ibl').value:'',gr:$('#st').value==='ib'?'none':$('#gr').value,ps:$('#ps').value,side:$('#side').value||(S.profile||{}).side||''};save();ONB=0;location.hash='today';tourSoon()});
 
@@ -3612,9 +3615,7 @@ function osRatioNow(){const P=osPlan(),wi=osWeekIdx(today());if(!P||wi<2||wi>=P.
  const hist=S.os.hist||[];const T=hist.concat(P.weeks.slice(0,wi).map((w,i)=>w.key==='gap'?null:osWeekLogged(i)).filter(x=>x!=null));const prev=T.slice(-4);const avg=prev.reduce((a,b)=>a+b,0)/prev.length;
  const cur=osWeekLogged(wi);return avg>0?{r:cur/avg,cur,avg,plan:P.weeks[wi].n}:null}
 // ---- intake ----
-function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
- const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
- let prev='';const t=today();
+function osPrev(c){let prev='';const t=today();
  if(c.game&&c.off!==''){const r=OS.build(osCfgNum(c),t);
   if(!r.ok)prev=`<div class="alert red"><b>That's less than 4 weeks away.</b> We can't build a safe ramp-up that fast. For the full ${r.full}-week program, use ${osLong(r.suggest)}.<div class="btnrow"><button type="button" class="pri" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div></div>`;
   else{const end=`${r.n}-week plan, ${osShort(r.start)} to ${osShort(OS.add(c.game,-1))}`;
@@ -3622,6 +3623,10 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
     (r.warn?`You've been off ${c.off} weeks, and a ramp-up usually takes about as long as the time off (up to ${r.full} weeks). This plan is squeezed into ${r.n}. For the full ramp-up, move your date to ${osLong(r.suggest)}.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div>`
     :r.short?(c.role==='p'&&r.n<5?`A 4-week plan is a last resort: only use it if you have no other choice. Your arm gets a lot less time to build up.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)} instead</button></div>`:`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`)
     :r.avail>r.full?`The full ${r.full}-week program. It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:`The full ${r.full}-week program.`)+`</div>`}}
+ return prev}
+function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
+ const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
+ const t=today();
  return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>
  <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
  ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
@@ -3630,9 +3635,9 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
  <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
  <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone starts at the beginning of the program, so this doesn't change your plan.</span></div>
- <div class="field"><label>Have you had elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, we'll ask you to check your elbow motion before and after you throw.</span></div>
- ${prev}
- <button type="button" class="pri wide" id="osbuild"${c.game&&c.off!==''&&c.elbow?'':' disabled'}>${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
+ <div class="field" id="oselbow"><label>Have you had elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, we'll ask you to check your elbow motion before and after you throw.</span></div>
+ <div id="osprev">${osPrev(c)}</div>
+ <button type="button" class="pri wide" id="osbuild">${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
  <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
 function osCfgNum(c){return{role:c.role,type:c.type,target:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
@@ -3714,7 +3719,9 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const w
 document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
  if(d.osset){OSED[d.osset]=d.v;if(d.osset==='type')OSED.target=d.v==='rp'?40:65;return renderOffseason()}
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
- if(b.id==='osbuild'){const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok)return;o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){location.hash='today';return}return renderOffseason()}
+ if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
+  if(miss){const f=$('#'+miss[0]),fd=f&&f.closest('.field');if(fd){fd.classList.add('need');fd.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return}
+  const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){location.hash='today';return}return renderOffseason()}
  if(d.oscancel){OSED=null;return renderOffseason()}
  if(d.osedit){OSED=Object.assign(osCfgDefault(),o.cfg);o.notice=null;save();scrollTo(0,0);return renderOffseason()}
  if(d.osok){o.notice=null;save();return renderOffseason()}
@@ -3735,9 +3742,12 @@ document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#
   openModal(d.osday?osLong(d.osday):`Week ${wi+1}: ${w.name}`,list||'<p>Rest day.</p>');return}
 });
 document.addEventListener('click',e=>{if(e.target.id!=='osxsave')return;const t=today(),o=osS(),n=+($('#osxn').value||0);const L=o.log[t]||(o.log[t]={});L.x=n;save();closeModal();renderOffseason()});
-document.addEventListener('input',e=>{if(!OSED||!e.target.closest('#v-offseason'))return;const id=e.target.id;
- if(id==='ostg')OSED.target=e.target.value;else if(id==='osgame')OSED.game=e.target.value;else if(id==='osoff')OSED.off=e.target.value;else if(id==='osdist')OSED.dist=e.target.value;else return;
- if(id!=='ostg'&&id!=='osdist'){const a=document.activeElement&&document.activeElement.id;renderOffseason();const el=a&&document.getElementById(a);if(el&&el.focus){el.focus();if(el.type==='number'){const v=el.value;el.value='';el.value=v}}}});
+// Typing only refreshes the preview, so the iPhone keyboard and date picker stay open.
+// 'change' too: iOS can commit a date without an 'input' event, which left Build my plan stuck (Dec 19).
+const OSF={ostg:'target',osgame:'game',osoff:'off',osdist:'dist'};
+function osRead(){if(!OSED)return;for(const id in OSF){const el=document.getElementById(id);if(el)OSED[OSF[id]]=el.value}}
+function osField(e){if(!OSED||!OSF[e.target.id]||!e.target.closest('#v-offseason'))return;osRead();const pv=$('#osprev');if(pv)pv.innerHTML=osPrev(OSED);const f=e.target.closest('.field');if(f)f.classList.remove('need')}
+document.addEventListener('input',osField);document.addEventListener('change',osField);
 // soreness 48 h or ROM loss: repeat the step once; a second time means see a doctor or PT
 function osFlag(why){const o=S.os;if(o.flagD&&OS.diff(o.flagD,today())>=7)o.flags=0;// resets after a clean week (Anthony 2026-12-18)
  o.flagD=today();o.flags=(o.flags||0)+1;if(o.flags>=2){o.stop={d:today(),why:why+' This has happened twice.'};o.flagD=today();return}
