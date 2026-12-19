@@ -846,7 +846,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 
 /* joining a throwing program midway */
 .mid .midopts{display:grid;gap:var(--s3);margin-top:var(--s3)}
-.mid .midopt{display:grid;gap:2px;text-align:left;padding:var(--s4);border-radius:var(--r-lg,14px);background:var(--surface-2);color:var(--ink);cursor:pointer;box-shadow:none;border:1px solid transparent}
+.mid .midopt{display:grid;gap:2px;width:100%;min-height:76px;align-content:center;justify-content:stretch;justify-items:start;text-align:left;padding:var(--s4);border-radius:var(--r-lg,14px);background:var(--surface-2);color:var(--ink);cursor:pointer;box-shadow:none;border:1px solid transparent}
 .mid .midopt b{font:600 16px/1.3 var(--font)}.mid .midopt span{font:400 14px/1.4 var(--font);color:var(--ink-2)}
 .mid .midlist{display:grid;gap:var(--s2);margin:var(--s3) 0 var(--s4)}
 .mid .midrow{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);text-align:left;padding:var(--s3) var(--s4);border-radius:var(--r-md,10px);background:var(--surface-2);color:var(--ink);box-shadow:none;border:1px solid transparent}
@@ -3842,7 +3842,7 @@ function midDraw(){const m=MID,role=midRole(),pit=role==='p';let h='';
   h=`<p class="small">Tell us where you are and your plan picks up from the next step.</p>
   <div class="midopts"><button type="button" class="midopt" data-midkind="ours"><b>${m.side==='tj'?'This same program':'This same Champion program'}</b><span>On paper from your PT or coach</span></button>
   <button type="button" class="midopt" data-midkind="other"><b>A different program</b><span>From another clinic, a coach or your school</span></button>
-  <label class="midopt" for="midfile"><b>Add a photo or file of your program</b><span>Take a photo, or pick a picture or PDF. We'll read it for you.</span></label>
+  <label class="midopt" for="midfile"><b>Add a photo or file of your program</b><span>Snap a photo or pick a file. We'll read it.</span></label>
   <input type="file" id="midfile" accept="image/*,application/pdf" hidden></div>`}
  else if(m.step==='ours'){
   if(m.side==='hy'){const seq=OS.seq(m.cfg);
