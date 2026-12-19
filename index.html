@@ -858,6 +858,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .mid .midres{padding:var(--s4);margin-bottom:var(--s3)}.mid .midbig{font:700 24px/1.2 var(--font-display);color:var(--ink)}
 .mid .midai{padding:var(--s4);margin-bottom:var(--s4)}.mid .midai ul{margin:var(--s2) 0 0;padding-left:1.2em}
 .mid .seg.c4,.mid .seg.c2,.mid .seg.c1{display:grid;gap:var(--s2)}.mid .seg.c4{grid-template-columns:repeat(4,1fr)}.mid .seg.c2{grid-template-columns:repeat(2,1fr)}.mid .seg.c1{grid-template-columns:1fr}.mid .seg.c4 .chip{padding:var(--s2)}
+.mid .midcmp{width:100%;font-size:14px;margin-top:var(--s2)}.mid .midcmp th,.mid .midcmp td{text-align:right;padding:6px 4px}.mid .midcmp td{font-weight:400;white-space:nowrap}.mid .midcmp th:first-child,.mid .midcmp td:first-child{text-align:left;white-space:normal;width:52%}
 .mid .alert.small{font-size:14px;margin:var(--s2) 0}
 .mid .midspin{width:36px;height:36px;margin:var(--s5) auto;border-radius:50%;border:3px solid var(--surface-2);border-top-color:var(--link);animation:midspin .8s linear infinite}
 @keyframes midspin{to{transform:rotate(360deg)}}
@@ -3823,7 +3824,7 @@ function isHealthy(){return S.path==='healthy'&&!S.profile}
 // seed the workload ratio (over 1.3 gets trimmed as usual; a lighter first week is kept, with a note).
 // TJ: no throwing before the protocol's earliest start; placed where they are, but never on a mound before the mound phase.
 // A photo or file of their old program can be read by Claude (Supabase function parse-program), which fills in the answers
-// and says why our program is the better fit; the player checks the answers before anything changes.
+// and copies the program week by week; the app compares its workload with ours. The player checks the answers before anything changes.
 let MID=null;
 const MIDDOWN=[[1,'Today or yesterday'],[4,'2-6 days ago'],[10,'1-2 weeks ago'],[21,'2-4 weeks ago'],[35,'More than 4 weeks ago']];
 const MIDFAR=[[30,'Under 45 ft'],[45,'45 ft'],[60,'60 ft'],[75,'75 ft'],[90,'90 ft'],[105,'105 ft'],[120,'120 ft or more']];
@@ -3851,7 +3852,7 @@ function midDraw(){const m=MID,role=midRole(),pit=role==='p';let h='';
    h=`<p class="small">Open the week you're on and tap the last session you finished.</p><div class="midlist">${G.map(g=>{const on=g.s.some(([,i])=>String(i)===String(m.pick));return `<details class="midwk"${on?' open':''}><summary><b>${esc(g.ph)}</b><span>${esc(g.wk||'')}${G.some(x=>x.k!==g.k)?' · '+esc(PN[g.k].replace(/,.*$/,'')):''}</span></summary><div class="midsteps">${g.s.map(([f,i])=>`<button type="button" class="chip" data-midpick="${i}" aria-pressed="${String(m.pick)===String(i)}">${esc(f.l)}${thTop(f.it)?' · '+esc(thTop(f.it)):''}</button>`).join('')}</div></details>`}).join('')}</div>`}
   h+=midCommon()+`<button type="button" class="pri wide" data-midnext="1">See where I start</button>`}
  else if(m.step==='other'){
-  h=(m.ai?`<div class="hgl midai"><p class="eyebrow">What we read from your program</p><p class="small">${esc(m.ai.summary||'')}</p>${m.ai.why&&m.ai.why.length?`<p class="eyebrow" style="margin-top:var(--s3)">Why switch to our program</p><ul class="small">${m.ai.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="small muted" style="margin:var(--s2) 0 0">Check the answers below and fix anything that's off.</p></div>`:'')+
+  h=(m.ai?`<div class="hgl midai"><p class="eyebrow">What we read from your program</p><p class="small">${esc(m.ai.summary||'')}</p>${midCompare(m.ai.prog)}<p class="small muted" style="margin:var(--s2) 0 0">Check the answers below and fix anything that's off.</p></div>`:'')+
   `<div class="field" id="mid_far"><label>Farthest you've thrown in the last week</label><div class="seg c4">${MIDFAR.map(([v,l])=>midChip('far',v,l)).join('')}</div></div>`+
   (pit?`<div class="field" id="mid_mound"><label>Have you thrown off a mound yet?</label><div class="seg">${midChip('mound','y','Yes')}${midChip('mound','n','No')}</div></div>${m.mound==='y'?`<div class="field" id="mid_pen"><label for="midpen">Pitches in your last bullpen</label><input type="number" id="midpen" min="1" max="120" inputmode="numeric" value="${esc(m.pen||'')}"></div>`:''}`
    :m.side==='hy'?`<div class="field" id="mid_pos"><label>Are you making throws from your position yet (fielding drills)?</label><div class="seg">${midChip('pos','y','Yes')}${midChip('pos','n','No')}</div></div>`:'')+
@@ -3922,6 +3923,35 @@ function midTj(){const m=MID,F=midTF(),t=today(),notes=[],down=+m.down,wk=Math.f
  if(pen&&bp>=0&&idx>=bp&&wk<pen.w[0]){idx=Math.max(0,bp-1);notes.push(`Your mound work starts ${wkS(pen.w[0])} after surgery on your plan (${fmtD(addD(S.profile.sd,7*pen.w[0]))}). Until then you stay on flat ground. Check with your surgeon or PT before you get on a mound.`)}
  if(wk<itStart())notes.push(`Your plan has throwing from ${wkS(itStart())} after surgery. Since you've already started, we'll open your throwing program now.`);
  const f=F[idx];return{title:`${f.ph}${f.wk?' · '+f.wk:''}`,sub:`${f.l}${thTop(f.it)?' · '+thTop(f.it):''} · session ${idx+1} of ${F.length}`,why,notes,idx,canEarlier:idx>0}}
+// ---- their program vs ours, in numbers (Anthony, Dec 19: workload facts, not opinions) ----
+// A week = every throwing day: throws + bullpen pitches. Hard day = a bullpen, or 40+ throws. Same rules for both programs.
+function midWeeksFromDays(W){return W.map(w=>{const ds=(w.days||[]).filter(d=>(+d.throws||0)+(+d.pitches||0)>0),hard=ds.filter(d=>+d.pitches>0||+d.throws>=40).map(d=>+d.day).filter(x=>x>0).sort((a,b)=>a-b);
+ let b2b=0;for(let i=1;i<hard.length;i++)if(hard[i]-hard[i-1]===1)b2b++;return{n:ds.reduce((a,d)=>a+(+d.throws||0)+(+d.pitches||0),0),far:Math.max(0,...ds.map(d=>+d.far||0)),days:ds.length,b2b}})}
+function midStat(W){const T=W.map(w=>w.n),R=OS.ratios(T);let mx=0,mxW=-1,over=0,cnt=0;R.forEach((r,i)=>{if(r==null||!isFinite(r))return;cnt++;if(r>1.3)over++;if(r>mx){mx=r;mxW=i}});
+ let fj=0,fjW=-1,top=0;W.forEach((w,i)=>{if(w.far>top){if(i>0&&w.far-top>fj){fj=w.far-top;fjW=i}top=w.far}});
+ return{weeks:W.length,mx,mxW,over,cnt,fj,fjW,b2b:W.reduce((a,w)=>a+w.b2b,0),total:T.reduce((a,b)=>a+b,0)}}
+function midOurs(){if(MID.side==='hy'){const c=Object.assign({},MID.cfg),full=c.role!=='p'?OS.FULL.q:OS.FULL.p;c.game=OS.add(today(),7*full+7);const R=OS.build(c,today());if(!R.ok)return null;
+  return midStat(midWeeksFromDays(R.weeks.map(w=>({days:w.days.filter(d=>d.k!=='catch').map(d=>{const p=d.pen?d.pen.reduce((a,b)=>a+b,0):0;return{day:d.o+1,throws:OS.dayN(d)-p,pitches:p,far:Math.max(0,...d.rows.map(r=>typeof r[0]==='number'?r[0]:0))}})}))))}
+ const F=midTF(),W=[];let blk=null;F.forEach(f=>{const s=slotOf(f),pit=f.it.map(([a])=>/(\d+)-pitch/.exec(a)).find(Boolean),d={throws:thCount(f.it),pitches:pit?+pit[1]:0,far:midTop(f)};
+  if(s>=0){if(!blk||blk.k!==f.k||blk.wi!==f.wi){blk={k:f.k,wi:f.wi,days:[]};W.push(blk)}d.day=s+1;blk.days.push(d)}
+  else{const L=W[W.length-1];if(!L||L.slot||L.days.length>=3){W.push({days:[]})}const w=W[W.length-1];d.day=[1,3,5][w.days.length];w.days.push(d)}
+  if(s>=0)blk.slot=1});
+ return midStat(midWeeksFromDays(W))}
+// TJ side shows their numbers only for now: by a 3-sessions-a-week count, the TJ3 long toss itself has weeks at 1.67, 1.5 and 1.37
+// (asked Anthony 12-19 whether to show "ours" there too).
+function midCompare(prog){const W=midWeeksFromDays(prog||[]);if(W.length<3||!W.some(w=>w.n>0))return '';const a=midStat(W),hy=MID.side==='hy',b=hy?midOurs():null;if(hy&&!b)return '';
+ const x=v=>v.toFixed(1).replace(/\.0$/,'')+'×';
+ const rows=[[`Biggest jump in a week`,a.cnt?`${x(a.mx)}, wk ${a.mxW+1}`:'–',b?(b.cnt?x(b.mx):'–'):null],
+  ['Weeks over 1.3× your recent average',`${a.over} of ${a.cnt}`,b?`${b.over} of ${b.cnt}`:null],
+  ['Biggest distance jump in a week',a.fj?`+${a.fj} ft, wk ${a.fjW+1}`:'–',b?(b.fj?`+${b.fj} ft`:'–'):null],
+  ['Hard throwing days back to back',String(a.b2b),b?String(b.b2b):null]];
+ const say=[];
+ if(a.cnt&&a.mx>1.3&&(!b||a.mx>b.mx))say.push(`Week ${a.mxW+1} of your program is ${x(a.mx)} the average of the weeks before it. Sports science links weekly jumps over 1.3× (the 0.8 to 1.3 "sweet spot") with more injuries.`+(b?(b.mx<=1.3?' Every week of ours stays at 1.3× or under.':` Our biggest jump is ${x(b.mx)}.`):''));
+ if(a.over>1&&(!b||a.over>b.over))say.push(`${a.over} of your program's weeks go over 1.3×.`+(b?(b.over?` Ours has ${b.over}.`:' Ours has none.'):''));
+ if(a.fj>=30&&(!b||a.fj>b.fj))say.push(`Your program adds ${a.fj} ft to your longest throw in one week.`+(b?` Ours adds at most ${b.fj} ft a week.`:''));
+ if(a.b2b>0&&(!b||a.b2b>b.b2b))say.push(`Your program has ${a.b2b} pair${a.b2b===1?'':'s'} of hard throwing days back to back.`+(b?` Ours has ${b.b2b||'none'}.`:''));
+ if(!say.length)say.push('Your program stays inside the 0.8 to 1.3 range.'+(b?' Ours does too, and it also adjusts to what you actually throw each week.':''));
+ return `<p class="eyebrow" style="margin-top:var(--s3)">${b?'Your program vs ours':'Your program in numbers'}</p><table class="it midcmp"><tr><th></th><th>Yours</th>${b?'<th>Ours</th>':''}</tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>${b?`<td>${esc(r[2])}</td>`:''}</tr>`).join('')}</table><ul class="small">${say.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="small muted" style="margin:var(--s2) 0 0">Workload = throws plus bullpen pitches each week, compared with the average of the 4 weeks before. Hard day = a bullpen or 40+ throws.</p>`}
 function midCalc(){MID.res=MID.side==='hy'?midHy():midTj();MID.step='result';midDraw()}
 function midGo(){const m=MID,R=m.res,t=today();
  if(m.side==='hy'){const o=osS();o.cfg=m.cfg;o.plan={start:R.R.start,weeks:R.R.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;o.seed=R.seed;o.mid={d:t,k:m.kind};OSED=null;save();closeModal();MID=null;toast('Your plan is ready');if(isHealthy()){goView('today');return}renderOffseason();return}
@@ -3939,7 +3969,7 @@ async function midFile(file){const cfg=window.TJ_SUPABASE||{};if(!cfg.url){toast
   const role=MID.side==='hy'?MID.cfg.role:(S.profile&&S.profile.ps)||'p',ours=MID.side==='hy'?`Champion PT offseason throwing plan for a ${OSROLE[role]||'player'}, built back from their game-ready date`:`Champion PT post-op throwing program: ${progKeys().map(k=>PN[k]).join(', then ')}, ${Math.floor(daysPost()/7)} weeks after Tommy John surgery`;
   const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/parse-program',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,Authorization:'Bearer '+tok},body:JSON.stringify({data,mime,role,ours,today:today()})});
   const j=await r.json();if(!r.ok||!j||!j.ok)throw new Error((j&&j.error)||'read');
-  if(!MID)return;Object.assign(MID,{kind:'other',ai:{summary:j.summary,why:j.why||[]}});
+  if(!MID)return;Object.assign(MID,{kind:'other',ai:{summary:j.summary,prog:j.program||[]}});
   if(j.far)MID.far=MIDFAR.reduce((a,x)=>x[0]<=j.far?x[0]:a,30);if(j.mound!=null)MID.mound=j.mound?'y':'n';if(j.pen)MID.pen=j.pen;if(j.per)MID.per=j.per;if(j.days)MID.days=Math.max(2,Math.min(5,j.days));if(j.weeks!=null)MID.weeks=j.weeks;if(j.pos!=null)MID.pos=j.pos?'y':'n';
   MID.step='other';midDraw()}
  catch(e){if(!MID)return;MID.kind='other';MID.step='other';midDraw();toast(e&&e.message==='type'?'Use a photo or a PDF.':"We couldn't read that one. Answer the questions instead.")}}
