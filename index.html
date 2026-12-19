@@ -3949,19 +3949,22 @@ function midOurs(){if(MID.side==='hy'){const c=Object.assign({},MID.cfg),full=c.
 // Anthony 12-19: less wording, show it. Stat tiles + a chart of each week's workload against the 0.8-1.3 range.
 // Colors: categorical slots 1-2 (dark), validated on the sheet surface: ours blue, yours orange.
 const MIDC={y:'#e76624',o:'#338ced'};
-function midChart(a,b){const N=Math.max(a.R.length,b?b.R.length:0),W=320,H=150,L=30,Rr=8,T=10,B=22,top=Math.max(2,Math.ceil(Math.max(a.mx,b?b.mx:0)*2)/2);
- const X=i=>L+(N<2?0:i*(W-L-Rr)/(N-1)),Y=v=>T+(1-v/top)*(H-T-B),pts=R=>R.map((v,i)=>v==null||!isFinite(v)?null:[X(i),Y(Math.min(v,top)),v,i]).filter(Boolean);
- const line=(R,c,lab)=>{const P=pts(R);if(!P.length)return '';const e=P[P.length-1];return `<path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
-  P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${p[2]>1.3?5:3.5}" fill="${p[2]>1.3?'var(--surface-2)':c}" stroke="${c}" stroke-width="2"><title>${lab}, week ${p[3]+1}: ${p[2].toFixed(2)}×</title></circle>`).join('')};
+// Workload ratio chart (each week vs the 4 weeks before), shared by the upload comparison and the healthy Progress tab.
+// series: [{R:[ratio|null], c:color, l:label}], xl: x labels. Points over 1.3 are hollow.
+function wlChart(series,xl){const N=xl.length,W=320,H=150,L=30,Rr=8,T=10,B=22,mx=Math.max(0,...series.flatMap(x=>x.R.filter(v=>v!=null&&isFinite(v)))),top=Math.max(2,Math.ceil(mx*2)/2);
+ const X=i=>L+(N<2?(W-L-Rr)/2:i*(W-L-Rr)/(N-1)),Y=v=>T+(1-v/top)*(H-T-B),pts=R=>R.map((v,i)=>v==null||!isFinite(v)?null:[X(i),Y(Math.min(v,top)),v,i]).filter(Boolean);
+ const line=(R,c,lab)=>{const P=pts(R);if(!P.length)return '';return `<path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+  P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${p[2]>1.3?5:3.5}" fill="${p[2]>1.3?'var(--surface-2)':c}" stroke="${c}" stroke-width="2"><title>${lab}, ${xl[p[3]]}: ${p[2].toFixed(2)}×</title></circle>`).join('')};
  const ticks=[0,.8,1.3,top].filter((v,i,A)=>A.indexOf(v)===i);
- return `<svg class="midsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly workload compared with the 4 weeks before. Yours peaks at ${a.mx.toFixed(1)} times${b?`, ours at ${b.mx.toFixed(1)}`:''}. Target range 0.8 to 1.3. Weeks above 1.3 are linked to higher injury risk.">
+ return `<svg class="midsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly workload compared with the 4 weeks before. ${series.map(x=>{const v=x.R.filter(r=>r!=null);return v.length?`${x.l} peaks at ${Math.max(...v).toFixed(1)} times`:''}).filter(Boolean).join(', ')}. Target range 0.8 to 1.3. Weeks above 1.3 are linked to higher injury risk.">
   <rect x="${L}" y="${Y(1.3)}" width="${W-L-Rr}" height="${Y(.8)-Y(1.3)}" fill="rgba(255,255,255,.07)"/>
   <line x1="${L}" x2="${W-Rr}" y1="${Y(1.3)}" y2="${Y(1.3)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>
   <text x="${L+5}" y="${Y(.8)-5}" class="midax">target 0.8–1.3×</text>
   ${ticks.map(v=>`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" class="midax">${v}×</text>`).join('')}
   <line x1="${L}" x2="${W-Rr}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.15)"/>
-  ${[...Array(N)].map((_,i)=>N<=12||i%2===0?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" class="midax">${i+1}</text>`:'').join('')}
-  ${b?line(b.R,MIDC.o,'Ours'):''}${line(a.R,MIDC.y,'Yours')}</svg>`}
+  ${xl.map((t,i)=>N<=12||i%2===0?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" class="midax">${t}</text>`:'').join('')}
+  ${series.map(x=>line(x.R,x.c,x.l)).join('')}</svg>`}
+function midChart(a,b){const N=Math.max(a.R.length,b?b.R.length:0);return wlChart([...(b?[{R:b.R,c:MIDC.o,l:'Ours'}]:[]),{R:a.R,c:MIDC.y,l:'Yours'}],[...Array(N)].map((_,i)=>String(i+1)))}
 function midCompare(prog){const Wk=midWeeksFromDays(prog||[]);if(Wk.length<3||!Wk.some(w=>w.n>0))return '';const a=midStat(Wk),hy=MID.side==='hy',b=hy?midOurs():null;if(hy&&!b)return '';
  const x=v=>v.toFixed(1).replace(/\.0$/,'')+'×',bad=(t,o)=>b?t>o:t>0;
  const tiles=[[a.cnt?x(a.mx):'–','Biggest jump',b?x(b.mx):null,a.mx>1.3],[String(a.over),'Weeks over 1.3×',b?String(b.over):null,a.over>0],[String(a.b2b),'Back-to-back days',b?String(b.b2b):null,a.b2b>0]];
@@ -4164,6 +4167,12 @@ function hySec(k,open){const L=hySecList(k),dn=hySecDone(k),name={bw:'Band warm-
  const body=k==='ac'?hyAcList():`<ul class="hacl">${L.map(row).join('')}</ul>`;
  return `<div class="hysec"><div class="blkhr"><span class="hysn"><b>${name}</b><span class="small muted">${L.length} exercises</span></span>${blkBtn(dn,`data-hyblk="${k}"`)}</div><details${open?' open':''}><summary class="small">See the exercises</summary>${body}</details></div>`}
 // Progress for healthy players (Anthony, Dec 18): arm health and arm care over time, how the arm felt, elbow motion if they had surgery. No throw counts, no badges.
+// Workload card (Anthony 12-19): each week's throws vs the 4 weeks before, yours against the plan, all year (in season too).
+function hyWorkloadCard(t,wi,N){const o=S.os,P=o.plan,K=[];for(let k=Math.max(0,wi-11);k<=wi;k++)K.push(k);
+ const at=K.map(k=>{const e=OS.add(P.start,k*7+6);return osAcwr(e<t?e:t)}),R=at.map(w=>w?w.r:null),Rp=at.map(w=>w&&w.plan!=null?w.plan:null),xl=K.map(k=>k<N?'W'+(k+1):'S'+(k-N+1));
+ const cur=at[at.length-1],x=v=>v.toFixed(1)+'×';
+ const head=!cur?'Shows after 2 weeks of throwing':cur.r>1.3?`${x(cur.r)} your usual week. Jumps above 1.3× can increase injury risk.`:cur.r<.8?`${x(cur.r)} your usual week. Lighter than usual.`:`${x(cur.r)} your usual week`;
+ return `<div class="hgl mid" style="padding:18px;margin-bottom:var(--s4)"><p class="eyebrow">Workload this week</p><h3 style="margin-top:0">${esc(head)}</h3>${R.some(v=>v!=null)?`<div class="midchart"><div class="midlegend"><span><i style="background:${MIDC.y}"></i>You</span><span><i style="background:${MIDC.o}"></i>Your plan</span><span class="muted">by week</span></div>${wlChart([{R:Rp,c:MIDC.o,l:'Your plan'},{R,c:MIDC.y,l:'You'}],xl)}</div>`:''}<p class="small muted" style="margin:var(--s2) 0 0">Throws in the last 7 days vs your average week over the 4 weeks before. Aim for 0.8× to 1.3×.</p></div>`}
 function renderHProgress(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),N=P.weeks.length;
  const ends=[];for(let k=Math.min(Math.max(wi,0),N+52);k>=0&&ends.length<8;k--){const e=OS.add(P.start,k*7+6);ends.unshift({k,d:e<t?e:t})}
  const started=wi>=0;
@@ -4175,6 +4184,7 @@ function renderHProgress(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,
  if(!started){$('#hgbody').innerHTML=h+`<div class="hgl" style="padding:18px"><h3 style="margin-top:0">Nothing here yet</h3><p class="small muted" style="margin:0">Your progress shows up once your plan starts on ${osLong(P.start)}.</p></div>`;return}
  const now=hyScore(),stk=hyStreak();
  h+=`<div class="hgl" style="padding:18px;margin-bottom:var(--s4)"><div class="hyacs" style="margin:0">${FLAME}<span><b>${stk.n}-day streak</b> · best ${stk.best}</span></div><p class="small muted" style="margin:var(--s2) 0 0">Days in a row you open the app, do arm care or throw. Throwing days count when you finish the session. One missed day a week is forgiven.</p></div>`;
+ h+=hyWorkloadCard(t,wi,N);
  h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Arm health</p><h3 style="margin-top:0">${now.w} week · ${now.n}</h3><p class="small muted" style="margin:0">Your score at the end of each week. Following the plan, arm care and how the arm feels.</p>${bars(sc,100,wk)}<button type="button" class="quiet" data-hyscore style="margin-top:var(--s3)">How it's scored</button></div>`;
  h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care</p><h3 style="margin-top:0">${acW[acW.length-1].n} this week</h3><p class="small muted" style="margin:0">Sessions each week. Aim for 2-3, after your hard throwing days.</p>${bars(acW,3,wk)}</div>`;
  // how the arm felt, last 28 days of throwing
