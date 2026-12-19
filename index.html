@@ -843,6 +843,24 @@ body.has-rest-bar .exnext{visibility:hidden}
 .blkhr{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);border-bottom:1px solid var(--line)}.blkhr .blkh{border-bottom:0;flex:1}.gwsh{align-items:center}.gwsh span{margin-left:auto}.hysec{margin-top:var(--s4)}.hysn{display:flex;flex-direction:column;padding:var(--s2) 0}.hysec details{margin-top:var(--s2)}.hysec summary{cursor:pointer;color:var(--mute)}
 .gwthr{display:flex;align-items:center;gap:var(--s3);padding:14px 16px;color:inherit;text-decoration:none}.gwthr .gwrt{flex:1;display:flex;flex-direction:column}.gwthr .gwrt span{font-size:13px;color:var(--mute)}
 .blkck{height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none}.blkck.on{background:rgba(52,199,123,.18);border-color:rgba(52,199,123,.4);color:#8ef0b5}.gwsh .blkck{margin-left:var(--s2);height:28px;padding:0 12px;font-size:12px}
+
+/* joining a throwing program midway */
+.mid .midopts{display:grid;gap:var(--s3);margin-top:var(--s3)}
+.mid .midopt{display:grid;gap:2px;text-align:left;padding:var(--s4);border-radius:var(--r-lg,14px);background:var(--surface-2);color:var(--ink);cursor:pointer;box-shadow:none;border:1px solid transparent}
+.mid .midopt b{font:600 16px/1.3 var(--font)}.mid .midopt span{font:400 14px/1.4 var(--font);color:var(--ink-2)}
+.mid .midlist{display:grid;gap:var(--s2);margin:var(--s3) 0 var(--s4)}
+.mid .midrow{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);text-align:left;padding:var(--s3) var(--s4);border-radius:var(--r-md,10px);background:var(--surface-2);color:var(--ink);box-shadow:none;border:1px solid transparent}
+.mid .midrow span{color:var(--ink-2);font-size:14px}
+.mid .midrow[aria-pressed="true"]{background:var(--selected);border-color:var(--link)}.mid .midopt:focus-visible{border-color:var(--link)}
+.mid .midwk{background:var(--surface-2);border-radius:var(--r-md,10px);padding:var(--s3) var(--s4)}
+.mid .midwk summary{display:flex;justify-content:space-between;gap:var(--s3);cursor:pointer;list-style:none}.mid .midwk summary span{color:var(--ink-2);font-size:14px}
+.mid .midsteps{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}.mid .midsteps .chip{font-size:14px;min-height:36px}
+.mid .midres{padding:var(--s4);margin-bottom:var(--s3)}.mid .midbig{font:700 24px/1.2 var(--font-display);color:var(--ink)}
+.mid .midai{padding:var(--s4);margin-bottom:var(--s4)}.mid .midai ul{margin:var(--s2) 0 0;padding-left:1.2em}
+.mid .seg.c4,.mid .seg.c2,.mid .seg.c1{display:grid;gap:var(--s2)}.mid .seg.c4{grid-template-columns:repeat(4,1fr)}.mid .seg.c2{grid-template-columns:repeat(2,1fr)}.mid .seg.c1{grid-template-columns:1fr}.mid .seg.c4 .chip{padding:var(--s2)}
+.mid .alert.small{font-size:14px;margin:var(--s2) 0}
+.mid .midspin{width:36px;height:36px;margin:var(--s5) auto;border-radius:50%;border:3px solid var(--surface-2);border-top-color:var(--link);animation:midspin .8s linear infinite}
+@keyframes midspin{to{transform:rotate(360deg)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -985,7 +1003,7 @@ body.has-rest-bar .exnext{visibility:hidden}
         </div>
         <div id="soreadv"></div>
         <p class="small muted" style="margin:var(--s3) 0 0">Warm-up only = sore in warm-up, gone by 15 throws. During = soreness came back during the session. Next day = sore more than 1 hour after. Sharp pain = sharp pain, numbness or a pop. Ice about 15 minutes after. Soreness rules from the University of Florida interval throwing program.</p>
-        <p style="margin:var(--s2) 0 0"><button type="button" class="quiet" id="thback">Go back one session</button></p>
+        <p style="margin:var(--s2) 0 0" class="btnrow"><button type="button" class="quiet" id="thback">Go back one session</button><button type="button" class="quiet" data-midtj="1">Already throwing somewhere else?</button></p>
       </div>
       <div class="hgl" id="thweek" style="margin-top:var(--s4);padding:var(--s4)"></div>
       <details class="hgl thallf"><summary><span id="thallsum">Your whole program</span><span class="chev" aria-hidden="true">›</span></summary><p class="small muted" id="thprog2"></p><div id="thall"></div></details>
@@ -2002,7 +2020,7 @@ const progWeeks=k=>Math.max(...((PROG[k].weeks.map(w=>w.wk).join(' ').match(/\d+
 const posP=()=>['c','if','of','pos','sb'].includes((S.profile||{}).ps);
 const PLY=['plyo'],THR=['warm','itp','main','mound'];
 function plyoStart(){return itStart()-4}
-const stageAt=c=>c<plyoStart()?'early':c<itStart()?'plyo':'throw';function stage(){return stageAt(Math.floor(daysPost()/7))}
+const stageAt=c=>c<plyoStart()?'early':c<itStart()&&!(S.thMid&&c>=PROTO[PK].itp.start)?'plyo':'throw';/* S.thMid: joined the throwing program midway (Anthony, Dec 19) */function stage(){return stageAt(Math.floor(daysPost()/7))}
 const PNM=n=>n==='Throwing program'?(posP()?'Throwing and hitting':'Long toss'):n==='Return to play'?(progKeys().some(k=>k.endsWith('_bp'))?'Bullpens':'Return to games'):n;
 let RIBK=null;
 function tlSegs(home){const ph=!home&&RIBK&&RIBK!==PK?buildPH(RIBK,0):PH;return ph.map(p=>({k:p.k,n:p.n,s:p.s,w:p.w,c:p.c}))}
@@ -2244,7 +2262,7 @@ function renderThrow(){const w=weekOf(daysPost()),it=PROTO[PK].itp,early=w-1<itS
   $('#v-throwing').classList.add('gold');
   $('#thgate').innerHTML=`<div class="thcd"><div class="thring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="#e8b931" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 75 75)"/></svg><div class="in"><div class="u">${left===1?'WEEK':'WEEKS'}</div><div class="n">${left}</div></div></div><div class="thcdt">Until you throw</div><p>${wkS(st)} after surgery on your plan, once your surgeon clears you. Throwing too early can hurt the repair.</p></div>
   ${f0?`<div class="hsrow"><span>Your first session</span><span>Day 1 of throwing</span></div><div class="hgl thfirst thlocked" aria-label="Locked until day 1 of throwing"><div class="thblur" aria-hidden="true"><div class="thbig">${esc(top0||f0.l)}</div><p class="small muted" style="margin:var(--s1) 0 0">${esc(PN[f0.k])} · ${esc(f0.ph)}</p></div><div class="thlockov"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Unlocks on day 1 of throwing</span></div></div>`:''}
-  <div class="hgl thplans">${keys.map(k=>`<div><b>${esc(PN[k])}</b><span>${PROG[k].weeks.length} blocks</span></div>`).join('')}</div>`;return}
+  <div class="hgl thplans">${keys.map(k=>`<div><b>${esc(PN[k])}</b><span>${PROG[k].weeks.length} blocks</span></div>`).join('')}</div>${w-1>=it.start?`<p style="margin-top:var(--s4)"><button type="button" class="quiet wide" data-midtj="1">Already throwing with your PT or another program?</button></p>`:''}`;return}
  $('#thgate').innerHTML='';$('#v-throwing').classList.remove('gold');
  const top=thTop(cur.it);
  $('#thnow').innerHTML=(S.thhold?`<div class="alert red" style="margin-top:0"><h3>Check with your surgeon or PT first</h3><p>You reported sharp pain on ${esc(fmtD(S.thhold))}. Don't throw again until your surgeon or PT has checked your elbow.</p><button type="button" class="sec wide" data-thclear>They cleared me to throw</button></div>`:'')+thLadder(cur,ix);$('#thstart').hidden=!!S.thhold;{const P0=thPlan(1)[0],t=today(),rest=!S.thhold&&P0&&P0.d!==t,b=$('#thstart');b.className=rest?'sec wide':'pri wide';b.textContent=rest?'Throw today anyway':'Start throwing →';
@@ -3608,6 +3626,26 @@ OS.rebuild=function(cfg,oldKeys,m,from,hist){const pos=cfg.role!=='p',seq=pos?QS
   const w={key:'gap',name:'Easy catch',max:60,fixed:1,days,note:'Optional easy catch every other day until your plan picks back up. Not counted in your workload.'};w.n=weekN(w);weeks.unshift(w);start=ws}
  const needP=!pos&&!keys.some(isPen);
  return{ok:true,weeks,start,n:weeks.length,tight:cut||left<7||needP||(run.length>0&&n-1<Math.min(run.length,OS.MIN-1)),late}};
+// ----- joining midway (Anthony 2026-12-19): players already throwing start at whatever comes after the stage they're at -----
+OS.seq=cfg=>(cfg.role!=='p'?QSEQ:PSEQ).slice();
+OS.isPen=isPen;
+// The stage a player from another program has reached (-1 = not yet at 45 ft): farthest distance, or bullpen size once on a mound.
+OS.levelOf=function(cfg,a){const f=+a.far||0;
+ if(cfg.role!=='p'){if(a.pos==='y')return QSEQ.indexOf('q5');return f>=120?3:f>=90?2:f>=60?1:f>=45?0:-1}
+ if(a.mound==='y'&&+a.pen>0){const ps=penSizes(cfg.target,cfg.type,cfg.age);let lv=PSEQ.indexOf('pd');
+  ['P1','P2','P3','P4','P5','P6'].forEach(k=>{const d=penWeek(k,ps).days.find(x=>x.pen);if(d.pen.reduce((x,y)=>x+y,0)<=+a.pen)lv=PSEQ.indexOf(k)});return lv}
+ return f>=120?4:f>=90?3:f>=75?2:f>=60?1:f>=45?0:-1};
+// Plan from stage idx to the day before the game. hist = recent weekly throw totals (oldest first) so the 1.3 cap works from week 1.
+// More time than the stages need: optional easy catch every other day first, then the plan picks up (Anthony 2026-12-19).
+OS.place=function(cfg,idx,from,hist){const pos=cfg.role!=='p',seq=pos?QSEQ:PSEQ;idx=Math.max(0,Math.min(idx,seq.length-1));
+ const run=seq.slice(idx),avail=Math.floor(osDiff(from,cfg.game)/7);if(avail<1)return{ok:false,avail};
+ const keys=run.length>avail?(pos?fitQ(run,avail):fitP(run,avail)):run;
+ const weeks=weeksFor(keys,cfg,hist||[]);let start=osAdd(cfg.game,-7*weeks.length);const g=osDiff(from,start);
+ if(g>0){const nG=Math.ceil(g/7),ws=osAdd(start,-7*nG),o0=osDiff(ws,from),gw=[];
+  for(let k=0;k<nG;k++){const days=[];for(let o=0;o<7;o++){const i=k*7+o;if(i>=o0&&(i-o0)%2===0)days.push(CATCH(o))}
+   const w={key:'gap',name:'Easy catch',max:60,fixed:1,days,note:'Optional easy catch every other day until your plan picks up. Not counted in your workload.'};w.n=weekN(w);gw.push(w)}
+  weeks.unshift(...gw);start=ws}
+ return{ok:true,weeks,start,n:weeks.length,short:keys.length<run.length,gap:g>0?g:0,keys}};
 OS.stageName=k=>k==='sd'?'Return program':k==='gap'?'Easy catch':isPen(k)?penWeek(k,{p1:0,p2:0,p3:0,peak:0}).name:(PF[k]||QF[k]).name;
 }
 
@@ -3651,11 +3689,12 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <div class="field"><label>Do you also play a position?</label><div class="seg">${chip('two','y','Yes, two-way')}${chip('two','n','No')}</div><span class="small muted">Two-way players follow the pitching plan. Log the throws you make at your position as extra throws so they count in your workload.</span></div>
  <div class="field" id="osage"><label>Your age</label><div class="seg osrole" style="grid-template-columns:repeat(3,1fr)">${OSAGE.map(a=>chip('age',a[0],a[1])).join('')}</div><span class="small muted">${(()=>{const a=OSAGE.find(x=>x[0]===c.age),r=a&&a[c.type==='rp'?3:2];return r?`${c.type==='rp'?'Relievers':'Starters'} your age usually throw ${r[0]}-${r[1]} pitches in a game, so your plan gets you ready to throw up to ${r[1]}.${a[4]?` Pitch Smart's daily limit at your age is ${a[4]}.`:''}`:'Sets how many pitches your plan builds you up to for a game.'})()}</span></div></div>`:''}
  <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
- <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
- <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone starts at the beginning of the program, so this doesn't change your plan.</span></div>
+ <div class="field" id="osthr"><label>Are you on a throwing program right now?</label><div class="seg">${chip('thr','y','Yes, already throwing')}${chip('thr','n','No')}</div><span class="small muted">${c.thr==='y'?"Next we'll ask where you are, and your plan picks up from the next step.":"If you're partway through ours or someone else's, you can pick up from where you are."}</span></div>
+ ${c.thr==='y'?'':`<div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
+ <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone who isn't throwing yet starts at the beginning of the program, so this doesn't change your plan.</span></div>`}
  ${S.tjProfile?`<div class="field" id="oselbow"><label>Elbow measuring</label><span class="small muted">Stays on because you had Tommy John surgery. We'll ask you to check your elbow motion before and after you throw.</span></div>`:`<div class="field" id="oselbow"><label>Have you had Tommy John or other elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, the Measure tab stays on so you can check your elbow motion before and after you throw.</span></div>`}
- <div id="osprev">${osPrev(c)}</div>
- <button type="button" class="pri wide" id="osbuild">${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
+ <div id="osprev">${c.thr==='y'?'':osPrev(c)}</div>
+ <button type="button" class="pri wide" id="osbuild">${c.thr==='y'?'Next: where you are':S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
  <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
 function osCfgNum(c){const rg=c.role==='p'&&c.age&&osRange(c.age,c.type);return{role:c.role,type:c.type,age:c.role==='p'?c.age||'':'',target:rg?rg[1]:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
@@ -3683,7 +3722,7 @@ function renderOffseason(){const box=$('#osbody');const o=S.os;
  h+=osArmCare(t,cur);
  if(wi<P.weeks.length)h+=osWeekCard(Math.max(0,wi));
  h+=`<details class="hgl osall"><summary><b>Your whole plan</b> <span class="muted small">${P.weeks.length} week${P.weeks.length===1?'':'s'}</span><span class="chev" aria-hidden="true">›</span></summary>${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</details>`;
- h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
+ h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-midhy="1">Change where I am</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
  h+=`<p class="small muted" style="margin-top:var(--s4)">From Champion PT's offseason programs. Normal soreness is OK. Sharp pain, soreness that lasts more than 48 hours, or losing elbow motion are reasons to slow down. This is a guide, not medical advice.</p>`;
  box.innerHTML=h}
 function osToday(t,cur){const o=S.os,L=o.log[t],P=o.plan;
@@ -3739,9 +3778,9 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P)return;if(o.stop){o.pc
 document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
  if(d.osset){OSED[d.osset]=d.v;return renderOffseason()}
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
- if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:OSED.role==='p'&&!OSED.age?['osage','Pick your age.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
+ if(b.id==='osbuild'){osRead();const miss=!OSED.thr&&!(S.os&&S.os.plan)?['osthr','Answer: are you on a throwing program right now?']:!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''&&OSED.thr!=='y'?['osoff','Enter the weeks since you last threw.']:OSED.role==='p'&&!OSED.age?['osage','Pick your age.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
   if(miss){const f=$('#'+miss[0]),fd=f&&f.closest('.field');if(fd){fd.classList.add('need');fd.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return}
-  const c=osCfgNum(OSED);if(S.tjProfile)c.elbow='y';const r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
+  const c=osCfgNum(OSED);if(S.tjProfile)c.elbow='y';if(OSED.thr==='y'){if(OS.diff(t,c.game)<7){$('#osgame').closest('.field').classList.add('need');toast('Pick a game-ready date at least a week away.');return}c.off=0;return midOpen('hy',c)}const r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
  if(d.oscancel){OSED=null;return renderOffseason()}
  if(d.osedit){OSED=Object.assign(osCfgDefault(),o.cfg);o.notice=null;save();scrollTo(0,0);return renderOffseason()}
  if(d.osok){o.notice=null;save();return renderOffseason()}
@@ -3777,6 +3816,146 @@ function osFlag(why){const o=S.os;if(o.flagD&&OS.diff(o.flagD,today())>=7)o.flag
 // Picked on the first setup question. They have no surgery profile (S.profile stays null, so no TJ screen runs);
 // S.path==='healthy' routes them to their own Today (#hhome) and Program (#hprog), built on the offseason builder (S.os).
 function isHealthy(){return S.path==='healthy'&&!S.profile}
+// ---------- Joining a throwing program midway (Anthony, Dec 19) ----------
+// Players already throwing (our program on paper, or someone else's) start at whatever comes next after where they are.
+// Checks, in order: sharp pain stops; soreness over 2 days repeats their level; 1-2 weeks off repeats it, 2-4 weeks goes back one
+// more, over 4 weeks starts over (guess); never further along than the weeks they've been throwing; their recent weekly throws
+// seed the workload ratio (over 1.3 gets trimmed as usual; a lighter first week is kept, with a note).
+// TJ: no throwing before the protocol's earliest start; placed where they are, but never on a mound before the mound phase.
+// A photo or file of their old program can be read by Claude (Supabase function parse-program), which fills in the answers
+// and says why our program is the better fit; the player checks the answers before anything changes.
+let MID=null;
+const MIDDOWN=[[1,'Today or yesterday'],[4,'2-6 days ago'],[10,'1-2 weeks ago'],[21,'2-4 weeks ago'],[35,'More than 4 weeks ago']];
+const MIDFAR=[[30,'Under 45 ft'],[45,'45 ft'],[60,'60 ft'],[75,'75 ft'],[90,'90 ft'],[105,'105 ft'],[120,'120 ft or more']];
+const MIDPAIN=[['none','No'],['sore','Soreness that lasted more than 2 days'],['sharp','Sharp pain, numbness or a pop']];
+function midRole(){if(MID.side==='hy')return MID.cfg.role;const p=S.profile||{};return p.ps==='p'||!p.ps?'p':'pos'}
+function midOpen(side,cfg){MID={side,cfg,step:'kind',adj:0};midDraw()}
+function midChip(name,v,l){return `<button type="button" class="chip" data-midset="${name}" data-v="${v}" aria-pressed="${String(MID[name])===String(v)}">${esc(l)}</button>`}
+function midCommon(){return `<div class="field" id="mid_down"><label>When did you last throw?</label><div class="seg c2">${MIDDOWN.map(([v,l])=>midChip('down',v,l)).join('')}</div></div>
+ <div class="field" id="mid_pain"><label>In the last 2 weeks, any pain while throwing, or soreness that lasted more than 2 days?</label><div class="seg c1">${MIDPAIN.map(([v,l])=>midChip('pain',v,l)).join('')}</div></div>`}
+// TJ sessions in the order the app runs them
+function midTF(){return flatS(progKeys())}
+const midTop=f=>Math.max(0,...f.it.filter(([x,b])=>/^\d+(-\d+)?$/.test(b)&&parseInt(b)>0).map(([x])=>+((/(\d+)\s*ft/.exec(x)||[])[1]||0)));
+const midBp=f=>/_bp$/.test(f.k);
+function midDraw(){const m=MID,role=midRole(),pit=role==='p';let h='';
+ if(m.step==='kind'){
+  h=`<p class="small">Tell us where you are and your plan picks up from the next step.</p>
+  <div class="midopts"><button type="button" class="midopt" data-midkind="ours"><b>${m.side==='tj'?'This same program':'This same Champion program'}</b><span>On paper from your PT or coach</span></button>
+  <button type="button" class="midopt" data-midkind="other"><b>A different program</b><span>From another clinic, a coach or your school</span></button>
+  <label class="midopt" for="midfile"><b>Add a photo or file of your program</b><span>Take a photo, or pick a picture or PDF. We'll read it for you.</span></label>
+  <input type="file" id="midfile" accept="image/*,application/pdf" hidden></div>`}
+ else if(m.step==='ours'){
+  if(m.side==='hy'){const seq=OS.seq(m.cfg);
+   h=`<p class="small">Tap the last week you finished.</p><div class="midlist">${seq.map((k,i)=>`<button type="button" class="midrow" data-midpick="${i}" aria-pressed="${String(m.pick)===String(i)}"><b>Week ${i+1}</b><span>${esc(OS.stageName(k))}</span></button>`).join('')}</div>`}
+  else{const F=midTF(),G=[];F.forEach((f,i)=>{const g=G[G.length-1];if(g&&g.k===f.k&&g.wi===f.wi)g.s.push([f,i]);else G.push({k:f.k,wi:f.wi,ph:f.ph,wk:f.wk,s:[[f,i]]})});
+   h=`<p class="small">Open the week you're on and tap the last session you finished.</p><div class="midlist">${G.map(g=>{const on=g.s.some(([,i])=>String(i)===String(m.pick));return `<details class="midwk"${on?' open':''}><summary><b>${esc(g.ph)}</b><span>${esc(g.wk||'')}${G.some(x=>x.k!==g.k)?' · '+esc(PN[g.k].replace(/,.*$/,'')):''}</span></summary><div class="midsteps">${g.s.map(([f,i])=>`<button type="button" class="chip" data-midpick="${i}" aria-pressed="${String(m.pick)===String(i)}">${esc(f.l)}${thTop(f.it)?' · '+esc(thTop(f.it)):''}</button>`).join('')}</div></details>`}).join('')}</div>`}
+  h+=midCommon()+`<button type="button" class="pri wide" data-midnext="1">See where I start</button>`}
+ else if(m.step==='other'){
+  h=(m.ai?`<div class="hgl midai"><p class="eyebrow">What we read from your program</p><p class="small">${esc(m.ai.summary||'')}</p>${m.ai.why&&m.ai.why.length?`<p class="eyebrow" style="margin-top:var(--s3)">Why switch to our program</p><ul class="small">${m.ai.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="small muted" style="margin:var(--s2) 0 0">Check the answers below and fix anything that's off.</p></div>`:'')+
+  `<div class="field" id="mid_far"><label>Farthest you've thrown in the last week</label><div class="seg c4">${MIDFAR.map(([v,l])=>midChip('far',v,l)).join('')}</div></div>`+
+  (pit?`<div class="field" id="mid_mound"><label>Have you thrown off a mound yet?</label><div class="seg">${midChip('mound','y','Yes')}${midChip('mound','n','No')}</div></div>${m.mound==='y'?`<div class="field" id="mid_pen"><label for="midpen">Pitches in your last bullpen</label><input type="number" id="midpen" min="1" max="120" inputmode="numeric" value="${esc(m.pen||'')}"></div>`:''}`
+   :m.side==='hy'?`<div class="field" id="mid_pos"><label>Are you making throws from your position yet (fielding drills)?</label><div class="seg">${midChip('pos','y','Yes')}${midChip('pos','n','No')}</div></div>`:'')+
+  `<div class="field" id="mid_per"><label for="midper">Throws in a usual session</label><input type="number" id="midper" min="1" max="300" inputmode="numeric" value="${esc(m.per||'')}"></div>
+  <div class="field" id="mid_days"><label>Days a week you throw</label><div class="seg c4">${[[2,'2'],[3,'3'],[4,'4'],[5,'5 or more']].map(([v,l])=>midChip('days',v,l)).join('')}</div></div>
+  <div class="field" id="mid_weeks"><label for="midweeks">Weeks you've been throwing</label><input type="number" id="midweeks" min="0" max="52" inputmode="numeric" value="${esc(m.weeks!=null?m.weeks:'')}"></div>`+
+  midCommon()+`<button type="button" class="pri wide" data-midnext="1">See where I start</button>`}
+ else if(m.step==='busy'){h=`<p class="small">Reading your program. This takes a few seconds.</p><div class="midspin" aria-hidden="true"></div>`}
+ else if(m.step==='result'){const R=m.res;
+  if(R.stop)h=`<div class="alert red"><b>${esc(R.stopT)}</b> ${esc(R.stop)}</div><button type="button" class="wide" data-midclose="1">OK</button>`;
+  else h=`<div class="hgl midres"><p class="eyebrow">You'll start at</p><div class="midbig">${esc(R.title)}</div><p class="small" style="margin:var(--s2) 0 0">${esc(R.sub)}</p></div>${R.why?`<p class="small">${esc(R.why)}</p>`:''}${R.notes.map(n=>`<div class="alert amb small">${esc(n)}</div>`).join('')}
+   <div class="btnrow" style="margin-top:var(--s4)"><button type="button" class="pri" data-midgo="1">Start here</button>${R.canEarlier?'<button type="button" data-midearlier="1">Start one step earlier</button>':''}</div>
+   <p class="small muted" style="margin-top:var(--s3)">A guide, not medical advice. If your doctor, PT or coach says something different, follow them.</p>`}
+ openModal(m.step==='result'?'Your starting point':'Already throwing?',`<div class="mid">${h}${m.step!=='kind'&&m.step!=='busy'&&!(m.step==='result'&&m.res.stop)?'<p style="margin-top:var(--s3)"><button type="button" class="quiet" data-midback="1">Back</button></p>':''}</div>`)}
+function midRead(){const v=id=>{const e=$('#'+id);return e?e.value:undefined};const p=v('midpen'),r=v('midper'),w=v('midweeks');if(p!==undefined)MID.pen=p;if(r!==undefined)MID.per=r;if(w!==undefined)MID.weeks=w}
+function midNeed(){const m=MID,role=midRole(),q=[];
+ if(m.step==='ours'&&m.pick==null)q.push(['',m.side==='hy'?'Tap the last week you finished.':'Tap the last session you finished.']);
+ if(m.step==='other'){if(m.far==null)q.push(['mid_far','Pick the farthest distance.']);
+  if(role==='p'&&!m.mound)q.push(['mid_mound','Answer: have you thrown off a mound?']);if(role==='p'&&m.mound==='y'&&!(+m.pen>0))q.push(['mid_pen','Enter the pitches in your last bullpen.']);
+  if(m.side==='hy'&&role!=='p'&&!m.pos)q.push(['mid_pos','Answer: are you making throws from your position?']);
+  if(!(+m.per>0))q.push(['mid_per','Enter your throws in a usual session.']);if(!m.days)q.push(['mid_days','Pick how many days a week you throw.']);if(m.weeks===''||m.weeks==null)q.push(['mid_weeks',"Enter the weeks you've been throwing."])}
+ if(m.down==null)q.push(['mid_down','Pick when you last threw.']);if(!m.pain)q.push(['mid_pain','Answer the pain question.']);
+ return q[0]}
+// ---- placement ----
+function midSharp(){return{stopT:"Don't start yet.",stop:'Sharp pain, numbness or a pop needs to be checked first. See your doctor or PT before you throw again.'}}
+function midHy(){const m=MID,c=m.cfg,seq=OS.seq(c),t=today(),notes=[];const down=+m.down;let why='';
+ if(m.pain==='sharp')return midSharp();
+ const lvl=m.kind==='ours'?+m.pick:OS.levelOf(c,m);let idx=lvl+1;
+ if(m.kind==='other'){const far=MIDFAR.find(x=>x[0]===+m.far);why=c.role==='p'&&m.mound==='y'?`You're throwing ${m.pen}-pitch bullpens, so you pick up with the next step.`:`You've thrown out to ${far?far[1].replace(' or more',''):m.far+' ft'}, so you pick up with the next step.`}
+ else why=`You finished week ${lvl+1} (${OS.stageName(seq[lvl])}), so you pick up with week ${lvl+2}.`;
+ if(m.pain==='sore'&&idx>lvl){idx=lvl;notes.push('You had soreness that lasted more than 2 days, so you repeat the level you were at first.')}
+ if(down>28){idx=0;notes.push("More than 4 weeks since you last threw, so you start from the beginning.")}
+ else if(down>=14&&idx>lvl-1){idx=lvl-1;notes.push('2 or more weeks since you last threw, so you go back one stage.')}
+ else if(down>=7&&idx>lvl){idx=lvl;notes.push('About a week since you last threw, so you repeat the level you were at.')}
+ if(m.kind==='other'){const cap=+m.weeks||0;if(idx>cap){idx=cap;notes.push(`You've been throwing for ${cap} week${cap===1?'':'s'}, so you start no further than week ${cap+1} of our program.`)}}
+ const base=Math.max(0,Math.min(idx,seq.length-1));idx=Math.max(0,base+(m.adj||0));
+ // recent weekly throws, for the workload ratio
+ let wk=0,h=[];if(down<14){if(m.kind==='other'){wk=(+m.per||0)*(+m.days||0);const n=Math.min(4,+m.weeks||0);if(wk>0&&n>0)h=Array(n).fill(wk)}else h=lvl>=0?OS.place(Object.assign({},c,{game:OS.add(t,7*(lvl+1))}),0,t,[]).weeks.filter(w=>w.key!=='gap').slice(0,lvl+1).map(w=>w.n).slice(-4):[]}
+ let R;const pen=c.role==='p'&&lvl>=0&&OS.isPen(seq[lvl]);
+ if(pen&&down>=7&&down<=28&&!(m.adj<0)){R=OS.rebuild(c,seq,{ri:lvl,li:lvl,down},t,h);notes.length=0;if(R.ok)notes.push(`${down>=21?'2-4 weeks':down>=14?'2 or more weeks':'About a week'} since your last bullpen, so you start with the ${R.sd}-day return program, then go back into your bullpens.`)}
+ else R=OS.place(c,idx,t,h);
+ if(!R.ok)return{stopT:'Your game-ready date is too close.',stop:'Pick a game-ready date at least a week away to build a plan.'};
+ const W=R.weeks,fi=W.findIndex(w=>w.key!=='gap'),fw=W[fi>=0?fi:0];
+ if(wk&&fw.n<.8*wk)notes.push(`Your first week (${Math.round(fw.n)} throws) is lighter than the ${wk} or so a week you've been throwing. That's on purpose: it lets your arm settle into the new program.`);
+ if(fw.trim)notes.push("Your first week is trimmed a little so it doesn't jump more than 1.3 times your recent weekly throws.");
+ if(R.short)notes.push(`There isn't time for every step before ${osShort(c.game)}, so some weeks are combined. Push your game-ready date back if you can.`);
+ const gs=fi>0?OS.add(R.start,7*fi):R.start;
+ return{title:fi>0?`${fw.name}, starting ${osLong(gs)}`:fw.name,sub:(fi>0?`Easy catch every other day until then (optional). `:'')+`${W.length-Math.max(0,fi)}-week plan to ${osShort(OS.add(c.game,-1))}.`,why,notes,R,seed:h.length?{end:t,h}:null,canEarlier:idx>0&&!R.sd}}
+function midTj(){const m=MID,F=midTF(),t=today(),notes=[],down=+m.down,wk=Math.floor(daysPost()/7),P=PROTO[PK];let why='';
+ if(m.pain==='sharp')return midSharp();
+ if(wk<P.itp.start)return{stopT:'Too early to throw on our protocol.',stop:`Your protocol starts throwing ${wkS(P.itp.start)} after surgery at the earliest. Check with your surgeon before you throw.`};
+ let lvl;
+ if(m.kind==='ours'){lvl=+m.pick;why=`You finished ${F[lvl].ph}${F[lvl].wk?', '+F[lvl].wk:''}, ${F[lvl].l}, so you pick up with the next session.`}
+ else{const bp=F.findIndex(midBp);
+  if(midRole()==='p'&&m.mound==='y'&&bp>=0){lvl=bp-1;F.forEach((f,i)=>{if(!midBp(f))return;const x=f.it.map(([a])=>/(\d+)-pitch/.exec(a)).find(Boolean);if(x&&+x[1]<=+m.pen)lvl=i});why=`You're throwing ${m.pen}-pitch bullpens, so you pick up with the next session.`}
+  else{const far=+m.far,fl=F.map((f,i)=>({i,t:midTop(f),n:thCount(f.it)})).filter(x=>!midBp(F[x.i])&&x.t>0),at=fl.filter(x=>x.t===far);
+   if(at.length){const ok=at.filter(x=>x.n<=+m.per);lvl=(ok.length?ok[ok.length-1]:at[0]).i}else{const lo=fl.filter(x=>x.t<far);lvl=lo.length?lo[lo.length-1].i:-1}
+   const fr=MIDFAR.find(x=>x[0]===far);why=`You've thrown out to ${fr?fr[1].replace(' or more',''):far+' ft'} about ${m.per} throws a session, so you pick up with the next session.`}}
+ let idx=lvl+1;
+ if(m.pain==='sore'&&idx>lvl){idx=lvl;notes.push('You had soreness that lasted more than 2 days, so you repeat your last session first.')}
+ if(down>28){idx=0;notes.push('More than 4 weeks since you last threw, so you start from the beginning.')}
+ else if(down>=14&&idx>lvl-2){idx=lvl-2;notes.push('2 or more weeks since you last threw, so you go back about a week of sessions.')}
+ else if(down>=7&&idx>lvl){idx=lvl;notes.push('About a week since you last threw, so you repeat your last session.')}
+ if(m.kind==='other'){const cap=3*(+m.weeks||0);if(idx>cap){idx=cap;notes.push(`You've been throwing for ${m.weeks||0} week${+m.weeks===1?'':'s'}, so you start no further than that far into our program.`)}}
+ idx=Math.max(0,Math.min(F.length-1,idx+(m.adj||0)));
+ // no mound before the mound phase (Anthony, Dec 19)
+ const pen=PH.find(p=>p.k==='pen'),bp=F.findIndex(midBp);
+ if(pen&&bp>=0&&idx>=bp&&wk<pen.w[0]){idx=Math.max(0,bp-1);notes.push(`Your mound work starts ${wkS(pen.w[0])} after surgery on your plan (${fmtD(addD(S.profile.sd,7*pen.w[0]))}). Until then you stay on flat ground. Check with your surgeon or PT before you get on a mound.`)}
+ if(wk<itStart())notes.push(`Your plan has throwing from ${wkS(itStart())} after surgery. Since you've already started, we'll open your throwing program now.`);
+ const f=F[idx];return{title:`${f.ph}${f.wk?' · '+f.wk:''}`,sub:`${f.l}${thTop(f.it)?' · '+thTop(f.it):''} · session ${idx+1} of ${F.length}`,why,notes,idx,canEarlier:idx>0}}
+function midCalc(){MID.res=MID.side==='hy'?midHy():midTj();MID.step='result';midDraw()}
+function midGo(){const m=MID,R=m.res,t=today();
+ if(m.side==='hy'){const o=osS();o.cfg=m.cfg;o.plan={start:R.R.start,weeks:R.R.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;o.seed=R.seed;o.mid={d:t,k:m.kind};OSED=null;save();closeModal();MID=null;toast('Your plan is ready');if(isHealthy()){goView('today');return}renderOffseason();return}
+ const keys=progKeys(),k=keys.join('+'),old=Object.assign({},S.tp||{}),oldMid=S.thMid;S.tp=S.tp||{};S.tp[k]=R.idx;S.thMid={d:t,k:m.kind,ix:R.idx};save();closeModal();MID=null;
+ if(route.v==='throwing')renderThrow();else goView('throwing');toast('Throwing program set',()=>{S.tp=old;if(oldMid)S.thMid=oldMid;else delete S.thMid;save();renderThrow()})}
+// photo or file of their old program -> Claude reads it (Supabase function), fills in the answers, and says why ours fits better
+async function midFile(file){const cfg=window.TJ_SUPABASE||{};if(!cfg.url){toast("Reading programs isn't available here. Answer a few questions instead.");MID.step='other';return midDraw()}
+ if(file.size>15e6){toast('That file is too big. Try a photo of each page.');return}
+ MID.step='busy';midDraw();
+ try{let mime=file.type||'',data;
+  if(/^image\//.test(mime)){const url=URL.createObjectURL(file),img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url}),s=Math.min(1,2000/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);data=cv.toDataURL('image/jpeg',.85).split(',')[1];mime='image/jpeg'}
+  else if(mime==='application/pdf')data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(file)});
+  else throw new Error('type');
+  let tok=cfg.anonKey;try{const a=window.tjAccount&&window.tjAccount.client;if(a){const s=await a.auth.getSession();if(s&&s.data&&s.data.session)tok=s.data.session.access_token}}catch(e){}
+  const role=MID.side==='hy'?MID.cfg.role:(S.profile&&S.profile.ps)||'p',ours=MID.side==='hy'?`Champion PT offseason throwing plan for a ${OSROLE[role]||'player'}, built back from their game-ready date`:`Champion PT post-op throwing program: ${progKeys().map(k=>PN[k]).join(', then ')}, ${Math.floor(daysPost()/7)} weeks after Tommy John surgery`;
+  const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/parse-program',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.anonKey,Authorization:'Bearer '+tok},body:JSON.stringify({data,mime,role,ours,today:today()})});
+  const j=await r.json();if(!r.ok||!j||!j.ok)throw new Error((j&&j.error)||'read');
+  if(!MID)return;Object.assign(MID,{kind:'other',ai:{summary:j.summary,why:j.why||[]}});
+  if(j.far)MID.far=MIDFAR.reduce((a,x)=>x[0]<=j.far?x[0]:a,30);if(j.mound!=null)MID.mound=j.mound?'y':'n';if(j.pen)MID.pen=j.pen;if(j.per)MID.per=j.per;if(j.days)MID.days=Math.max(2,Math.min(5,j.days));if(j.weeks!=null)MID.weeks=j.weeks;if(j.pos!=null)MID.pos=j.pos?'y':'n';
+  MID.step='other';midDraw()}
+ catch(e){if(!MID)return;MID.kind='other';MID.step='other';midDraw();toast(e&&e.message==='type'?'Use a photo or a PDF.':"We couldn't read that one. Answer the questions instead.")}}
+document.addEventListener('change',e=>{if(e.target.id==='midfile'&&e.target.files&&e.target.files[0]&&MID)midFile(e.target.files[0])});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-midhy],[data-midtj],#vmb .mid button');if(!b)return;const d=b.dataset;
+ if(d.midhy!=null){const o=S.os;if(!o||!o.cfg)return;midOpen('hy',Object.assign({},o.cfg));return}
+ if(d.midtj!=null){midOpen('tj');return}
+ if(!MID)return;midRead();
+ if(d.midset){MID[d.midset]=d.midset==='far'||d.midset==='down'||d.midset==='days'?+d.v:d.v;$('#'+'mid_'+d.midset)&&$('#mid_'+d.midset).classList.remove('need');return midDraw()}
+ if(d.midkind){MID.kind=d.midkind;MID.step=d.midkind;return midDraw()}
+ if(d.midpick!=null){MID.pick=+d.midpick;return midDraw()}
+ if(d.midback){MID.adj=0;MID.step=MID.step==='result'?MID.kind:'kind';return midDraw()}
+ if(d.midnext){const q=midNeed();if(q){const f=q[0]&&$('#'+q[0]);if(f){f.classList.add('need');f.scrollIntoView({behavior:'smooth',block:'center'})}toast(q[1]);return}MID.adj=0;return midCalc()}
+ if(d.midearlier){MID.adj=(MID.adj||0)-1;return midCalc()}
+ if(d.midgo)return midGo();
+ if(d.midclose){closeModal();MID=null}});
 function hyHasPlan(){return !!(S.os&&S.os.plan&&S.os.cfg)}
 function hyRoute(){const h=location.hash.slice(1),pl=hyHasPlan(),el=pl&&S.os.cfg.elbow==='y';let v=h;
  const team=['team','community','expert','sources'];
@@ -3793,10 +3972,13 @@ function hyRoute(){const h=location.hash.slice(1),pl=hyHasPlan(),el=pl&&S.os.cfg
 // arm health score /100: workload 40, arm care 40, how the arm feels 20 (Anthony, Dec 18). Encouraging words only.
 // a day counts as throwing for the back-to-back check when a hard session was done or extra throws were logged (light and optional catch don't count)
 // acute:chronic workload ratio on day t for actual throws and for the plan as it stands. Today counts once it's logged.
-function osAcwr(t){const o=S.os,P=o.plan;if(!P||OS.diff(P.start,t)<14)return null;const Lt=o.log[t],end=Lt&&(Lt.done||Lt.x)?t:OS.add(t,-1);
- const act=d=>{const L=o.log[d];return L?(L.n||0)+(L.x||0):0},pln=d=>{const x=osDayAt(d);return x&&x.day&&x.day.k!=='catch'?OS.dayN(x.day):0};
+// Players who joined midway (o.seed) bring their recent weekly throws, spread evenly over the days before they joined.
+function osSeedDay(d){const sd=S.os&&S.os.seed;if(!sd||d>=sd.end)return 0;const k=Math.floor((OS.diff(d,sd.end)-1)/7);return k<sd.h.length?sd.h[sd.h.length-1-k]/7:0}
+function osAcwr(t){const o=S.os,P=o.plan,sd=o.seed&&o.seed.h&&o.seed.h.length?o.seed:null;if(!P)return null;
+ const st=sd&&OS.add(sd.end,-7*sd.h.length)<P.start?OS.add(sd.end,-7*sd.h.length):P.start;if(OS.diff(st,t)<14)return null;const Lt=o.log[t],end=Lt&&(Lt.done||Lt.x)?t:OS.add(t,-1);
+ const act=d=>{const L=o.log[d];return(L?(L.n||0)+(L.x||0):0)+osSeedDay(d)},pln=d=>{const x=osDayAt(d);return(x&&x.day&&x.day.k!=='catch'?OS.dayN(x.day):0)+osSeedDay(d)};
  const win=(f,a,b)=>{let n=0;for(let d=a;d<=b;d=OS.add(d,1))n+=f(d);return n};
- const a0=OS.add(end,-6),c1=OS.add(a0,-1),c0=[OS.add(a0,-28),P.start].sort()[1],pd=OS.diff(c0,c1)+1;if(pd<7)return null;
+ const a0=OS.add(end,-6),c1=OS.add(a0,-1),c0=[OS.add(a0,-28),st].sort()[1],pd=OS.diff(c0,c1)+1;if(pd<7)return null;
  const ra=(f)=>{const c=win(f,c0,c1)/(pd/7);return c>0?win(f,a0,end)/c:null};const r=ra(act);if(r==null)return null;return{r,plan:ra(pln),cur:win(act,a0,end)}}
 function osRampHi(t){const W=osAcwr(t);return W&&W.r>Math.max(1.3,W.plan||0)?W:null}
 // missed day (Anthony, Dec 19): a planned throwing day that wasn't thrown pushes the rest of the plan back a day. Nothing is skipped
@@ -3911,7 +4093,7 @@ function hyThrowTab(){const o=S.os,P=o.plan,t=today(),wi=osWeekIdx(t),L=S.os.log
  h+=`<details class="card fold"><summary><h3>How to do it</h3></summary><ul class="small">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`;
  const rec=Object.keys(L).filter(d=>L[d].done||L[d].x).sort().reverse().slice(0,6);
  h+=`<h3 style="margin-top:var(--s5)">Recent sessions</h3><ul class="list small">${rec.map(d=>{const x=osDayAt(d),g=L[d];return `<li>${esc(osShort(d))}: ${g.done&&x&&x.day?esc(`Week ${x.wi+1} · ${x.w.name}, ${Math.round(g.n||0)} throws`):''}${g.done&&g.x?', ':''}${g.x?esc(g.x+' extra throws'):''}${g.sore?esc(', '+({none:'no soreness',ok:'normal soreness',sharp:'sharp pain'}[g.sore]||'')):''}</li>`}).join('')||'<li class="muted">No sessions logged yet.</li>'}</ul>`;
- h+=`<div class="btnrow" style="margin-top:var(--s5)"><button type="button" data-osedit="1">Change my plan</button>${isT||!nx||o.stop?'<button type="button" class="quiet" data-osextra="1">Log extra throws</button>':''}<button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
+ h+=`<div class="btnrow" style="margin-top:var(--s5)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-midhy="1">Change where I am</button>${isT||!nx||o.stop?'<button type="button" class="quiet" data-osextra="1">Log extra throws</button>':''}<button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
  return h}
 // whole plan as the TJ program list: one row per week, open to see each day
 function hyAllWeeks(all,wi){const P=S.os.plan,L=S.os.log,t=today();
