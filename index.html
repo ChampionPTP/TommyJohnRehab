@@ -3783,7 +3783,7 @@ function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add
  const last14=[...Array(14).keys()].map(i=>OS.add(t,-i));let due=0,pend=0,an=0;
  last14.forEach(d=>{const L=o.log[d];if(L&&L.done&&L.hi){if(OS.add(d,1)<t)due++;else pend++}if(o.ac[d])an++});
  const owed=Math.min(4,due),miss=Math.max(0,owed-an),ac=Math.max(0,40-10*miss);
- const acT=miss?`${an} of ${owed} after your hard days (last 2 weeks)`:pend&&an<=owed?'Arm care due by tomorrow after your hard day':owed?`${an} after your hard days, nice work`:an?`${an} in the last 2 weeks`:'No hard days yet';
+ const acT=miss?`${an} of ${owed} after your hard days (last 2 weeks)`:pend&&an<=owed?'Arm care due by tomorrow after your hard day':owed||pend?`${an} after your hard days, nice work`:an?`${an} in the last 2 weeks`:'No hard days yet';
  let fe=20,feT='No pain logged';const sharp=last.some(d=>o.log[d]&&o.log[d].sore==='sharp'),s48=last.filter(d=>o.log[d]&&o.log[d].s48===1).length;
  if(o.stop||sharp){fe=0;feT='Get checked before you throw again'}else if(s48){fe=Math.max(0,20-8*s48);feT='Sore 2 days after throwing'}else if(last.some(d=>o.log[d]&&o.log[d].sore==='ok'))feT='Normal soreness only';
  const n=wl+ac+fe;return{n,wl,wlT,ac,acT,fe,feT,w:n>=85?'Great':n>=70?'Good':n>=50?'Building':'Getting going'}}
