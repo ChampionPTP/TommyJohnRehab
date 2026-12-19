@@ -52,7 +52,9 @@
 
 /* ==== @components: start ==== */
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+/* no sideways scrolling: screens slide in and out (push/pop, edge swipe) inside main, so clip it there too; iOS ignores overflow on the page itself */
+main,.content{overflow-x:clip}
 body{margin:0;font:var(--t-body);background:var(--bg);background-image:radial-gradient(ellipse 120% 40% at 50% -5%,rgba(220,38,38,.07) 0%,transparent 60%);background-attachment:fixed;color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-x:clip}
 p{margin:0 0 var(--s3)}
 ul,ol{margin:0 0 var(--s3);padding-left:22px}
