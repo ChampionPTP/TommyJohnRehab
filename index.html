@@ -3422,7 +3422,7 @@ OS.add=osAdd;OS.diff=osDiff;
 // A day: o = day offset in the week (0-6), k = kind, rows = [[distance label, throws]], pen = pitches per pen ([a] or [a,b] up and down),
 // pd = pulldowns, line = on-a-line finish, eff = effort note, hi = high-intent day (arm care after).
 const L=(o,rows,x)=>Object.assign({o,k:'full',rows,hi:1},x||{});
-const LIGHT=o=>({o,k:'light',rows:[[60,'15-20']],n:17.5,note:'Easy catch'});
+const LIGHT=o=>({o,k:'light',rows:[[60,20]],note:'Easy catch'});// 20 throws (Anthony 2026-12-18)
 const CATCH=o=>({o,k:'catch',rows:[[60,25]],n:0,opt:1,note:'Optional easy catch (not counted)'});
 const LINE=[['105 on a line',5],['90 on a line',5],['60 on a line',5]];
 // ----- pitcher stages (12-week program, with week 3 day 3 at 55 and Sunday medium from pen week 5) -----
@@ -3433,6 +3433,8 @@ const PF={
  p90:{name:'90 ft',max:105,days:[L(0,[[60,30],[90,20]],{wu:1}),L(2,[[60,25],[90,30]],{wu:1}),L(4,[[60,20],[90,35],[105,10]],{wu:1})],note:'Once you reach 90 ft you can throw harder on the way back in from 90 to 60 ft.'},
  p120:{name:'120 ft',max:120,days:[L(0,[[60,10],[90,30],[120,20]],{wu:1}),CATCH(1),L(2,[[60,10],[90,20],[120,30]],{wu:1}),CATCH(3),L(4,[[60,10],[90,20],[120,30]],{wu:1})],note:'Add more intensity at 90 ft. Throws past 90 ft stay on a small arc.'},
  pd:{name:'Pulldowns',max:120,days:[L(0,[[60,10],[90,15],[120,25]],{wu:1,pd:5}),CATCH(1),L(2,[[60,10],[90,10],[120,30]],{wu:1,pd:10}),CATCH(3),L(4,[[60,10],[90,10],[120,30]],{wu:1,pd:10})],note:'Light pulldowns on the way back in after long toss.'},
+ // 4-week plan only (approved 2026-12-18): 120 ft all week, light pulldowns on days 2 and 3, right before the pen weeks
+ p120pd:{name:'120 ft + pulldowns',max:120,days:[L(0,[[60,10],[90,30],[120,20]],{wu:1}),CATCH(1),L(2,[[60,10],[90,20],[120,30]],{wu:1,pd:5}),CATCH(3),L(4,[[60,10],[90,10],[120,30]],{wu:1,pd:10})],note:'120 ft all week. Light pulldowns on the way back in on days 2 and 3.'},
  // compressed stages
  m6090:{name:'60 to 90 ft',max:90,days:[L(0,[[45,10],[60,30]]),L(2,[[60,30],[75,25]]),L(4,[[60,20],[75,20],[90,25]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
  p120o:{name:'Up to 120 ft',max:120,days:[L(0,[[60,20],[90,30]]),L(2,[[60,15],[90,25],[120,15]]),L(4,[[60,10],[90,20],[120,30]])],note:'A very short plan: 60 ft up to 120 ft in one week. Keep it easy.'}
@@ -3440,8 +3442,10 @@ const PF={
 const LT=[[60,10],[75,10],[90,10],[105,10],[120,10]];
 const MED=[[60,10],[75,10],[90,10]];
 // pen sizes from the target game pitch count: peak = 60-65% of target, capped 30 relievers / 50 starters
-function penSizes(target,type){const peak=Math.min(type==='rp'?30:50,r5(target*0.62));
- return{peak,p1:r5(peak/2),p2:r5(peak*.75),p3:r5(peak*.75)}}
+// first pen at most 20; a peak over 65% of the target steps down 5 (45 target -> 25). Anthony 2026-12-18.
+function penSizes(target,type){let peak=Math.min(type==='rp'?30:50,r5(target*0.62));if(peak/target>0.65)peak-=5;
+ const p3=r5(peak*.75),half=r5(peak/2),p1=Math.min(20,half),p2=half>20?r5((p1+p3)/2):p3;
+ return{peak,p1,p2,p3}}
 const split=n=>n>=30?[Math.ceil(n/2/5)*5,n-Math.ceil(n/2/5)*5]:[n];
 function penWeek(key,ps){
  const heavy=(o,n,eff)=>L(o,LT.map(x=>x.slice()),{k:'heavy',wu:1,pen:split(n),eff,hi:1});
@@ -3481,7 +3485,7 @@ OS.FULL={p:12,q:8};OS.MIN=4;
 const isPen=k=>/^P/.test(k);
 // Fit a run of stages into n weeks (approved compression order 2026-12-18).
 function fitP(seq,n){let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
- let pn=Math.min(P.length,Math.floor(n/2)),fn=Math.min(F.length,n-pn);pn=Math.min(P.length,n-fn);
+ let pn=Math.min(P.length,Math.floor(n/2)),fn=Math.min(F.length,n-pn);pn=Math.min(P.length,n-fn);if(P.length&&!pn&&n>=2){pn=1;fn=n-1}
  const drop=(A,k)=>{const i=A.indexOf(k);if(i<0)return false;A.splice(i,1);return true};
  while(P.length>pn){if(drop(P,'P5')||drop(P,'P6'))continue;
   if(P.includes('P1')&&P.includes('P2')){P.splice(P.indexOf('P1'),2,'P12');continue}
@@ -3492,6 +3496,8 @@ function fitP(seq,n){let F=seq.filter(k=>!isPen(k)),P=seq.filter(isPen);
   const i120=F.indexOf('p120');if(i120>0){F.splice(0,i120+1,'p120o');continue}
   if(i120<0&&F.length>1&&F[0]!=='pd'){F.shift();continue}
   break}
+ // 4 weeks: 60-90, then 120 ft all week with the pulldowns in it, then the pens (Anthony 2026-12-18)
+ const io=F.indexOf('p120o');if(io>=0&&F[io+1]==='pd')F.splice(io,2,'m6090','p120pd');
  return F.concat(P)}
 function fitQ(seq,n){const A=seq.slice();
  const drop=k=>{const i=A.indexOf(k);if(i<0||A.length<=1)return false;A.splice(i,1);return true};
@@ -3522,7 +3528,7 @@ OS.trimWeek=trimWeek;
 // Build weeks for a stage list; hist = throw totals of weeks already done (for the ratio).
 function weeksFor(keys,cfg,hist,skipN){const out=[],T=(hist||[]).slice();
  keys.forEach(k=>{const w=stageWeek(k,cfg);w.key=k;const i=T.length;
-  if(i>=(skipN==null?2:skipN)){const p=T.slice(Math.max(0,i-4)),cap=1.3*p.reduce((a,b)=>a+b,0)/p.length;trimWeek(w,cap)}
+  if(i>=(skipN==null?2:skipN)&&!w.fixed){const p=T.slice(Math.max(0,i-4)),cap=1.3*p.reduce((a,b)=>a+b,0)/p.length;trimWeek(w,cap)}
   w.n=weekN(w);T.push(w.n);out.push(w)});
  return out}
 OS.ratios=T=>T.map((a,i)=>{if(i<2)return null;const p=T.slice(Math.max(0,i-4),i);return a/(p.reduce((x,y)=>x+y,0)/p.length)});
@@ -3534,15 +3540,53 @@ OS.build=function(cfg,from){const pos=cfg.role!=='p',full=pos?OS.FULL.q:OS.FULL.
  res.weeks=weeksFor(keys,cfg,[]);res.start=osAdd(cfg.game,-7*res.weeks.length);res.n=res.weeks.length;
  res.short=res.n<full;res.warn=avail<res.need;res.suggest=osAdd(from,Math.max(res.need,full)*7);
  return res};
-// Rebuild after missed weeks: resume at stage index ri of the old plan, fit into the weeks left.
-OS.rebuild=function(cfg,oldKeys,ri,from,hist){const pos=cfg.role!=='p',seq=pos?QSEQ:PSEQ;
- // expand merged stages back to their parts so the remaining run can be refitted
- const EXP={P12:['P1','P2'],P34:['P3','P4'],m6090:['p60','p90'],p120o:['p120'],qab:['q5','q6'],m23:['q60','q90']};
- const rest=oldKeys.slice(ri).flatMap(k=>EXP[k]||[k]);const startI=seq.indexOf(rest[0]);let run=seq.slice(startI<0?0:startI);
- const avail=Math.floor(osDiff(from,cfg.game)/7);if(avail<1)return{ok:false,avail};
- const keys=pos?fitQ(run,Math.min(avail,run.length)):fitP(run,Math.min(avail,run.length));
- const weeks=weeksFor(keys,cfg,[],2);/* a restart after missed weeks ramps like a new start */return{ok:avail>=Math.min(OS.MIN,run.length),avail,weeks,start:from,n:weeks.length}};
-OS.stageName=k=>isPen(k)?penWeek(k,{p1:0,p2:0,p3:0,peak:0}).name:(PF[k]||QF[k]).name;
+// ----- short-duration return programs (Red Sox sheet Anthony shared 2026-12-18), starter rows, one entry per day; GAME = back to the plan -----
+// Numbers are kept as written (Anthony: no ratio trim). Long toss 10 each at 60-120 ft comes before every side.
+const SDLT=()=>[[60,10],[75,10],[90,10],[105,10],[120,10]];
+const sdT=rows=>({k:'full',rows,hi:1}),sdS=(n,fb)=>({k:'heavy',rows:SDLT(),pen:[n],wu:1,hi:1,eff:fb?'Fastballs and changeups only.':''}),sdL=()=>({k:'light',rows:[[60,25]],note:'Light catch'}),X=null;
+const LT1=[[60,15],[90,20],[120,25],[60,10]],LT2=[[60,15],[90,15],[120,20]],LT3=[[60,20],[90,25],[120,15]];
+const SD={
+ 7:[sdT([[60,30]]),sdT([[60,25],[90,25]]),sdT(LT1),X,sdS(45),sdT(LT2),sdL()],
+ 10:[sdT([[60,25]]),sdT([[60,25],[75,25]]),sdT([[60,25],[90,25]]),X,sdT(LT1),X,sdS(35,1),sdL(),sdS(45),sdT(LT2),sdL()],
+ 14:[sdT([[60,25]]),sdT([[60,25],[75,25]]),sdT([[60,25],[90,25]]),X,sdT(LT3),sdT(LT1),X,sdS(35,1),sdL(),sdS(45),sdT(LT2),sdL()],
+ 21:[sdT([[60,25]]),sdT([[60,25],[75,25]]),sdT([[60,25],[90,25]]),X,sdT(LT3),sdT(LT1),X,sdS(25,1),sdL(),sdS(35),X,sdS(45),sdT(LT2),sdL()],
+ 28:[sdT([[45,10],[60,15]]),X,sdT([[45,10],[60,20]]),X,sdT([[45,10],[60,20],[75,10]]),X,sdT([[45,10],[60,20],[75,20]]),sdT(LT3),sdL(),X,sdS(25,1),sdL(),sdS(35),X,sdS(45),sdT(LT2),sdL()]};
+OS.SD=SD;
+OS.sdRow=down=>down<10?7:down<14?10:down<21?14:down<28?21:28;
+const EXP={P12:['P1','P2'],P34:['P3','P4'],m6090:['p60','p90'],p120o:['p120'],p120pd:['p120','pd'],qab:['q5','q6'],m23:['q60','q90']};
+const runFrom=(seq,keys)=>{const rest=keys.filter(k=>k!=='sd'&&k!=='gap').flatMap(k=>EXP[k]||[k]);if(!rest.length)return[];const i=seq.indexOf(rest[0]);return seq.slice(i<0?0:i)};
+// Rebuild after missed weeks (approved 2026-12-18). Never refuses: the player always gets a plan, and a notice if time is short.
+// m = {ri: stage index to repeat, li: index of the last week with throwing (-1 none), down: days since the last throw}
+// Pitchers who were already in bullpens get the matching short-duration return program, then the rest of their pens.
+// Everyone else repeats a stage (1 missed week: the last one; 2+: one back) and the rest is refit. The plan ends the day before the game.
+OS.rebuild=function(cfg,oldKeys,m,from,hist){const pos=cfg.role!=='p',seq=pos?QSEQ:PSEQ,left=osDiff(from,cfg.game);
+ if(left<1)return{ok:false};
+ const lastKey=m.li>=0?oldKeys[m.li]:null;
+ if(!pos&&lastKey&&(isPen(lastKey)||lastKey==='sd')&&m.down>=7){
+  const row=OS.sdRow(m.down),sd=SD[row],Ls=sd.length;
+  let run=runFrom(PSEQ,oldKeys.slice(m.li+1)).filter(isPen);const lastPen=[...oldKeys.slice(0,m.li+1)].reverse().find(isPen)||'P4';
+  let nW=Math.max(0,Math.floor((left-Ls)/7));let keys=nW?fitP(run.length?run:[lastPen],Math.min(nW,Math.max(1,run.length))):[];while(keys.length<nW)keys.push(keys[keys.length-1]||lastPen);
+  const K=Math.max(Math.ceil(left/7),Math.ceil(Ls/7)),start=Ls>left?from:osAdd(cfg.game,-7*K),off=osDiff(start,from);
+  const flat=new Array(7*K).fill(null);sd.forEach((d,i)=>{flat[off+i]=d?clone(d):null});
+  const penStart=7*K-7*nW;for(let i=off+Ls;i<penStart;i++)if((i-off-Ls)%2===1)flat[i]=sdL();// gap before the pens: light catch every other day
+  const pw=weeksFor(keys,cfg,hist,2);const weeks=[];
+  for(let k=0;k<K;k++){if(k*7>=penStart){weeks.push(pw[k-penStart/7]);continue}
+   const days=[];for(let o=0;o<7;o++){const d=flat[k*7+o];if(d)days.push(Object.assign({o},d))}
+   const w={key:'sd',name:`${row}-day return program`,max:120,fixed:1,days,note:`Your return program after ${m.down} days off. Long toss to 120 ft comes before every bullpen (called a side).`};w.n=weekN(w);weeks.push(w)}
+  return{ok:true,sd:row,weeks,start,n:weeks.length,late:Ls>left}}
+ let ri=Math.max(0,Math.min(m.ri,oldKeys.length-1));if(oldKeys[ri]==='gap'&&ri+1<oldKeys.length)ri++;
+ const rep=oldKeys[ri],repK=rep==='sd'?([...oldKeys].reverse().find(isPen)||'P1'):rep==='gap'?seq[0]:rep;
+ const run=runFrom(seq,oldKeys.slice(ri+1));const n=Math.max(1,Math.floor(left/7));
+ let keys=[repK].concat(n>1&&run.length?(pos?fitQ(run,Math.min(n-1,run.length)):fitP(run,Math.min(n-1,run.length))):[]);
+ while(keys.length<n)keys.push(keys[keys.length-1]);// finished early: keep going with the last stage until the game
+ let cut=false;if(keys.length>n){keys=keys.slice(0,n);cut=true}// never run past the game-ready date
+ const weeks=weeksFor(keys,cfg,hist,2);let start=7*weeks.length>left?from:osAdd(cfg.game,-7*weeks.length);const late=7*weeks.length>left;
+ // days before the restart week: easy catch every other day, so nobody sits out another week (Anthony 2026-12-18: plan ends the day before the game)
+ const g=osDiff(from,start);if(g>0){const ws=osAdd(start,-7),o0=7-g,days=[];for(let o=o0;o<7;o++)if((o-o0)%2===0)days.push(CATCH(o));
+  const w={key:'gap',name:'Easy catch',max:60,fixed:1,days,note:'Optional easy catch every other day until your plan picks back up. Not counted in your workload.'};w.n=weekN(w);weeks.unshift(w);start=ws}
+ const needP=!pos&&!keys.some(isPen);
+ return{ok:true,weeks,start,n:weeks.length,tight:cut||left<7||needP||(run.length>0&&n-1<Math.min(run.length,OS.MIN-1)),late}};
+OS.stageName=k=>k==='sd'?'Return program':k==='gap'?'Easy catch':isPen(k)?penWeek(k,{p1:0,p2:0,p3:0,peak:0}).name:(PF[k]||QF[k]).name;
 }
 
 // ----- offseason builder screen (#offseason) -----
@@ -3554,7 +3598,7 @@ const OSAC=['Band ER/IR','Standing full can (45°, thumb up)','Standing lateral 
 let OSED=null;// intake draft while editing
 const osS=()=>S.os||(S.os={log:{},ac:{}});
 function osCfgDefault(){const p=S.profile||{};const role=p.ps==='p'||!p.ps?'p':(['c','if','of'].includes(p.ps)?p.ps:'if');
- return{role,type:'sp',target:65,game:'',off:'',dist:'',elbow:S.profile?'y':''}}
+ return{role,type:'sp',target:65,game:'',off:'',dist:'',elbow:S.profile?'y':'',two:'n'}}
 // Week/day helpers on the stored plan
 function osPlan(){const o=S.os;return o&&o.plan}
 function osWeekIdx(d){const P=osPlan();if(!P)return -1;const k=Math.floor(OS.diff(P.start,d)/7);return k}
@@ -3562,22 +3606,23 @@ function osDayAt(d){const P=osPlan(),wi=osWeekIdx(d);if(!P||wi<0||wi>=P.weeks.le
 const osWkStart=wi=>OS.add(osPlan().start,wi*7);
 function osWeekLogged(wi){const P=osPlan();if(!P)return 0;let n=0;for(let i=0;i<7;i++){const L=S.os.log[OS.add(P.start,wi*7+i)];if(L)n+=(L.n||0)+(L.x||0)}return n}
 function osRatioNow(){const P=osPlan(),wi=osWeekIdx(today());if(!P||wi<2||wi>=P.weeks.length)return null;
- const hist=S.os.hist||[];const T=hist.concat(P.weeks.slice(0,wi).map((_,i)=>osWeekLogged(i)));const prev=T.slice(-4);const avg=prev.reduce((a,b)=>a+b,0)/prev.length;
+ const hist=S.os.hist||[];const T=hist.concat(P.weeks.slice(0,wi).map((w,i)=>w.key==='gap'?null:osWeekLogged(i)).filter(x=>x!=null));const prev=T.slice(-4);const avg=prev.reduce((a,b)=>a+b,0)/prev.length;
  const cur=osWeekLogged(wi);return avg>0?{r:cur/avg,cur,avg,plan:P.weeks[wi].n}:null}
 // ---- intake ----
 function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
  const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
  let prev='';const t=today();
  if(c.game&&c.off!==''){const r=OS.build(osCfgNum(c),t);
-  if(!r.ok)prev=`<div class="alert red"><b>That's less than 4 weeks away.</b> We can't build a safe ramp-up that fast. The earliest date we suggest is ${osLong(r.suggest)}.<div class="btnrow"><button type="button" class="pri" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div></div>`;
+  if(!r.ok)prev=`<div class="alert red"><b>That's less than 4 weeks away.</b> We can't build a safe ramp-up that fast. For the full ${r.full}-week program, use ${osLong(r.suggest)}.<div class="btnrow"><button type="button" class="pri" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div></div>`;
   else{const end=`${r.n}-week plan, ${osShort(r.start)} to ${osShort(OS.add(c.game,-1))}`;
-   prev=`<div class="alert ${r.warn?'amb':r.short?'info':'ok'}"><b>${end}.</b> `+
+   prev=`<div class="alert ${r.warn||(c.role==='p'&&r.n<5)?'amb':r.short?'info':'ok'}"><b>${end}.</b> `+
     (r.warn?`You've been off ${c.off} weeks, and a ramp-up usually takes about as long as the time off (up to ${r.full} weeks). This plan is squeezed into ${r.n}. For the full ramp-up, move your date to ${osLong(r.suggest)}.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div>`
-    :r.short?`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`
+    :r.short?(c.role==='p'&&r.n<5?`A 4-week plan is a last resort: only use it if you have no other choice. Your arm gets a lot less time to build up.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)} instead</button></div>`:`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`)
     :r.avail>r.full?`The full ${r.full}-week program. It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:`The full ${r.full}-week program.`)+`</div>`}}
  return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>
  <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
  ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
+ <div class="field"><label>Do you also play a position?</label><div class="seg">${chip('two','y','Yes, two-way')}${chip('two','n','No')}</div><span class="small muted">Two-way players follow the pitching plan. Log the throws you make at your position as extra throws so they count in your workload.</span></div>
  <div class="field"><label for="ostg">Pitches you want to throw in a game</label><input type="number" id="ostg" min="40" max="80" step="5" inputmode="numeric" value="${esc(c.target)}"><span class="small muted">40 to 80. Your biggest bullpen will be about 60-65% of this${c.type==='rp'?' (30 at most for relievers)':' (50 at most)'}.</span></div>`:''}
  <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
  <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
@@ -3587,7 +3632,7 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <button type="button" class="pri wide" id="osbuild"${c.game&&c.off!==''&&c.elbow?'':' disabled'}>${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
  <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
-function osCfgNum(c){return{role:c.role,type:c.type,target:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow}}
+function osCfgNum(c){return{role:c.role,type:c.type,target:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
 // ---- one day's session ----
 function osRows(day){const ft=x=>typeof x==='number'?x+' ft':esc(x);
  const rows=day.rows.map(r=>`<tr><td>${ft(r[0])}</td><td>${esc(r[1])}</td></tr>`);
@@ -3611,7 +3656,7 @@ function renderOffseason(){const box=$('#osbody');const o=S.os;
  h+=osToday(t,cur);
  h+=osArmCare(t,cur);
  if(wi<P.weeks.length)h+=osWeekCard(Math.max(0,wi));
- h+=`<details class="hgl osall"><summary><b>Your whole plan</b> <span class="muted small">${P.weeks.length} weeks</span><span class="chev" aria-hidden="true">›</span></summary>${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</details>`;
+ h+=`<details class="hgl osall"><summary><b>Your whole plan</b> <span class="muted small">${P.weeks.length} week${P.weeks.length===1?'':'s'}</span><span class="chev" aria-hidden="true">›</span></summary>${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</details>`;
  h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
  h+=`<p class="small muted" style="margin-top:var(--s4)">From Champion PT's offseason programs. Normal soreness is OK. Sharp pain, soreness that lasts more than 48 hours, or losing elbow motion are reasons to slow down. This is a guide, not medical advice.</p>`;
  box.innerHTML=h}
@@ -3620,17 +3665,18 @@ function osToday(t,cur){const o=S.os,L=o.log[t],P=o.plan;
  let day=cur.day;const rep=o.repeat&&o.lastDay&&day&&day.k!=='catch'&&!(L&&L.done);if(rep)day=o.lastDay;
  if(!day){const nx=osNext(t);return `<div class="hgl"><p class="eyebrow">Today · ${osLong(t)}</p><h3 style="margin-top:0">Rest day</h3><p class="small muted" style="margin:0">${nx?`Next: ${osDayLabel(nx.day).toLowerCase()} ${osLong(nx.d)}.`:''}</p></div>`}
  const pre=day.k!=='catch'&&day.k!=='light';
- let h=`<div class="hgl ostoday"><p class="eyebrow">Today · ${osLong(t)}</p><h3 style="margin-top:0">${rep?'Repeat your last session':osDayLabel(day)}${day.opt?' (optional)':''}</h3>`;
+ let h=`<div class="hgl ostoday"><p class="eyebrow">Today · ${osLong(t)}</p><h3 style="margin-top:0">${rep?'Repeat your last session':osDayLabel(day)}</h3>`;
  if(o.stop)return h+`<p class="small">No throwing until you've been checked.</p></div>`;
  if(L&&L.done){h+=`<p class="small">✓ Done${L.n?` · ${L.n} throws`:''}${L.sore?` · ${esc({none:'No soreness',ok:'Normal soreness',sharp:'Sharp pain'}[L.sore])}`:''}</p>`;
   if(o.cfg.elbow==='y'&&!L.post)h+=osRomForm('post');
   if(!L.sore)h+=`<p class="thq" style="margin-top:var(--s3)">How did it go?</p><div class="seg">${[['none','No soreness'],['ok','Normal soreness'],['sharp','Sharp pain']].map(([v,l])=>`<button type="button" class="chip" data-ossore="${v}">${l}</button>`).join('')}</div>`;
   return h+`<details style="margin-top:var(--s3)"><summary class="small">See today's session</summary>${osSession(day,cur.w)}</details></div>`}
- if(pre&&!(L&&L.pre)){h+=`<p class="thq">Before you throw</p><div class="field"><label>Are you still sore from your last throwing day, 48 hours or more later?</label><div class="seg"><button type="button" class="chip" data-os48="0" aria-pressed="${L&&L.s48===0}">No</button><button type="button" class="chip" data-os48="1" aria-pressed="${L&&L.s48===1}">Yes</button></div></div>`;
-  if(o.cfg.elbow==='y')h+=osRomForm('pre');else h+=`<button type="button" class="pri wide" data-osready="1"${L&&L.s48!=null?'':' disabled'}>Show today's session</button>`;
+ if(pre&&!(L&&L.pre)){const q48=osHadThrow(t);h+=`<p class="thq">Before you throw</p>`+(q48?`<div class="field"><label>Are you still sore from your last throwing day, 48 hours or more later?</label><div class="seg"><button type="button" class="chip" data-os48="0" aria-pressed="${L&&L.s48===0}">No</button><button type="button" class="chip" data-os48="1" aria-pressed="${L&&L.s48===1}">Yes</button></div></div>`:'');
+  if(o.cfg.elbow==='y')h+=osRomForm('pre');else h+=`<button type="button" class="pri wide" data-osready="1"${L&&L.s48!=null||!q48?'':' disabled'}>Show today's session</button>`;
   return h+'</div>'}
- h+=osSession(day,cur.w)+`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" class="pri wide" data-osdone="1">Done</button></div></div>`;return h}
+ h+=osSession(day,cur.w)+(o.cfg.two==='y'?`<p class="small muted" style="margin:var(--s2) 0 0">Two-way player: log the throws you make at your position with Log extra throws.</p>`:'')+`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" class="pri wide" data-osdone="1">Done</button></div></div>`;return h}
 function osRomForm(when){const b=S.os.base;return `<div class="osrom" data-osrom="${when}"><p class="small" style="margin:var(--s3) 0 var(--s2)">${when==='pre'?'Measure your elbow before you throw.':'Measure your elbow after throwing (optional, for your trend).'}${b?` Your baseline: bend ${b.f}°, straighten ${b.e}°.`:''}</p><div class="osromf"><label>Bend (°)<input type="number" inputmode="numeric" data-rf="f" min="60" max="170"></label><label>Straighten (°)<input type="number" inputmode="numeric" data-rf="e" min="-60" max="20" placeholder="0 = straight"></label></div><div class="btnrow"><button type="button" class="${when==='pre'?'pri':''}" data-osromsave="${when}">${when==='pre'?'Save and show session':'Save'}</button>${when==='post'?'':'<a href="#measure" class="small">Use the camera test</a>'}</div></div>`}
+function osHadThrow(t){const g=S.os.log;return Object.keys(g).some(d=>d<t&&g[d].done)}
 function osNext(t){for(let i=1;i<=14;i++){const d=OS.add(t,i),x=osDayAt(d);if(x&&x.day&&x.day.k!=='catch')return{d,day:x.day}}return null}
 function osWeekCard(wi){const P=S.os.plan,w=P.weeks[wi],s=osWkStart(wi),t=today();
  const cells=[0,1,2,3,4,5,6].map(i=>{const d=OS.add(s,i),day=w.days.find(x=>x.o===i),L=S.os.log[d];
@@ -3645,17 +3691,22 @@ function osArmCare(t,cur){const o=S.os,P=o.plan,wi=osWeekIdx(t);if(!P||wi<0||wi>
  let h=miss>=2?`<div class="alert red"><b>No arm care for ${miss} weeks.</b> Arm care after hard throwing days is part of the program. Please get back to it.</div>`:miss===1?`<div class="alert amb">You missed arm care last week. Aim for 2-3 times a week, after your hard throwing days.</div>`:'';
  if(!hiToday&&!doneT)return h;
  return h+`<div class="hgl"><p class="eyebrow">Arm care · ${n} this week (aim for 2-3)</p><h3 style="margin-top:0">${doneT?'✓ Arm care done':'Arm care after you throw'}</h3><details><summary class="small">The routine: 2 sets of 10, slow, 10 sec rest</summary><ol class="small osac">${OSAC.map(x=>`<li>${esc(x)}</li>`).join('')}<li>Self elbow motion at the end of a table (2 min)</li></ol></details>${doneT?`<button type="button" class="quiet" data-osac="0">Undo</button>`:`<button type="button" class="pri wide" data-osac="1"${L&&L.done?'':' disabled'}>Done arm care</button>${L&&L.done?'':'<p class="small muted" style="margin:var(--s2) 0 0">Do it after today\'s throwing.</p>'}`}</div>`}
-// ---- missed weeks: repeat last completed week (1 missed) or drop back one stage (2+), then refit into the time left ----
+// ---- missed weeks: pitchers in bullpens get a short-duration return program; others repeat their last week (1 missed) or drop back one stage (2+); then refit into the time left ----
 function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const wi=osWeekIdx(t);if(wi<1||wi>=P.weeks.length+1)return;
- const days=Object.keys(o.log).filter(d=>o.log[d].done&&d>=P.start&&d<t).sort();const lastWi=days.length?osWeekIdx(days[days.length-1]):-1;
- const missed=wi-lastWi-1;if(missed<1)return;
+ const days=Object.keys(o.log).filter(d=>o.log[d].done&&d>=P.start&&d<t).sort();const lastD=days[days.length-1],lastWi=days.length?osWeekIdx(lastD):-1;
+ const missed=P.weeks.slice(lastWi+1,wi).filter(w=>w.key!=='gap').length;if(missed<1)return;// the optional easy-catch week never counts as missed
  const ri=lastWi<0?0:missed===1?lastWi:Math.max(0,lastWi-1);
- const hist=[];
- const keys=P.weeks.map(w=>w.key),R=OS.rebuild(o.cfg,keys,ri,t,hist);
+ // keep the weeks actually thrown, so the workload ratio carries on after the restart
+ const hist=(o.hist||[]).concat(P.weeks.slice(0,Math.max(0,lastWi+1)).map((w,i)=>w.key==='gap'?null:osWeekLogged(i)).filter(x=>x!=null));
+ const allDone=Object.keys(o.log).filter(d=>o.log[d].done&&d<t).sort(),down=allDone.length?OS.diff(allDone[allDone.length-1],t):OS.diff(P.start,t);
+ const keys=P.weeks.map(w=>w.key),R=OS.rebuild(o.cfg,keys,{ri,li:lastWi,down},t,hist);
  o.hist=hist;Object.keys(o.log).forEach(d=>{if(d<t&&!o.log[d].done)delete o.log[d]});
- if(!R.ok||!R.weeks||!R.weeks.length){o.plan={start:t,weeks:R.weeks||[]};o.notice={red:1,date:1,txt:`You missed ${missed} week${missed>1?'s':''}, and there isn't enough time left before ${osLong(o.cfg.game)} to ramp back up safely. Please push your game-ready date back.`};save();return}
- o.plan={start:t,weeks:R.weeks};o.repeat=false;
- o.notice={date:1,txt:`You missed ${missed===1?'a week':missed+' weeks'}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${R.n} week${R.n>1?'s':''} before ${osShort(o.cfg.game)}. You can push your date back instead if you can.`};save()}
+ const gm=osShort(o.cfg.game),mw=missed===1?'a week':missed+' weeks';
+ if(!R.ok){o.notice={red:1,date:1,txt:`You missed ${mw}, and your game-ready date has passed. Pick a new date to build a new plan.`};save();return}
+ o.plan={start:R.start,weeks:R.weeks};o.repeat=false;
+ const push=' Push your game-ready date back if you can.';const nw=R.weeks.filter(w=>w.key!=='gap').length;
+ o.notice={date:1,txt:R.sd?`You've been off ${down} days, so you're on the ${R.sd}-day return program first${R.weeks.some(w=>w.key!=='sd')?`, then back into your bullpens before ${gm}`:''}.`+(R.late?` It finishes after ${gm}.`+push:'')
+  :`You missed ${mw}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${nw} week${nw>1?'s':''} before ${gm}.`+(R.tight||R.late?` That's not much time.`+push:' You can push your date back instead if you can.'),red:R.late?1:0};save()}
 // ---- events ----
 document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
  if(d.osset){OSED[d.osset]=d.v;if(d.osset==='type')OSED.target=d.v==='rp'?40:65;return renderOffseason()}
@@ -3666,11 +3717,11 @@ document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#
  if(d.osok){o.notice=null;save();return renderOffseason()}
  if(d.osdel){ask({title:'Delete your throwing plan?',body:'Your plan and the sessions you logged in it will be removed.',ok:'Delete'}).then(y=>{if(!y)return;const old=S.os;S.os=null;save();renderOffseason();toast('Plan deleted',()=>{S.os=old;save();renderOffseason()})});return}
  if(d.oscleared){o.stop=null;o.flags=0;o.repeat=false;save();return renderOffseason()}
- if(d.os48!=null){const L=o.log[t]||(o.log[t]={});L.s48=+d.os48;save();if(+d.os48===1)osFlag('You were still sore 48 hours after your last throwing day.');return renderOffseason()}
+ if(d.os48!=null){const L=o.log[t]||(o.log[t]={});L.s48=+d.os48;if(+d.os48===1&&!L.f48){L.f48=1;osFlag('You were still sore 48 hours after your last throwing day.')}save();return renderOffseason()}
  if(d.osready){const L=o.log[t]||(o.log[t]={});L.pre=1;save();return renderOffseason()}
  if(d.osromsave){const f=b.closest('[data-osrom]'),fv=+f.querySelector('[data-rf="f"]').value,ev=f.querySelector('[data-rf="e"]').value;const L=o.log[t]||(o.log[t]={});
-  if(d.osromsave==='pre'){if(L.s48==null){toast('Answer the soreness question first');return}
-   if(fv&&ev!==''){L.pre={f:fv,e:+ev};if(!o.base)o.base={f:fv,e:+ev};else if(o.base.f-fv>=10||o.base.e-(+ev)>=10)osFlag(`Your elbow motion is down 10° or more from your baseline (bend ${o.base.f}°, straighten ${o.base.e}°).`)}else L.pre=1}
+  if(d.osromsave==='pre'){if(L.s48==null&&osHadThrow(t)){toast('Answer the soreness question first');return}
+   if(fv&&ev!==''){L.pre={f:fv,e:+ev};if(!o.base)o.base={f:fv,e:+ev};else if((o.base.f-fv>=10||o.base.e-(+ev)>=10)&&!L.fRom){L.fRom=1;osFlag(`Your elbow motion is down 10° or more from your baseline (bend ${o.base.f}°, straighten ${o.base.e}°).`)}}else L.pre=1}
   else if(fv&&ev!=='')L.post={f:fv,e:+ev};else L.post=1;save();return renderOffseason()}
  if(d.osdone){const cur=osDayAt(t),day=o.repeat&&o.lastDay?o.lastDay:cur&&cur.day;if(!day)return;const L=o.log[t]||(o.log[t]={});L.done=1;L.n=OS.dayN(day);L.hi=day.hi?1:0;if(o.repeat){o.repeat=false}o.lastDay=day;save();return renderOffseason()}
  if(d.ossore){const L=o.log[t];if(!L)return;L.sore=d.ossore;if(d.ossore==='sharp'){o.stop={d:t,why:'You reported sharp pain.'}}save();return renderOffseason()}
@@ -3685,7 +3736,8 @@ document.addEventListener('input',e=>{if(!OSED||!e.target.closest('#v-offseason'
  if(id==='ostg')OSED.target=e.target.value;else if(id==='osgame')OSED.game=e.target.value;else if(id==='osoff')OSED.off=e.target.value;else if(id==='osdist')OSED.dist=e.target.value;else return;
  if(id!=='ostg'&&id!=='osdist'){const a=document.activeElement&&document.activeElement.id;renderOffseason();const el=a&&document.getElementById(a);if(el&&el.focus){el.focus();if(el.type==='number'){const v=el.value;el.value='';el.value=v}}}});
 // soreness 48 h or ROM loss: repeat the step once; a second time means see a doctor or PT
-function osFlag(why){const o=S.os;o.flags=(o.flags||0)+1;if(o.flags>=2){o.stop={d:today(),why:why+' This has happened twice.'};return}
+function osFlag(why){const o=S.os;if(o.flagD&&OS.diff(o.flagD,today())>=7)o.flags=0;// resets after a clean week (Anthony 2026-12-18)
+ o.flagD=today();o.flags=(o.flags||0)+1;if(o.flags>=2){o.stop={d:today(),why:why+' This has happened twice.'};o.flagD=today();return}
  o.repeat=true;o.notice={txt:why+' Repeat your last session today instead of moving ahead. If it happens again, get checked by your doctor or PT.'}}
 
 // ===== Healthy-thrower path (Anthony, Dec 18): players who didn't have Tommy John. =====
@@ -3742,11 +3794,11 @@ function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c
   h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care · ${an} this week (aim for 2-3)</p><h3 style="margin-top:0">${o.ac[t]?'✓ Arm care done':'After your hard throwing days'}</h3>${o.ac[t]?'<button type="button" class="quiet" data-osac="0">Undo</button>':'<button type="button" class="pri wide" data-hystartac>Start arm care</button>'}</div>`}
  else{if(wi>=0)h+=`<div class="hsrow"><span>Today's throwing</span><span>Week ${wi+1} · ${esc(P.weeks[wi].name)}</span></div>`+hyPre(t,cur)+osToday(t,cur)+hyAcCard(osArmCare(t,cur));
   if(c.role==='p'){const pi=P.weeks.findIndex(w=>w.days.some(d=>d.pen));if(pi>wi){const n=pi-Math.max(wi,0);h+=`<a class="hgl hmile" data-hyprog style="display:flex;margin-top:var(--s4)"><span class="mt"><b>Bullpens start ${n===1?'next week':'in '+n+' weeks'}</b><span class="small muted">Week ${pi+1} · ${esc(P.weeks[pi].name)}</span></span><span class="chev" aria-hidden="true">›</span></a>`}}}
- h+=`<p class="small muted" style="margin-top:var(--s5)">Normal soreness is OK. Sharp pain, soreness that lasts more than 48 hours${c.elbow==='y'?', or losing elbow motion':''} are reasons to slow down. This is a guide, not medical advice.</p>`;
+ h+=`<p class="small muted" style="margin-top:var(--s5)">Normal soreness is OK. ${c.elbow==='y'?'Sharp pain, soreness that lasts more than 48 hours, or losing elbow motion':'Sharp pain or soreness that lasts more than 48 hours'} are reasons to slow down. This is a guide, not medical advice.</p>`;
  $('#hhbody').innerHTML=h}
 let HPSEG='throw';
 function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t);
- let h=`<p class="eyebrow">${P.weeks.length} weeks · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${c.target} pitches`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
+ let h=`<p class="eyebrow">${P.weeks.length} week${P.weeks.length===1?'':'s'} · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${c.target} pitches`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
  if(HPSEG==='ac'){let an=0;if(wi>=0){const s=osWkStart(Math.min(wi,P.weeks.length-1));for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])an++}
   h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">After throwing · 2-3 times a week</p><h3 style="margin-top:0">Arm care</h3><p class="small muted" style="margin:0">Warm-up before you throw, arm care after your hard throwing days. Check off a section when you've done it, here or at PT.${wi>=0?` Arm care ${an} this week.`:''}</p>${hySec('bw')}${hySec('pre')}${hySec('ac')}<button type="button" class="pri wide" data-hystartac style="margin-top:var(--s4)">${o.ac[t]?'Arm care done today · Do it again':'Start arm care'}</button></div>`}
  else{if(wi>=0&&wi<P.weeks.length)h+=osWeekCard(wi);
@@ -3756,7 +3808,7 @@ function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=to
 // swap the builder's "Done arm care" for the guided workout (videos, timers, sets), which marks it done at the end
 function hyAcCard(h){return h.replace(/<details><summary class="small">The routine:[\s\S]*?<\/details>/,'<p class="small muted" style="margin:0 0 var(--s3)">'+hyACB().it.length+' exercises with videos and timers.</p>').replace(/<button type="button" class="pri wide" data-osac="1"[^>]*>Done arm care<\/button>/,'<button type="button" class="pri wide" data-hystartac>Start arm care</button><button type="button" class="quiet wide" data-hyblk="ac" style="margin-top:var(--s2)">Already did it? Mark done</button>')}
 // band warm-up and pre-throw plyos: part of every throwing day, shown with videos, not checked off (Anthony, Dec 18)
-function hyPre(t,cur){const o=S.os,day=cur&&cur.day,L=o.log[t];if(!day||o.stop||L&&L.done)return '';
+function hyPre(t,cur){const o=S.os,day=cur&&cur.day,L=o.log[t];if(!day||day.k==='catch'||o.stop||L&&L.done)return '';
  return `<div class="hgl"><p class="eyebrow">Before you throw</p><h3 style="margin-top:0">Warm-up</h3>${hySec('bw')}${hySec('pre')}</div>`}
 // healthy sections (Anthony, Dec 18): band warm-up, pre-throw plyos, arm care. Each can be checked off as a whole.
 function hySecList(k){return k==='bw'?BW:k==='pre'?PRE:(hyACB().it||[])}
