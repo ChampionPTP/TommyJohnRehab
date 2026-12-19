@@ -77,7 +77,7 @@ h3,.t-heading{font:var(--t-heading);letter-spacing:.01em}
 .stack-4>*+*{margin-top:var(--s4)}
 /* top bar: floating glass buttons; the bar itself only fades in behind the title once you scroll */
 .topbar{position:sticky;top:0;z-index:50;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--s4) 0;display:flex;align-items:center;gap:var(--s3);background:transparent;transition:background-color .2s}
-.topbar::before{content:'';position:absolute;inset:0 0 -16px;z-index:-1;background:linear-gradient(180deg,rgba(10,12,16,.92) 0%,rgba(10,12,16,.72) 70%,rgba(10,12,16,0) 100%);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+/* no mask-image here: iOS WebKit drops a masked backdrop-filter layer, which let page text show through the title (Dec 19) */.topbar::before{content:'';position:absolute;inset:0 0 -20px;z-index:-1;background:linear-gradient(180deg,rgba(10,12,16,.97) 0%,rgba(10,12,16,.95) 72%,rgba(10,12,16,0) 100%);opacity:0;transition:opacity .2s;pointer-events:none}
 body.scrolled .topbar::before{opacity:1}
 .topbar .tt{flex:1;font:600 17px/1.2 var(--font);text-align:center;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.scrolled .topbar .tt{opacity:1;transform:none}
@@ -735,8 +735,8 @@ body.has-rest-bar .exnext{visibility:hidden}
 .hmile .ic svg{width:20px;height:20px;fill:none;stroke:#e8b931;stroke-width:2}.hmile b{display:block;font-size:15px}.hmile span.s{font-size:13px;color:rgba(255,255,255,.6)}.hmile .chev{margin-left:auto;color:rgba(255,255,255,.5)}
 #cid:not([open]){display:none}
 /* Program remodel (Dec 2026): P1 week strip + superset cards, P2 you-are-here, P3 throwing countdown */
-#v-plan,#v-roadmap,#v-throwing,#v-measure,#v-progress,#v-trophy,#v-cal{position:relative;isolation:isolate}
-#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-measure::before,#v-progress::before,#v-trophy::before,#v-cal::before{content:"";position:absolute;left:0;right:0;top:calc(-56px - env(safe-area-inset-top,0px));height:calc(700px + 56px + env(safe-area-inset-top,0px));z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
+#v-plan,#v-roadmap,#v-throwing,#v-hprog,#v-measure,#v-progress,#v-trophy,#v-cal{position:relative;isolation:isolate}
+#v-plan::before,#v-roadmap::before,#v-throwing::before,#v-hprog::before,#v-measure::before,#v-progress::before,#v-trophy::before,#v-cal::before{content:"";position:absolute;left:0;right:0;top:calc(-56px - env(safe-area-inset-top,0px));height:calc(700px + 56px + env(safe-area-inset-top,0px));z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 0%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 #v-throwing.gold::before{background:radial-gradient(ellipse 60% 40% at 12% 0%,rgba(255,255,255,.12),transparent 60%),radial-gradient(ellipse 120% 50% at 50% 95%,rgba(232,185,49,.16),transparent 65%),linear-gradient(180deg,#161a22,var(--bg,#0a0c10))}
 .wkstrip{display:flex;padding:12px 10px;margin:0}.wkc{flex:1;text-align:center}.wkc span{display:block;font-size:12px;color:rgba(255,255,255,.55)}
 .wkc i{display:grid;place-items:center;width:32px;height:32px;margin:8px auto 0;border-radius:50%;background:rgba(255,255,255,.08);font-style:normal;font-weight:700;font-size:14px;color:#fff}
@@ -793,7 +793,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .thwk{display:flex;margin-top:8px}.thd{flex:1;text-align:center}.thd span{display:block;font-size:11px;color:rgba(255,255,255,.55)}.thd b{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.55);margin-top:4px}
 .thd i{display:grid;place-items:center;width:30px;height:30px;margin:6px auto 0;border-radius:50%;font-style:normal;font-weight:700;font-size:13px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
 .thd.did i{background:#e8b931;color:#111}.thd.now i{background:var(--action);color:#fff;box-shadow:0 0 0 3px rgba(220,38,38,.3)}.thd.plan i{border:2px solid #e8b931;background:none}.thd.did b,.thd.now b,.thd.plan b{color:rgba(255,255,255,.85)}
-#thnow{padding:18px}.thgold{color:#e8b931}#thnow .thbig{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:46px;line-height:1;margin-top:6px}
+#thnow,#hynow{padding:18px}#hynow .thbig{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:46px;line-height:1;margin-top:6px}.thgold{color:#e8b931}#thnow .thbig{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:46px;line-height:1;margin-top:6px}
 .thlad>div{display:flex;align-items:center;gap:12px;margin-top:10px}.thlad span{width:56px;font-size:13px;font-weight:600;color:rgba(255,255,255,.4)}.thlad i{flex:1;height:22px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
 .thlad i b{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#e8b931)}.thlad em{width:30px;text-align:right;font-style:normal;font-family:var(--font-display);font-weight:700;font-size:19px;color:rgba(255,255,255,.3)}.thlad .on span{color:#fff}.thlad .on em{color:#e8b931}
 .thsore{padding:16px;margin-top:var(--s4)}.thq{margin:0 0 var(--s2);font-size:13px;color:rgba(255,255,255,.65)}
@@ -2602,7 +2602,7 @@ const TOUR_HY=[
  {v:'hhome',s:'#tbstreak',t:'Your streak',b:'Days in a row that you open the app, do arm care or throw. One missed day a week is forgiven. Tap it for your progress.'},
  {v:'hhome',s:'#v-hhome .ostoday',t:'Today\'s throwing',b:'On throwing days, do the band warm-up and pre-throw plyos, answer a quick soreness check, then follow the session. Tap Done when you finish and tell us how the arm feels.'},
  {v:'hhome',s:'#v-hhome [data-hystartac]',t:'Arm care',b:'After your hard throwing days, tap Start arm care. The app walks you through each exercise with videos and timers.'},
- {v:'hprog',s:'#v-hprog .seg',t:'Your plan',b:'Every week of your ramp-up, plus your arm care routine.'},
+ {v:'hprog',s:'#v-hprog .gseg',t:'Your plan',b:'Every week of your ramp-up, plus your arm care routine.'},
  {v:'hprogress',s:'#hgbody .hgl',t:'Progress',b:'Your arm health and arm care week by week, and how your arm felt after throwing.'},
  {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your throwing.'},
  {s:'#tbmenu',t:'You',b:'Change your plan, manage your account, or take this tour again.'},
@@ -3873,13 +3873,55 @@ function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c
  $('#hhbody').innerHTML=h}
 let HPSEG='throw';
 function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t);
- let h=`<p class="eyebrow">${P.weeks.length} week${P.weeks.length===1?'':'s'} · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c)}`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
+ // same look as the TJ Program > Throwing page (Anthony, Dec 19): big title, segmented control, week strip, next-session ladder
+ let h=`<div class="ghead"><p class="eyebrow">${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c)}`:''} · game ready ${osShort(c.game)}</p><div class="gtitle">Your program</div><div class="gseg" role="tablist">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" role="tab" data-hpseg="${k}" aria-selected="${HPSEG===k}">${l}</button>`).join('')}</div></div>`;
  if(HPSEG==='ac'){let an=0;if(wi>=0){const s=osWkStart(Math.min(wi,P.weeks.length-1));for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])an++}
   h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">After throwing · 2-3 times a week</p><h3 style="margin-top:0">Arm care</h3>${(()=>{const n=hyAcStreak();return `<div class="hyacs">${FLAME}<span><b>${n} ${n===1?'week':'weeks'}</b> in a row with 2 or more sessions</span></div>`})()}<p class="small muted" style="margin:0">Warm-up before you throw, arm care after your hard throwing days. Check off a section when you've done it, here or at PT.${wi>=0?` Arm care ${an} this week.`:''}</p>${hySec('bw')}${hySec('pre')}${hySec('ac')}<button type="button" class="pri wide" data-hystartac style="margin-top:var(--s4)">${o.ac[t]?'Arm care done today · Do it again':'Start arm care'}</button></div>`}
- else{if(wi>=0&&wi<P.weeks.length)h+=osWeekCard(wi);
-  h+=`<div class="hgl osall" style="padding:6px 18px">${P.weeks.map((w,i)=>`<div class="oswrow${i===wi?' c':''}"><div><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${w.days.filter(d=>d.k!=='catch').length} days · ${Math.round(w.n)} throws${w.days.some(d=>d.pen)?' · pens '+w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0)).join(' and '):''}</span></div><button type="button" class="quiet" data-oswk="${i}">View</button></div>`).join('')}</div>`;
-  h+=`<div class="btnrow" style="margin-top:var(--s4)"><button type="button" data-osedit="1">Change my plan</button><button type="button" class="quiet" data-osextra="1">Log extra throws</button><button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`}
+ else h+=hyThrowTab();
  $('#hpbody').innerHTML=h}
+// every planned throwing day (optional easy catch left out), in order, with its date
+function hySessions(){const P=S.os.plan,out=[];P.weeks.forEach((w,wi)=>w.days.filter(d=>d.k!=='catch').sort((x,y)=>x.o-y.o).forEach(d=>out.push({d:OS.add(osWkStart(wi),d.o),day:d,w,wi})));return out}
+function hyDayRows(day){const r=day.rows.map(x=>[typeof x[0]==='number'?x[0]+' ft':x[0],x[1]]);if(day.pd)r.push(['Pulldowns',day.pd]);if(day.line)r.push(['On a line',15]);if(day.pen)r.push(['Bullpen',day.pen.join(' + ')]);return r}
+function hyThrowTab(){const o=S.os,P=o.plan,t=today(),wi=osWeekIdx(t),L=S.os.log,all=hySessions(),wk=w=>w.name;
+ if(wi>=P.weeks.length)return `<div class="hgl" id="hynow"><p class="eyebrow thgold">Plan complete</p><div class="thbig">Game ready</div><p class="small muted" style="margin:0">Keep throwing on your team's schedule. Log games and bullpens from Today.</p></div>`+hyAllWeeks(all,-1);
+ // next session: today's if it isn't done yet, otherwise the next planned day
+ let ix=all.findIndex(x=>x.d>t||(x.d===t&&!(L[t]&&L[t].done)));const nx=all[ix],isT=nx&&nx.d===t,doneT=!!(L[t]&&L[t].done);
+ // this week strip
+ const mon=monOf(t),pm=Object.fromEntries(all.map(x=>[x.d,x]));
+ let h=`<div class="hgl thcal" role="button" tabindex="0" data-hycal aria-label="Open your throwing calendar"><div class="row2"><span class="thcalh">${wi<0?'Starts '+osShort(P.start):'This week'}</span><span class="thcall">Calendar ›</span></div><div class="thwk">${[...Array(7)].map((_,i)=>{const d=OS.add(wi<0?P.start:mon,i),did=!!(L[d]&&L[d].done),p=pm[d],td=d===t;
+  const k=did?'did':td&&p?'now':p?'plan':'rest';return `<div class="thd ${k}"><span>${'MTWTFSS'[(parseD(d).getDay()+6)%7]}</span><i>${did?'✓':k==='now'?'•':k==='plan'?'':'z'}</i><b>${did?'Done':k==='now'?'Today':p?(p.day.pen?'Pen':p.day.k==='light'?'Easy':'Throw'):'Rest'}</b></div>`}).join('')}</div></div>`;
+ // next session card with the distance ladder
+ if(o.stop)h+=`<div class="hgl" id="hynow"><div class="alert red" style="margin:0"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div></div>`;
+ else if(nx){const day=nx.day,ft=day.rows.filter(r=>typeof r[0]==='number'),mine=ft.map(r=>r[0]),top=Math.max(0,...mine);
+  const dist=[...new Set(all.flatMap(x=>x.day.rows.map(r=>r[0]).filter(v=>typeof v==='number')))].sort((a,b)=>a-b),up=dist.filter(x=>x>top).slice(0,2);
+  const rows=[...up.map(x=>[x,0]),...ft.map(r=>[r[0],+r[1]||0])].sort((a,b)=>b[0]-a[0]),mx=Math.max(1,...rows.map(r=>r[1])),N=Math.round(OS.dayN(day));
+  const other=[];if(day.wu)other.push(['45 ft','Warm-up']);if(day.pd)other.push(['Pulldowns (on the way back in)',day.pd]);if(day.line)other.push(['105, 90 and 60 ft on a line','5 each']);if(day.pen)other.push([`Bullpen${day.pen.length>1?' (up and down)':''}`,day.pen.join(' + ')]);
+  const when=isT?'Today':parseD(nx.d).toLocaleDateString('en-US',{weekday:'long'});
+  h+=`<div class="hgl" id="hynow">${!isT&&doneT?`<p class="small muted" style="margin:0 0 var(--s3)">✓ Today's session is done. Nice work.</p>`:!isT?`<p class="small muted" style="margin:0 0 var(--s3)">Rest day on your throwing calendar.</p>`:''}<p class="eyebrow thgold">Week ${nx.wi+1} · ${esc(wk(nx.w))} · ${esc(osDayLabel(day))}${isT?'':' · next: '+esc(when)}</p><div class="thbig">${N} throws</div><p class="small muted" style="margin:2px 0 var(--s3)">Session ${ix+1} of ${all.length}${day.pen?` · ${day.pen.reduce((a,b)=>a+b,0)}-pitch bullpen`:''}</p>
+  ${rows.length?`<div class="thlad">${rows.map(([d,n])=>`<div class="${n?'on':''}"><span>${d} ft</span><i><b style="width:${(n/mx*100).toFixed(0)}%"></b></i><em>${n||'–'}</em></div>`).join('')}</div>`:''}
+  ${other.length?`<table class="it" style="margin-top:var(--s3)">${other.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(String(b))}</td></tr>`).join('')}</table>`:''}
+  ${[day.eff,day.note&&day.note!=='Easy catch'?day.note:''].filter(Boolean).length?`<p class="small muted" style="margin:var(--s3) 0 0">${[day.eff,day.note].filter(Boolean).map(esc).join(' ')}</p>`:''}
+  ${isT?`<button type="button" class="pri wide" data-hytoday style="margin-top:var(--s4)">Start today's session →</button>`:`<button type="button" class="sec wide" data-osextra="1" style="margin-top:var(--s4)">Threw today? Log extra throws</button>`}</div>`}
+ // throws this week: planned in grey, logged in gold
+ if(wi>=0){const days=[...Array(7)].map((_,i)=>OS.add(mon,i)),got=days.map(d=>L[d]?(L[d].n||0)+(L[d].x||0):0),pl=days.map(d=>pm[d]?Math.round(OS.dayN(pm[d].day)):0),mx=Math.max(25,...got,...pl),tot=got.reduce((a,b)=>a+b,0),ptot=pl.reduce((a,b)=>a+b,0);
+  h+=`<div class="hgl" style="margin-top:var(--s4);padding:var(--s4)"><div class="row2"><h3 class="sech" style="margin:0">Throws this week</h3><b>${tot}<span class="small muted" style="font-weight:500"> of ${ptot}</span></b></div><div class="thbars">${days.map((d,i)=>`<div><i style="height:${Math.max(4,Math.max(got[i],pl[i])/mx*100)}%" class="${got[i]?'on':''}${d===t?' td':''}"></i><span>${'MTWTFSS'[i]}</span></div>`).join('')}</div>${(()=>{const R=osAcwr(t);return R?`<p class="small muted" style="margin:var(--s3) 0 0">Last 7 days: ${R.r.toFixed(2)} times your usual week (aim for 0.8 to 1.3).</p>`:''})()}</div>`}
+ h+=hyAllWeeks(all,wi);
+ // how to do it + recent sessions, like the TJ page
+ const notes=[...new Set(P.weeks.map(w=>w.note).filter(Boolean))];notes.push('Normal soreness is OK. Sharp pain, or soreness that lasts more than 48 hours, is a reason to slow down and get checked.','Pen = bullpen. Pulldowns = hard throws on a line on the way back in from long toss.');
+ h+=`<details class="card fold"><summary><h3>How to do it</h3></summary><ul class="small">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`;
+ const rec=Object.keys(L).filter(d=>L[d].done||L[d].x).sort().reverse().slice(0,6);
+ h+=`<h3 style="margin-top:var(--s5)">Recent sessions</h3><ul class="list small">${rec.map(d=>{const x=osDayAt(d),g=L[d];return `<li>${esc(osShort(d))}: ${g.done&&x&&x.day?esc(`Week ${x.wi+1} · ${x.w.name}, ${Math.round(g.n||0)} throws`):''}${g.done&&g.x?', ':''}${g.x?esc(g.x+' extra throws'):''}${g.sore?esc(', '+({none:'no soreness',ok:'normal soreness',sharp:'sharp pain'}[g.sore]||'')):''}</li>`}).join('')||'<li class="muted">No sessions logged yet.</li>'}</ul>`;
+ h+=`<div class="btnrow" style="margin-top:var(--s5)"><button type="button" data-osedit="1">Change my plan</button>${isT||!nx||o.stop?'<button type="button" class="quiet" data-osextra="1">Log extra throws</button>':''}<button type="button" class="quiet" data-osdel="1">Delete plan</button></div>`;
+ return h}
+// whole plan as the TJ program list: one row per week, open to see each day
+function hyAllWeeks(all,wi){const P=S.os.plan,L=S.os.log,t=today();
+ return `<details class="hgl thallf"${wi<0?' open':''}><summary><span>All ${P.weeks.length} weeks · ${all.length} sessions</span><span class="chev" aria-hidden="true">›</span></summary><div class="wkl">${P.weeks.map((w,i)=>{const ds=all.filter(x=>x.wi===i),st=i===wi?'cur':ds.length&&ds.every(x=>L[x.d]&&L[x.d].done)?'done':'';
+  const pens=w.days.filter(d=>d.pen).map(d=>d.pen.reduce((a,b)=>a+b,0));
+  return `<details class="wk ${st}"${st==='cur'?' open':''}><summary><span class="wkm">${st==='done'?'✓':''}</span><span class="wkt"><b>Week ${i+1}: ${esc(w.name)}</b><span class="small muted">${osShort(osWkStart(i))} · ${ds.length} days · ${Math.round(w.n)} throws${pens.length?' · pens '+pens.join(' and '):''}</span></span>${st==='cur'?'<span class="pill now">Now</span>':''}</summary><div class="days">${ds.map(x=>{const dn=L[x.d]&&L[x.d].done,cu=x.d===t&&!dn;return `<div class="day ${cu?'cur':dn?'done':''}"><b>${esc(osLong(x.d))}${cu?' · today':dn?' ✓':''}</b><ul>${hyDayRows(x.day).map(([a,b])=>`<li><span>${esc(String(a))}</span><span>${esc(String(b))}</span></li>`).join('')}</ul></div>`}).join('')}</div>${w.note?`<p class="small muted">${esc(w.note)}</p>`:''}</details>`}).join('')}</div></details>`}
+function hyCalHTML(){const all=hySessions(),pm=Object.fromEntries(all.map(x=>[x.d,x])),L=S.os.log,t=today(),P=S.os.plan,mon=monOf(P.start<t?t:P.start),end=all.length?all[all.length-1].d:t;
+ let g='';for(let w=0;w<26;w++){const ws=OS.add(mon,w*7);if(ws>end)break;g+=`<div class="tcw">${[...Array(7)].map((_,i)=>{const d=OS.add(ws,i),p=pm[d],did=!!(L[d]&&L[d].done),past=d<t;
+  return `<div class="tcd${p?' p':''}${did?' did':''}${d===t?' td':''}${past&&!did&&p?' past':''}"><span>${parseD(d).getDate()}</span>${did?'<b>✓</b>':p?`<b>${p.day.pen?'Pen':Math.max(0,...p.day.rows.map(r=>typeof r[0]==='number'?r[0]:0))||''}</b>`:''}</div>`}).join('')}</div>`}
+ return `<p class="small muted" style="margin:0 0 var(--s3)">Your plan, day by day. Throw days show the farthest distance (ft) or Pen for a bullpen. If a day doesn't happen, the plan moves back a day.</p><div class="tchd">${'MTWTFSS'.split('').map(x=>`<span>${x}</span>`).join('')}</div>${g}<p class="small muted" style="margin-top:var(--s3)">Game ready ${esc(osLong(S.os.cfg.game))}.</p>`}
 // swap the builder's "Done arm care" for the guided workout (videos, timers, sets), which marks it done at the end
 function hyAcCard(h){return h.replace(/<details><summary class="small">The routine:[\s\S]*?<\/details>/,'<p class="small muted" style="margin:0 0 var(--s3)">'+hyACB().it.length+' exercises with videos and timers.</p>').replace(/<button type="button" class="pri wide" data-osac="1"[^>]*>Done arm care<\/button>/,'<button type="button" class="pri wide" data-hystartac>Start arm care</button><button type="button" class="quiet wide" data-hyblk="ac" style="margin-top:var(--s2)">Already did it? Mark done</button>')}
 // band warm-up and pre-throw plyos: part of every throwing day, shown with videos, not checked off (Anthony, Dec 18)
@@ -3922,13 +3964,15 @@ function hyAcList(){const B=hyACB();if(!B)return '';return `<ul class="hacl">${B
 function hyScoreSheet(){const s=hyScore(),bar=(t,sub,v,m)=>`<div class="hsbar"><div class="t">${t}<span>${esc(sub)}</span></div><b>${v}<small class="muted">/${m}</small></b><div class="p"><i style="width:${Math.round(100*v/m)}%"></i></div></div>`;
  const tip=s.ac<40?'Arm care after your next hard throwing day will bump this up.':s.wl<40?'Sticking to your plan this week will bump this up.':s.fe<20?'Take it easy and follow the plan. Your score comes back as the arm settles.':'Keep doing what you\'re doing.';
  openModal('Arm health',`<div class="hhero" style="gap:var(--s4)"><div class="hring" style="width:104px;height:104px">${hyRing(s.n/100,'var(--green,#34c77b)','OF 100',s.n)}</div><div class="hmsg"><h3>${s.w} week</h3><p class="small">Built from following the plan and how the arm feels this week, and arm care over the last 2 weeks.</p></div></div>${bar('Workload',s.wlT,s.wl,40)}${bar('Arm care',s.acT,s.ac,40)}${bar('How it feels',s.feT,s.fe,20)}<p class="small muted" style="margin-top:var(--s4)">${tip}</p>`,1)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hyscore],[data-hyprog],[data-hpseg],[data-hyac],[data-hyswitch],[data-hystartac],[data-hyvid],[data-hyblk]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hyscore],[data-hyprog],[data-hpseg],[data-hyac],[data-hyswitch],[data-hystartac],[data-hyvid],[data-hyblk],[data-hytoday],[data-hycal]');if(!b)return;const d=b.dataset;
  if(d.hyblk){const k=d.hyblk,on=!hySecDone(k);if(k==='ac'){if(on)S.os.ac[today()]=1;else delete S.os.ac[today()]}blkMark(hySecList(k),on);if(on)toast((k==='ac'?'Arm care':k==='bw'?'Band warm-up':'Pre-throw plyos')+' done');return route.v==='hprog'?renderHProg():renderHHome()}
  if(d.hyvid)return openInfo(d.hyvid,'v');
  if(d.hystartac!=null)return hyStartAC();
  if(d.hyscore!=null)return hyScoreSheet();
  if(d.hyprog!=null){location.hash='hprog';return}
  if(d.hpseg){HPSEG=d.hpseg;return renderHProg()}
+ if(d.hytoday!=null){location.hash='hhome';return}
+ if(d.hycal!=null)return openModal('Your throwing calendar',hyCalHTML());
  if(d.hyac!=null)return openModal('Arm care',`<p class="small">Champion PT's standard routine, the same every time. 2 sets of 10, slow, 10 seconds rest.</p>${hyAcList()}`,1);
  if(d.hyswitch!=null){closeModal();ask({title:'Switch to Tommy John rehab?',body:S.tjProfile?'Your surgery plan comes back as you left it. Your throwing plan stays saved.':'You\'ll set up your surgery plan. Your throwing plan stays saved.',ok:'Switch'}).then(y=>{if(!y)return;S.path='tj';if(S.tjProfile){S.profile=S.tjProfile;delete S.tjProfile;save();ONB=0;goView('today');return}save();ONB=1;location.hash='setup';route()})}});
 const VIEWS=['hhome','hprog','hprogress','offseason','gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
