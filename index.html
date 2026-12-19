@@ -3461,7 +3461,9 @@ const LT=[[60,10],[75,10],[90,10],[105,10],[120,10]];
 const MED=[[60,10],[75,10],[90,10]];
 // pen sizes from the target game pitch count: peak = 60-65% of target, capped 30 relievers / 50 starters
 // first pen at most 20; a peak over 65% of the target steps down 5 (45 target -> 25). Anthony 2026-12-18.
-function penSizes(target,type){let peak=Math.min(type==='rp'?30:50,r5(target*0.62));if(peak/target>0.65)peak-=5;
+function penSizes(target,type,age){let peak=Math.min(type==='rp'?30:50,r5(target*0.62));if(peak/target>0.65)peak-=5;
+ // A 1-inning reliever's game count is small, so 60-65% would give tiny pens: floor 25 (20 for 12 and under). Anthony 2026-12-19.
+ if(type==='rp'&&age)peak=Math.max(peak,age==='u12'?20:25);
  const p3=r5(peak*.75),half=r5(peak/2),p1=Math.min(20,half),p2=half>20?r5((p1+p3)/2):p3;
  return{peak,p1,p2,p3}}
 const split=n=>n>=30?[Math.ceil(n/2/5)*5,n-Math.ceil(n/2/5)*5]:[n];
@@ -3525,7 +3527,7 @@ function fitQ(seq,n){const A=seq.slice();
   break}
  return A}
 const clone=x=>JSON.parse(JSON.stringify(x));
-function stageWeek(k,cfg){if(isPen(k))return clone(penWeek(k,penSizes(cfg.target,cfg.type)));return clone((PF[k]||QF[k]))}
+function stageWeek(k,cfg){if(isPen(k))return clone(penWeek(k,penSizes(cfg.target,cfg.type,cfg.age)));return clone((PF[k]||QF[k]))}
 const dayN=d=>d.k==='catch'?0:d.n!=null?d.n:d.rows.reduce((a,r)=>a+(typeof r[1]==='number'?r[1]:0),0)+(d.pen?d.pen.reduce((a,b)=>a+b,0):0)+(d.pd||0)+(d.line?15:0);
 const weekN=w=>w.days.reduce((a,d)=>a+dayN(d),0);
 OS.dayN=dayN;OS.weekN=weekN;
@@ -3612,11 +3614,15 @@ const OSWD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const osLong=s=>parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const osShort=s=>parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const OSROLE={p:'Pitcher',c:'Catcher',if:'Infielder',of:'Outfielder'};
+// Game pitch ranges by age and role (Anthony 2026-12-19). The plan builds to the top of the range. mx = Pitch Smart daily max.
+const OSAGE=[['u12','Under 13',[50,65],[20,35],'75-85'],['13','13-14',[60,75],[25,40],'95'],['15','15-16',[65,80],[25,45],'95'],['17','17-18',[75,90],[25,45],'105'],['19','19-22',[85,100],[25,40],'120'],['23','23+',[85,100],[15,30],'']];
+function osRange(age,type){const a=OSAGE.find(x=>x[0]===age);return a?a[type==='rp'?3:2]:null}
+const osRangeTxt=c=>{const r=c.age&&osRange(c.age,c.type);return r?`${r[0]}-${r[1]} pitches a game`:`${c.target}-pitch target`};
 const OSAC=['Band ER/IR','Standing full can (45°, thumb up)','Standing lateral raises (palms in)','Biceps curls','Side-lying ER','Prone I (palm back)','Prone T (palm toward you)','Prone Y (thumb up)','Prone row','Forearm flexion (palm up)','Forearm extension (palm down)','Forearm pronation/supination','Ulnar deviation (toward pinky)','Radial deviation (toward thumb)','Grip','Finger grip'];
 let OSED=null;// intake draft while editing
 const osS=()=>S.os||(S.os={log:{},ac:{}});
 function osCfgDefault(){const p=S.profile||S.tjProfile||{};const role=p.ps==='p'||!p.ps?'p':(['c','if','of'].includes(p.ps)?p.ps:'if');
- return{role,type:'sp',target:65,game:'',off:'',dist:'',elbow:S.profile||S.tjProfile?'y':'',two:'n'}}
+ return{role,type:'sp',age:'',target:65,game:'',off:'',dist:'',elbow:S.profile||S.tjProfile?'y':'',two:'n'}}
 // Week/day helpers on the stored plan
 function osPlan(){const o=S.os;return o&&o.plan}
 function osWeekIdx(d){const P=osPlan();if(!P)return -1;const k=Math.floor(OS.diff(P.start,d)/7);return k}
@@ -3641,7 +3647,7 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
  ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
  <div class="field"><label>Do you also play a position?</label><div class="seg">${chip('two','y','Yes, two-way')}${chip('two','n','No')}</div><span class="small muted">Two-way players follow the pitching plan. Log the throws you make at your position as extra throws so they count in your workload.</span></div>
- <div class="field"><label for="ostg">Pitches you want to throw in a game</label><input type="number" id="ostg" min="40" max="80" step="5" inputmode="numeric" value="${esc(c.target)}"><span class="small muted">40 to 80. Your biggest bullpen will be about 60-65% of this${c.type==='rp'?' (30 at most for relievers)':' (50 at most)'}.</span></div>`:''}
+ <div class="field" id="osage"><label>Your age</label><div class="seg osrole" style="grid-template-columns:repeat(3,1fr)">${OSAGE.map(a=>chip('age',a[0],a[1])).join('')}</div><span class="small muted">${(()=>{const a=OSAGE.find(x=>x[0]===c.age),r=a&&a[c.type==='rp'?3:2];return r?`${c.type==='rp'?'Relievers':'Starters'} your age usually throw ${r[0]}-${r[1]} pitches in a game, so your plan gets you ready to throw up to ${r[1]}.${a[4]?` Pitch Smart's daily limit at your age is ${a[4]}.`:''}`:'Sets how many pitches your plan builds you up to for a game.'})()}</span></div></div>`:''}
  <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
  <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
  <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone starts at the beginning of the program, so this doesn't change your plan.</span></div>
@@ -3650,7 +3656,7 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <button type="button" class="pri wide" id="osbuild">${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
  <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
-function osCfgNum(c){return{role:c.role,type:c.type,target:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
+function osCfgNum(c){const rg=c.role==='p'&&c.age&&osRange(c.age,c.type);return{role:c.role,type:c.type,age:c.role==='p'?c.age||'':'',target:rg?rg[1]:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
 // ---- one day's session ----
 function osRows(day){const ft=x=>typeof x==='number'?x+' ft':esc(x);
  const rows=day.rows.map(r=>`<tr><td>${ft(r[0])}</td><td>${esc(r[1])}</td></tr>`);
@@ -3664,7 +3670,7 @@ function osSession(day,w){return `${osRows(day)}<p class="small muted" style="ma
 function renderOffseason(){const box=$('#osbody');const o=S.os;
  if(!o||!o.plan||OSED){$('#oseye').textContent='Offseason throwing';$('#ostitle').textContent=o&&o.plan?'Change your plan':'Build your throwing plan';box.innerHTML=osIntake();return}
  osMissed();const P=o.plan,t=today(),wi=osWeekIdx(t),c=o.cfg,cur=osDayAt(t),left=OS.diff(t,c.game);
- $('#oseye').textContent=`${OSROLE[c.role]}${c.role==='p'?` · ${c.target}-pitch target`:''}`;$('#ostitle').textContent='Offseason throwing';
+ $('#oseye').textContent=`${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c)}`:''}`;$('#ostitle').textContent='Offseason throwing';
  let h=`<div class="hgl osh"><p class="eyebrow">Game ready ${osLong(c.game)}</p><div class="osbig">${left>0?left:0}<span>${left===1?'day':'days'} to go</span></div>`+
   (wi<0?`<p class="small">Your plan starts ${osLong(P.start)}. Rest until then.</p>`:wi>=P.weeks.length?`<p class="small">You've finished the plan.</p>`:`<p class="small">Week ${wi+1} of ${P.weeks.length} · ${esc(P.weeks[wi].name)}</p>`)+
   `<div class="oswks">${P.weeks.map((w,i)=>`<i class="${i<wi?'d':i===wi?'c':''}" title="${esc(w.name)}"></i>`).join('')}</div></div>`;
@@ -3729,9 +3735,9 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P)return;if(o.stop){o.pc
   :`You missed ${mw}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${nw} week${nw>1?'s':''} before ${gm}.`+(R.tight||R.late?` That's not much time.`+push:' You can push your date back instead if you can.'),red:R.late?1:0};save()}
 // ---- events ----
 document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
- if(d.osset){OSED[d.osset]=d.v;if(d.osset==='type')OSED.target=d.v==='rp'?40:65;return renderOffseason()}
+ if(d.osset){OSED[d.osset]=d.v;return renderOffseason()}
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
- if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
+ if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:OSED.role==='p'&&!OSED.age?['osage','Pick your age.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
   if(miss){const f=$('#'+miss[0]),fd=f&&f.closest('.field');if(fd){fd.classList.add('need');fd.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return}
   const c=osCfgNum(OSED);if(S.tjProfile)c.elbow='y';const r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
  if(d.oscancel){OSED=null;return renderOffseason()}
@@ -3756,7 +3762,7 @@ document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#
 document.addEventListener('click',e=>{if(e.target.id!=='osxsave')return;const t=today(),o=osS(),n=+($('#osxn').value||0);const L=o.log[t]||(o.log[t]={});L.x=n;save();closeModal();renderOffseason()});
 // Typing only refreshes the preview, so the iPhone keyboard and date picker stay open.
 // 'change' too: iOS can commit a date without an 'input' event, which left Build my plan stuck (Dec 19).
-const OSF={ostg:'target',osgame:'game',osoff:'off',osdist:'dist'};
+const OSF={osgame:'game',osoff:'off',osdist:'dist'};
 function osRead(){if(!OSED)return;for(const id in OSF){const el=document.getElementById(id);if(el)OSED[OSF[id]]=el.value}}
 function osField(e){if(!OSED||!OSF[e.target.id]||!e.target.closest('#v-offseason'))return;osRead();const pv=$('#osprev');if(pv)pv.innerHTML=osPrev(OSED);const f=e.target.closest('.field');if(f)f.classList.remove('need')}
 document.addEventListener('input',osField);document.addEventListener('change',osField);
@@ -3865,7 +3871,7 @@ function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c
  $('#hhbody').innerHTML=h}
 let HPSEG='throw';
 function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t);
- let h=`<p class="eyebrow">${P.weeks.length} week${P.weeks.length===1?'':'s'} · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${c.target} pitches`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
+ let h=`<p class="eyebrow">${P.weeks.length} week${P.weeks.length===1?'':'s'} · game ready ${osShort(c.game)}</p><h2 style="margin-top:var(--s2)">${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c)}`:''}</h2><div class="seg" role="tablist" style="margin:var(--s4) 0">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" class="chip" data-hpseg="${k}" aria-pressed="${HPSEG===k}">${l}</button>`).join('')}</div>`;
  if(HPSEG==='ac'){let an=0;if(wi>=0){const s=osWkStart(Math.min(wi,P.weeks.length-1));for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])an++}
   h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">After throwing · 2-3 times a week</p><h3 style="margin-top:0">Arm care</h3>${(()=>{const n=hyAcStreak();return `<div class="hyacs">${FLAME}<span><b>${n} ${n===1?'week':'weeks'}</b> in a row with 2 or more sessions</span></div>`})()}<p class="small muted" style="margin:0">Warm-up before you throw, arm care after your hard throwing days. Check off a section when you've done it, here or at PT.${wi>=0?` Arm care ${an} this week.`:''}</p>${hySec('bw')}${hySec('pre')}${hySec('ac')}<button type="button" class="pri wide" data-hystartac style="margin-top:var(--s4)">${o.ac[t]?'Arm care done today · Do it again':'Start arm care'}</button></div>`}
  else{if(wi>=0&&wi<P.weeks.length)h+=osWeekCard(wi);
