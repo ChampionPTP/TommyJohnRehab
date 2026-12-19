@@ -3614,9 +3614,6 @@ function osWeekIdx(d){const P=osPlan();if(!P)return -1;const k=Math.floor(OS.dif
 function osDayAt(d){const P=osPlan(),wi=osWeekIdx(d);if(!P||wi<0||wi>=P.weeks.length)return null;const o=OS.diff(P.start,d)-wi*7,w=P.weeks[wi];return{w,wi,day:w.days.find(x=>x.o===o)||null,o}}
 const osWkStart=wi=>OS.add(osPlan().start,wi*7);
 function osWeekLogged(wi){const P=osPlan();if(!P)return 0;let n=0;for(let i=0;i<7;i++){const L=S.os.log[OS.add(P.start,wi*7+i)];if(L)n+=(L.n||0)+(L.x||0)}return n}
-function osRatioNow(){const P=osPlan(),wi=osWeekIdx(today());if(!P||wi<2||wi>=P.weeks.length)return null;
- const hist=S.os.hist||[];const T=hist.concat(P.weeks.slice(0,wi).map((w,i)=>w.key==='gap'?null:osWeekLogged(i)).filter(x=>x!=null));const prev=T.slice(-4);const avg=prev.reduce((a,b)=>a+b,0)/prev.length;
- const cur=osWeekLogged(wi);return avg>0?{r:cur/avg,cur,avg,plan:P.weeks[wi].n}:null}
 // ---- intake ----
 function osPrev(c){let prev='';const t=today();
  if(c.game&&c.off!==''){const r=OS.build(osCfgNum(c),t);
@@ -3663,7 +3660,7 @@ function renderOffseason(){const box=$('#osbody');const o=S.os;
   `<div class="oswks">${P.weeks.map((w,i)=>`<i class="${i<wi?'d':i===wi?'c':''}" title="${esc(w.name)}"></i>`).join('')}</div></div>`;
  if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
  if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
- const W=osRatioNow();if(W&&W.r>1.3)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} this week, ${W.r.toFixed(1)} times your average of the last 4 weeks (aim for 0.8 to 1.3). Ease back the rest of this week.</div>`;
+ const W=osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
  h+=osToday(t,cur);
  h+=osArmCare(t,cur);
  if(wi<P.weeks.length)h+=osWeekCard(Math.max(0,wi));
@@ -3692,8 +3689,8 @@ function osNext(t){for(let i=1;i<=14;i++){const d=OS.add(t,i),x=osDayAt(d);if(x&
 function osWeekCard(wi){const P=S.os.plan,w=P.weeks[wi],s=osWkStart(wi),t=today();
  const cells=[0,1,2,3,4,5,6].map(i=>{const d=OS.add(s,i),day=w.days.find(x=>x.o===i),L=S.os.log[d];
   return `<button type="button" class="osday${d===t?' t':''}${L&&L.done?' done':''}${day&&day.k!=='catch'?'':' rest'}" data-osday="${d}"><span>${OSWD[parseD(d).getDay()]}</span><b>${L&&L.done?'✓':day?day.k==='catch'?'·':Math.round(OS.dayN(day))||'·':'–'}</b></button>`}).join('');
- const R=osRatioNow();
- return `<div class="hgl"><p class="eyebrow">${osWeekIdx(t)<0?'Week 1 · starts '+osShort(s):'This week'} · ${esc(w.name)}</p><div class="osdays">${cells}</div><p class="small muted" style="margin:var(--s3) 0 0">${Math.round(osWeekLogged(wi))} of ${Math.round(w.n)} planned throws done.${R?` Workload: ${R.r.toFixed(2)} times your 4-week average (aim for 0.8 to 1.3).`:''} ${esc(w.note)}</p></div>`}
+ const R=osAcwr(t);
+ return `<div class="hgl"><p class="eyebrow">${osWeekIdx(t)<0?'Week 1 · starts '+osShort(s):'This week'} · ${esc(w.name)}</p><div class="osdays">${cells}</div><p class="small muted" style="margin:var(--s3) 0 0">${Math.round(osWeekLogged(wi))} of ${Math.round(w.n)} planned throws done.${R?` Last 7 days: ${R.r.toFixed(2)} times your usual week (aim for 0.8 to 1.3).`:''} ${esc(w.note)}</p></div>`}
 function osArmCare(t,cur){const o=S.os,P=o.plan,wi=osWeekIdx(t);if(!P||wi<0||wi>=P.weeks.length)return '';
  const s=osWkStart(wi);let n=0;for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])n++;
  const hiToday=cur&&cur.day&&cur.day.hi,doneT=!!o.ac[t],L=o.log[t];
@@ -3703,9 +3700,11 @@ function osArmCare(t,cur){const o=S.os,P=o.plan,wi=osWeekIdx(t);if(!P||wi<0||wi>
  if(!hiToday&&!doneT)return h;
  return h+`<div class="hgl"><p class="eyebrow">Arm care · ${n} this week (aim for 2-3)</p><h3 style="margin-top:0">${doneT?'✓ Arm care done':'Arm care after you throw'}</h3><details><summary class="small">The routine: 2 sets of 10, slow, 10 sec rest</summary><ol class="small osac">${OSAC.map(x=>`<li>${esc(x)}</li>`).join('')}<li>Self elbow motion at the end of a table (2 min)</li></ol></details>${doneT?`<button type="button" class="quiet" data-osac="0">Undo</button>`:`<button type="button" class="pri wide" data-osac="1"${L&&L.done?'':' disabled'}>Done arm care</button>${L&&L.done?'':'<p class="small muted" style="margin:var(--s2) 0 0">Do it after today\'s throwing.</p>'}`}</div>`}
 // ---- missed weeks: pitchers in bullpens get a short-duration return program; others repeat their last week (1 missed) or drop back one stage (2+); then refit into the time left ----
-function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const wi=osWeekIdx(t);if(wi<1||wi>=P.weeks.length+1)return;
+function osMissed(){const o=S.os,P=o.plan,t=today();if(!P)return;if(o.stop){o.pchk=t;return}const wi=osWeekIdx(t);if(wi>=P.weeks.length+1)return;
+ if(wi>=0&&wi<P.weeks.length)osPush();
  const days=Object.keys(o.log).filter(d=>o.log[d].done&&d>=P.start&&d<t).sort();const lastD=days[days.length-1],lastWi=days.length?osWeekIdx(lastD):-1;
- const missed=P.weeks.slice(lastWi+1,wi).filter(w=>w.key!=='gap').length;if(missed<1)return;// the optional easy-catch week never counts as missed
+ // a week of missed days (7 pushes since the last throw) still uses the missed-week rules: repeat the last week, or go back a stage
+ const pushes=(o.push||[]).filter(d=>d>=P.start&&(!lastD||d>lastD)).length,missed=Math.floor(pushes/7);if(missed<1)return;
  const ri=lastWi<0?0:missed===1?lastWi:Math.max(0,lastWi-1);
  // keep the weeks actually thrown, so the workload ratio carries on after the restart
  const hist=(o.hist||[]).concat(P.weeks.slice(0,Math.max(0,lastWi+1)).map((w,i)=>w.key==='gap'?null:osWeekLogged(i)).filter(x=>x!=null));
@@ -3714,7 +3713,7 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P||o.stop)return;const w
  o.hist=hist;Object.keys(o.log).forEach(d=>{if(d<t&&!o.log[d].done)delete o.log[d]});
  const gm=osShort(o.cfg.game),mw=missed===1?'a week':missed+' weeks';
  if(!R.ok){o.notice={red:1,date:1,txt:`You missed ${mw}, and your game-ready date has passed. Pick a new date to build a new plan.`};save();return}
- o.plan={start:R.start,weeks:R.weeks};o.repeat=false;
+ o.plan={start:R.start,weeks:R.weeks};o.repeat=false;o.push=[];o.pchk=t;
  const push=' Push your game-ready date back if you can.';const nw=R.weeks.filter(w=>w.key!=='gap').length;
  o.notice={date:1,txt:R.sd?`You've been off ${down} days, so you're on the ${R.sd}-day return program first${R.weeks.some(w=>w.key!=='sd')?`, then back into your bullpens before ${gm}`:''}.`+(R.late?` It finishes after ${gm}.`+push:'')
   :`You missed ${mw}, so we ${missed===1?'repeated your last week':'went back one stage'} and fit the rest into the ${nw} week${nw>1?'s':''} before ${gm}.`+(R.tight||R.late?` That's not much time.`+push:' You can push your date back instead if you can.'),red:R.late?1:0};save()}
@@ -3724,7 +3723,7 @@ document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
  if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
   if(miss){const f=$('#'+miss[0]),fd=f&&f.closest('.field');if(fd){fd.classList.add('need');fd.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return}
-  const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
+  const c=osCfgNum(OSED),r=OS.build(c,t);if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
  if(d.oscancel){OSED=null;return renderOffseason()}
  if(d.osedit){OSED=Object.assign(osCfgDefault(),o.cfg);o.notice=null;save();scrollTo(0,0);return renderOffseason()}
  if(d.osok){o.notice=null;save();return renderOffseason()}
@@ -3775,13 +3774,39 @@ function hyRoute(){const h=location.hash.slice(1),pl=hyHasPlan(),el=pl&&S.os.cfg
 {const _ro=renderOffseason;renderOffseason=function(){if(isHealthy()&&route.v!=='offseason'){if(OSED||!hyHasPlan()){location.hash='offseason';return}return route.v==='hprog'?renderHProg():renderHHome()}return _ro()}}
 // arm health score /100: workload 40, arm care 40, how the arm feels 20 (Anthony, Dec 18). Encouraging words only.
 // a day counts as throwing for the back-to-back check when a hard session was done or extra throws were logged (light and optional catch don't count)
+// acute:chronic workload ratio on day t for actual throws and for the plan as it stands. Today counts once it's logged.
+function osAcwr(t){const o=S.os,P=o.plan;if(!P||OS.diff(P.start,t)<14)return null;const Lt=o.log[t],end=Lt&&(Lt.done||Lt.x)?t:OS.add(t,-1);
+ const act=d=>{const L=o.log[d];return L?(L.n||0)+(L.x||0):0},pln=d=>{const x=osDayAt(d);return x&&x.day&&x.day.k!=='catch'?OS.dayN(x.day):0};
+ const win=(f,a,b)=>{let n=0;for(let d=a;d<=b;d=OS.add(d,1))n+=f(d);return n};
+ const a0=OS.add(end,-6),c1=OS.add(a0,-1),c0=[OS.add(a0,-28),P.start].sort()[1],pd=OS.diff(c0,c1)+1;if(pd<7)return null;
+ const ra=(f)=>{const c=win(f,c0,c1)/(pd/7);return c>0?win(f,a0,end)/c:null};const r=ra(act);if(r==null)return null;return{r,plan:ra(pln),cur:win(act,a0,end)}}
+function osRampHi(t){const W=osAcwr(t);return W&&W.r>Math.max(1.3,W.plan||0)?W:null}
+// missed day (Anthony, Dec 19): a planned throwing day that wasn't thrown pushes the rest of the plan back a day. Nothing is skipped
+// and the spacing stays the same. If that runs past the day before the game, rest days near the end are taken out (never between two
+// hard days), then the last sessions if it still doesn't fit, and the player is told and can push the game date back.
+function osFlat(P){const F=[];P.weeks.forEach((w,k)=>{for(let o=0;o<7;o++)F[k*7+o]=w.days.find(x=>x.o===o)||null});return F}
+function osRegroup(P,F){const W=P.weeks,N=Math.ceil(F.length/7),out=[];for(let k=0;k<N;k++){const w=Object.assign({},W[Math.min(k,W.length-1)],{days:[]});for(let o=0;o<7;o++){const d=F[k*7+o];if(d)w.days.push(Object.assign({},d,{o}))}w.n=OS.weekN(w);out.push(w)}P.weeks=out}
+function osPush(){const o=S.os,P=o.plan,t=today();if(!o.pchk)o.pchk=t>P.start?t:P.start;let d=o.pchk>P.start?o.pchk:P.start,n=0;const F=osFlat(P);
+ while(d<t){const i=OS.diff(P.start,d),x=i>=0&&i<F.length?F[i]:null;if(x&&x.k!=='catch'&&!(o.log[d]&&o.log[d].done)){F.splice(i,0,null);n++;(o.push=o.push||[]).push(d)}d=OS.add(d,1)}
+ o.pchk=t;if(!n)return 0;
+ while(F.length&&!F[F.length-1])F.pop();
+ const lim=OS.diff(P.start,o.cfg.game)-1,ti=OS.diff(P.start,t),hard=q=>!!(q&&q.hi);let rm=0,cut=0;
+ for(let j=F.length-2;j>ti&&F.length-1>lim;j--)if(!F[j]&&!(hard(F[j-1])&&hard(F[j+1]))){F.splice(j,1);rm++}
+ while(F.length-1>lim&&F.length-1>ti){if(F.pop())cut++}
+ osRegroup(P,F);o.push=o.push.slice(-60);
+ const gm=osShort(o.cfg.game),dw=n===1?'a day':n+' days';
+ o.notice=rm||cut?{date:1,txt:`You missed a throwing day, so your plan moved back ${dw}. To still be ready by ${gm}, we ${rm?`took out ${rm} rest day${rm>1?'s':''} near the end`:''}${rm&&cut?' and ':''}${cut?`dropped the last ${cut} session${cut>1?'s':''}`:''}. You can push your game-ready date back instead.`}
+  :{txt:`You missed a throwing day, so your plan moved back ${dw}. Nothing is skipped: the session you missed is next.`};
+ save();return n}
 function osThrew(d){const L=S.os.log[d];return !!(L&&((L.done&&L.hi)||(L.x>0)))}
 // two planned hard sessions in a row only happen in the short return program after time off, which is the plan itself, so that pair isn't counted
 function osB2B(t){const pl=d=>{const L=S.os.log[d];return !!(L&&L.done&&L.hi&&!(L.x>0))};let n=0;for(let i=0;i<7;i++){const d=OS.add(t,-i),y=OS.add(d,-1);if(osThrew(d)&&osThrew(y)&&!(pl(d)&&pl(y)))n++}return n}
 function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add(t,-i));
- let wl=40,wlT='Right on plan';const R=t===today()?osRatioNow():null;
- {let pl=0,dn=0;last.forEach(d=>{const x=osDayAt(d),L=o.log[d],did=L&&L.done;if(x&&x.day&&x.day.k!=='catch'&&(d<t||did)){pl++;if(did)dn++}});if(pl){wl=Math.round(40*dn/pl);wlT=dn===pl?`All ${pl} throwing days done`:`${dn} of ${pl} throwing days done`}}
- if(R&&R.r>1.3){wl=Math.round(wl*Math.max(0,1-(R.r-1.3)/.5));wlT='Ramping up a little fast'}
+ // workload (Anthony, Dec 19): acute:chronic ratio (last 7 days vs the 4 weeks before). Full points inside 0.8-1.3, or inside
+ // whatever the plan itself prescribes for this day; 10 points off per 0.1 outside that (slide rate is a guess). Not scored in the first 2 weeks.
+ let wl=40,wlT='Right on plan';const W=osAcwr(t);
+ if(W){const hi=Math.max(1.3,W.plan||0),lo=Math.min(.8,W.plan==null?.8:W.plan),off=W.r>hi?W.r-hi:W.r<lo?lo-W.r:0;
+  if(off>0){wl=Math.max(0,40-Math.round(off*100));wlT=W.r>hi?'Throwing more than your plan. Ease back a little':'Throwing less than your plan lately'}else wlT='Workload right on track'}
  // back-to-back hard throwing (Anthony, Dec 19): a hard session or extra throws on two days in a row costs 10 workload points per pair (20 at most; size is a guess)
  const b2b=osB2B(t);if(b2b){wl=Math.max(0,wl-Math.min(20,10*b2b));wlT='Threw on back-to-back days. Rest a day between throwing days'}
  // arm care (Anthony, Dec 19): one session owed per hard throwing day over the last 2 weeks (4 at most),
@@ -3808,7 +3833,7 @@ function hyRing(f,col,u,num){const r=55,C=2*Math.PI*r;f=Math.max(.03,Math.min(1,
 function hyAlerts(){const o=S.os;let h='';
  if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
  if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
- const W=osRatioNow();if(W&&W.r>1.3)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} this week, ${W.r.toFixed(1)} times your average of the last 4 weeks (aim for 0.8 to 1.3). Ease back the rest of this week.</div>`;
+ const W=osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
  return h}
 function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),cur=osDayAt(t),left=OS.diff(t,c.game),done=wi>=P.weeks.length,inS=left<0;
  {const hr=new Date().getHours();$('#hhgreet').textContent=hr<5?'Good evening':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}
