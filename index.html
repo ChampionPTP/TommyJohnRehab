@@ -696,7 +696,7 @@ body.has-rest-bar .exnext{visibility:hidden}
 .onbw,.onbbar,.onbt,.onbnext,.onbonly,.optl{display:none}
 .onb .lede,.onb>.wrap>h2,.onb .onbsave{display:none}
 .onb [data-step]{display:none}.onb[data-step="0"] .onbw{display:block}.onb[data-step="0"] form{display:none}
-.onb[data-step="p"] [data-step="p"],.onb[data-step="1"] [data-step="1"],.onb[data-step="2"] [data-step="2"],.onb[data-step="3"] [data-step="3"],.onb[data-step="4"] [data-step="4"]{display:block}
+.onb[data-step="p"] [data-step="p"],.onb[data-step="s"] [data-step="s"],.onb[data-step="1"] [data-step="1"],.onb[data-step="2"] [data-step="2"],.onb[data-step="3"] [data-step="3"],.onb[data-step="4"] [data-step="4"]{display:block}
 .onb:not([data-step="0"]) .onbbar{display:flex}.onb:not([data-step="0"]) .onbnext{display:block;margin-top:var(--s6)}.onb .onbonly{display:block}
 .onb .optl{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)}.onb .field select{display:none}
 .optc{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);text-align:left;padding:15px var(--s4);border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 15.5px/1.3 var(--font);box-shadow:none;min-height:52px}
@@ -858,8 +858,10 @@ body.has-rest-bar .exnext{visibility:hidden}
   <h2>Your surgery and plan</h2>
   <p class="lede">These set your week and tailor a few precautions. They are saved to your account when available, otherwise in this browser.</p>
   <form id="f">
-    <div class="onbt" data-step="p"><div class="onbtt">What brings you here?</div><p class=onbts>This picks which plan you get.</p></div>
-    <div data-step="p"><select id="path" hidden><option value="tj">I'm recovering from Tommy John surgery</option><option value="healthy">I'm healthy and getting ready for the season</option></select></div>
+    <div class="onbt" data-step="p"><div class="onbtt">What brings you here?</div><p class=onbts>Had Tommy John surgery but you're back playing? Pick healthy.</p></div>
+    <div data-step="p"><select id="path" hidden><option value="tj">I'm rehabbing after Tommy John surgery</option><option value="healthy">I'm healthy and throwing</option></select></div>
+    <div class="onbt" data-step="s"><div class="onbtt">What season are you in?</div><p class=onbts>We'll start you in the right place.</p></div>
+    <div data-step="s"><select id="season" hidden><option value="off">Starting the offseason</option><option value="build" selected>Building up for the season</option><option value="in">In season</option><option value="rest">Taking time off</option></select></div>
     <div class="onbt" data-step="1"><div class="onbtt">Which surgery did you have?</div></div>
     <div data-step="1"><div class="field"><label for="st">Type of surgery</label>
       <select id="st"><option value="rec">UCL reconstruction (tendon graft only)</option><option value="hy">Hybrid: reconstruction plus internal brace</option><option value="ib">UCL repair with internal brace (no graft)</option></select></div></div>
@@ -2806,18 +2808,20 @@ $('#ci').addEventListener('submit',e=>{e.preventDefault();const t=today(),f=CIQ.
  const prev=S.ci.slice();S.ci=S.ci.filter(c=>c.date!==t);S.ci.unshift({date:t,pain:+$('#pain').value,f});S.ci=S.ci.slice(0,120);save();showFlags(S.ci[0]);ciStat(S.ci[0]);closeModal();renderHome(S.ci[0]);renderPill(1);gameCheck();$('#flagbox').scrollIntoView({behavior:'smooth',block:'center'});
  toast('Check-in saved.',()=>{S.ci=prev;save();renderToday();openCi()})});
 let ONB=0;const ONBN=4;
-function onbCards(){['path','st','side','ps','gr','ibl'].forEach(id=>{const sel=$('#'+id);let box=sel.nextElementSibling;if(!box||!box.classList.contains('optl')){box=document.createElement('div');box.className='optl';sel.after(box);
+function onbCards(){['path','season','st','side','ps','gr','ibl'].forEach(id=>{const sel=$('#'+id);let box=sel.nextElementSibling;if(!box||!box.classList.contains('optl')){box=document.createElement('div');box.className='optl';sel.after(box);
   box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;box.classList.remove('need');sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));onbCards()})}
   box.innerHTML=[...sel.options].filter(o=>!o.disabled&&o.value!==''||id==='ibl').map(o=>`<button type="button" class="optc" data-v="${o.value}" aria-pressed="${sel.value===o.value}"><span>${esc(o.textContent)}</span><i></i></button>`).join('')})}
 function onbRender(){const sec=$('#v-setup'),on=!S.profile;sec.classList.toggle('onb',on);if(!on){sec.removeAttribute('data-step');return}
- sec.dataset.step=ONB;onbCards();sec.querySelectorAll('.onbdots i').forEach((d,i)=>d.classList.toggle('on',ONB!=='p'&&i<ONB));sec.querySelector('.onbn').textContent=ONB&&ONB!=='p'?ONB+'/'+ONBN:'';
+ sec.dataset.step=ONB;onbCards();sec.querySelectorAll('.onbdots i').forEach((d,i)=>d.classList.toggle('on',typeof ONB==='number'&&i<ONB));sec.querySelector('.onbn').textContent=typeof ONB==='number'&&ONB?ONB+'/'+ONBN:'';
  sec.querySelector('.onbnext').textContent=ONB===ONBN?'Build my plan':'Continue';$('#tbt').textContent=ONB?'Set up your plan':''}
 $('#v-setup').addEventListener('click',e=>{const b=e.target.closest('[data-onb]');if(!b)return;const a=b.dataset.onb;
  if(a==='signin'){window.tjAccount&&window.tjAccount.open('in',()=>{if(S.profile||(isHealthy()&&hyHasPlan()))return;ONB='p';onbRender();scrollTo(0,0)});return}// An account with no saved plan still gets the path question (Dec 19).
  if(a==='create'){const go=()=>{if(S.profile)return;ONB='p';onbRender();scrollTo(0,0)};if(window.tjAccount)window.tjAccount.open('up',go);else go();return}
- if(a==='back'){ONB=ONB==='p'?0:ONB===1?'p':Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
+ if(a==='back'){ONB=ONB==='p'?0:ONB==='s'||ONB===1?'p':Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
  if(ONB>0){const bad=[...$('#v-setup').querySelectorAll(`#f>[data-step="${ONB}"] input,#f>[data-step="${ONB}"] select`)].find(x=>!x.closest('[hidden]')&&!x.checkValidity());if(bad){const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');bx.scrollIntoView({behavior:'smooth',block:'center'});toast('Pick one to continue.')}else bad.reportValidity();return}}
- if(ONB==='p'){if($('#path').value==='healthy'){S.path='healthy';save();ONB=0;goView('today');return}S.path='tj';ONB=1;onbRender();scrollTo(0,0);return}
+ if(ONB==='p'){if($('#path').value==='healthy'){ONB='s';onbRender();scrollTo(0,0);return}S.path='tj';ONB=1;onbRender();scrollTo(0,0);return}
+ // Healthy players: which part of the year they're in sets the intake's wording (Anthony, Dec 19). In-season mode isn't built yet.
+ if(ONB==='s'){S.path='healthy';S.season=$('#season').value;save();ONB=0;goView('today');return}
  if(ONB===ONBN){// Last page: send them back to any earlier answer that's missing, never a silent dead button (Dec 19).
   const bad=[...$('#f').querySelectorAll('input,select')].find(x=>!x.closest('[hidden]')&&!x.checkValidity());const st=bad&&bad.closest('#f>[data-step]');
   if(st&&st.dataset.step!==String(ONB)){ONB=st.dataset.step==='p'?'p':+st.dataset.step;onbRender();scrollTo(0,0);setTimeout(()=>{const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');toast('Pick one to continue.')}else bad.reportValidity()},60);return}
@@ -3632,7 +3636,8 @@ function osPrev(c){let prev='';const t=today();
 function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
  const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
  const t=today();
- return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>
+ const SEA={off:`<div class="alert amb">Take your time off first: 6 to 8 weeks or more, 12 is ideal. Pick the date you need to be game ready and your plan starts when the time off is done.</div>`,rest:`<div class="alert amb">Rest up. Pick the date you need to be game ready next, and we'll start your ramp-up on the right day.</div>`,in:`<div class="alert amb">Full in-season tracking is coming soon. For now, set up a plan for when you next need to be game ready. Keep doing arm care twice a week during the season.</div>`},sea=!hyHasPlan()&&S.path==='healthy'&&SEA[S.season]||'';
+ return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>${sea}
  <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
  ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
  <div class="field"><label>Do you also play a position?</label><div class="seg">${chip('two','y','Yes, two-way')}${chip('two','n','No')}</div><span class="small muted">Two-way players follow the pitching plan. Log the throws you make at your position as extra throws so they count in your workload.</span></div>
@@ -3640,7 +3645,7 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <div class="field"><label for="osgame">Game-ready date</label><input type="date" id="osgame" min="${t}" value="${esc(c.game)}"><span class="small muted">The first day you need to be ready for full games. College and pro players are usually ready about February, high school about late March.</span></div>
  <div class="field"><label for="osoff">Weeks since you last threw</label><input type="number" id="osoff" min="0" max="52" inputmode="numeric" value="${esc(c.off)}"><span class="small muted">We recommend 6-8 or more weeks off before you start (12 is ideal).</span></div>
  <div class="field"><label for="osdist">How far can you throw comfortably right now? <span class="muted">(optional)</span></label><select id="osdist"><option value="">Haven't thrown yet</option>${[45,60,90,120].map(x=>`<option value="${x}"${String(c.dist)===String(x)?' selected':''}>${x} ft${x===120?' or more':''}</option>`).join('')}</select><span class="small muted">Everyone starts at the beginning of the program, so this doesn't change your plan.</span></div>
- ${S.tjProfile?`<div class="field" id="oselbow"><label>Elbow measuring</label><span class="small muted">Stays on because you had Tommy John surgery. We'll ask you to check your elbow motion before and after you throw.</span></div>`:`<div class="field" id="oselbow"><label>Have you had elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, we'll ask you to check your elbow motion before and after you throw.</span></div>`}
+ ${S.tjProfile?`<div class="field" id="oselbow"><label>Elbow measuring</label><span class="small muted">Stays on because you had Tommy John surgery. We'll ask you to check your elbow motion before and after you throw.</span></div>`:`<div class="field" id="oselbow"><label>Have you had Tommy John or other elbow surgery?</label><div class="seg">${chip('elbow','y','Yes')}${chip('elbow','n','No')}</div><span class="small muted">If yes, the Measure tab stays on so you can check your elbow motion before and after you throw.</span></div>`}
  <div id="osprev">${osPrev(c)}</div>
  <button type="button" class="pri wide" id="osbuild">${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
