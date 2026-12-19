@@ -181,7 +181,7 @@
     if (a === 'out') {
       return ask('Sign out?', 'Your progress is saved to your account. Sign in again to get it back on this phone.', 'Sign out', false, 'Sign out of your account? Your progress is saved to your account.').then(function (yes) {
         if (!yes) return;
-        return push().then(function () { return sb.auth.signOut(); }).then(function () { wipeLocal(); location.reload(); });
+        return push().then(function () { return signOutHere(); }).then(function () { wipeLocal(); location.reload(); });
       });
     }
     if (a === 'del') {
@@ -189,7 +189,10 @@
         if (!yes) return;
         return sb.rpc('delete_own_account').then(function (r) {
           if (r.error) { open(); return render('Could not delete: ' + r.error.message); }
-          return sb.auth.signOut().then(function () { wipeLocal(); location.reload(); });
+          // The account is already gone on the server, so only clear this phone's sign-in.
+          // A normal (global) sign-out asks the server first, and when that fails the
+          // saved sign-in stays and the app still shows "Signed in as" after the reload.
+          return sb.auth.signOut({ scope: 'local' }).then(forget, forget).then(function () { wipeLocal(); location.reload(); });
         });
       });
     }
@@ -201,6 +204,14 @@
     var p = window.tjAsk ? window.tjAsk({ title: title, body: body, ok: ok, danger: danger }) : Promise.resolve(confirm(fallback));
     return p.then(function (yes) { if (!yes) open(); return yes; });
   }
+  // Sign out everywhere; if the server can't be reached or refuses, still sign this phone out.
+  function signOutHere() {
+    return sb.auth.signOut().then(function (r) {
+      if (r && r.error) return sb.auth.signOut({ scope: 'local' }).then(forget, forget);
+    }, function () { return sb.auth.signOut({ scope: 'local' }).then(forget, forget); });
+  }
+  // Belt and braces: drop the saved sign-in by hand too.
+  function forget() { try { localStorage.removeItem('tjrehab.auth'); localStorage.removeItem('tjrehab.auth-code-verifier'); } catch (e) {} user = null; }
   function wipeLocal() { localStorage.removeItem(KEY); localStorage.removeItem(TS); localStorage.removeItem(SKIP); }
 
   window.tjAccount = { open: open, close: close, client: sb, user: function () { return user; } };
@@ -215,6 +226,16 @@
       try { window.dispatchEvent(new Event('tjauth')); } catch (e) {}
     });
     sb.auth.getSession().then(function (r) {
+      // A saved sign-in is trusted without asking the server. Check it once, and if the
+      // account no longer exists (deleted, or removed by an admin), sign this phone out.
+      if (r.data.session) {
+        sb.auth.getUser().then(function (g) {
+          var st = g && g.error && g.error.status;
+          if (st === 401 || st === 403 || st === 404) {
+            sb.auth.signOut({ scope: 'local' }).then(forget, forget).then(function () { syncPill(); try { window.dispatchEvent(new Event('tjauth')); } catch (e) {} });
+          }
+        });
+      }
       // The welcome screen has its own Create account button, so don't stack the sheet on top of it.
       var welcome = document.querySelector('#v-setup.onb');
       if (!r.data.session && !localStorage.getItem(SKIP) && !welcome) open();
