@@ -63,8 +63,11 @@
     '#tjacc input{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.08));background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5);font-size:16px}' +
     '#tjacc button{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;font:600 16px/1.2 var(--font,Inter,sans-serif);margin:0 0 8px;cursor:pointer}' +
     '#tjacc .p{background:var(--action,#dc2626);color:#fff}#tjacc .g{background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5)}#tjacc .l{background:none;color:var(--mute,#9aa3b2)}#tjacc .d{background:none;color:var(--danger,#f87171);margin-top:8px}' +
+    '#tjacc .pw{position:relative}#tjacc .pw input{padding-right:56px}#tjacc button.eye{position:absolute;right:4px;top:4px;width:44px;min-height:40px;height:40px;margin:0;padding:0;background:none;color:var(--mute,#9aa3b2);display:flex;align-items:center;justify-content:center}#tjacc button.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tjacc .hint{margin:-6px 0 12px;color:var(--mute,#9aa3b2);font-size:13px}' +
     '#tjacc .e{color:var(--danger,#f87171);font-size:14px;min-height:20px;margin:0 0 8px}#tjacc .e.ok{color:var(--mute,#9aa3b2)}#tjacc button:disabled{opacity:.55;cursor:default}' +
 '#tjpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:60;display:none;padding:9px 16px;border-radius:999px;border:1px solid #2a303b;background:rgba(20,24,31,.92);color:#e8e9ec;font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}';
+  var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   var el, pill;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function mount() {
@@ -129,10 +132,10 @@
         '<button class="g" data-a="close">Done</button><button class="l" data-a="out">Sign out</button><button class="d" data-a="del">Delete my account</button></div>';
     } else {
       var up = mode === 'up';
-      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2><p>' +
-        (up ? 'Your rehab plan and check-ins are backed up and follow you to a new phone.' : 'Welcome back. Sign in to get your plan and progress on this phone.') + '</p>' +
+      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2>' + (up ? '' : '<p>Welcome back.</p>') +
         '<input id="tjem" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" inputmode="email">' +
-        '<input id="tjpw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'Choose a password (8+ characters)' : 'Password') + '">' +
+        '<div class="pw"><input id="tjpw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'Choose a password' : 'Password') + '"><button type="button" class="eye" data-a="eye" aria-label="Show password" aria-pressed="false">' + EYE + '</button></div>' +
+        (up ? '<div class="hint">At least 8 characters</div>' : '') +
         '<div class="e">' + esc(msg || '') + '</div>' +
         (up ? '<button class="p" data-a="up">Create account</button><button class="g" data-a="to-in">I already have an account</button>'
             : '<button class="p" data-a="in">Sign in</button><button class="g" data-a="to-up">New here? Create an account</button><button class="l" data-a="reset">Forgot password</button>') +
@@ -146,6 +149,11 @@
   function act(a, btn) {
     var c;
     if (a === 'close') return close();
+    if (a === 'eye') {
+      var pw = document.getElementById('tjpw'), show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password'; btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); btn.innerHTML = show ? EYE_OFF : EYE; return;
+    }
     if (a === 'to-in' || a === 'to-up') {
       var keep = creds(); mode = a === 'to-in' ? 'in' : 'up'; render();
       document.getElementById('tjem').value = keep.email; return;
