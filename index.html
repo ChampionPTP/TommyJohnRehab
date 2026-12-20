@@ -3059,7 +3059,7 @@ function renderProgress(){if(!S.profile)return;$('#progeye').textContent='Week '
 function thenNow(){const R=[],X=exAll(),xs=e=>{const v=Math.round(-e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
  const rom=(S.rom||[]).filter(r=>r.arm==='op').sort((a,b)=>a.d.localeCompare(b.d));
  if(rom.length>1){const f=rom[0],l=rom[rom.length-1];if(l.flex>f.flex)R.push(['Elbow bend',Math.round(f.flex)+'°',Math.round(l.flex)+'°','first test<br>'+esc(fmtD(f.d))]);
-  const sh=e=>{const v=Math.round(e);return v>0?v+'° short':v<0?-v+'° past':'Straight'};if(l.ext<f.ext)R.push(['Elbow straightening',sh(f.ext),sh(l.ext),'first test<br>'+esc(fmtD(f.d))])}
+  const sh=e=>{const v=Math.round(e);return v>0?'−'+v+'°':v<0?'+'+(-v)+'°':'0°'};if(l.ext<f.ext)R.push(['Elbow straightening',sh(f.ext),sh(l.ext),'first test<br>'+esc(fmtD(f.d))])}
  const W=Object.entries(S.wt||{}).map(([id,h])=>{const ds=Object.keys(h||{}).filter(d=>(h[d]||[]).some(v=>v>0)).sort();if(ds.length<2)return null;
   const a=Math.max(...h[ds[0]]),b=Math.max(...h[ds[ds.length-1]]);return b>a?{n:(X[id]||[])[1]||(S.wtn||{})[id]||'Weight',a,b,d:ds[0],g:b-a}:null}).filter(Boolean).sort((x,y)=>y.g-x.g).slice(0,2);
  W.forEach(w=>R.push([w.n,lb(w.a),lb(w.b),'first logged<br>'+esc(fmtD(w.d))]));
