@@ -793,6 +793,16 @@ body.has-rest-bar .exnext{visibility:hidden}
 .thwk{display:flex;margin-top:8px}.thd{flex:1;text-align:center}.thd span{display:block;font-size:11px;color:rgba(255,255,255,.55)}.thd b{display:block;font-size:10px;font-weight:500;color:rgba(255,255,255,.55);margin-top:4px}
 .thd i{display:grid;place-items:center;width:30px;height:30px;margin:6px auto 0;border-radius:50%;font-style:normal;font-weight:700;font-size:13px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
 .thd.did i{background:#e8b931;color:#111}.thd.now i{background:var(--action);color:#fff;box-shadow:0 0 0 3px rgba(220,38,38,.3)}.thd.plan i{border:2px solid #e8b931;background:none}.thd.did b,.thd.now b,.thd.plan b{color:rgba(255,255,255,.85)}
+/* in-season day types (healthy throwers): High / Medium / Light / Rest */
+.sk-h{--k:#e76624}.sk-m{--k:#338ced}.sk-l{--k:#2bb3a3}.sk-r{--k:rgba(255,255,255,.4)}.sk-n{--k:rgba(255,255,255,.12)}
+.seachip{display:inline-block;font-size:12px;font-weight:700;line-height:1;padding:5px 10px;border-radius:99px;margin:0 0 var(--s2);background:color-mix(in srgb,var(--k) 22%,transparent);color:var(--k)}
+.sk-r.seachip{color:rgba(255,255,255,.75)}
+.seawk .thd i{border:2px solid var(--k);background:none;color:#fff}.seawk .thd.lg i{background:var(--k)}.seawk .thd.sk-n i{border-style:dashed}.seawk .thd.td i{box-shadow:0 0 0 3px rgba(255,255,255,.22)}.seawk .thd b{color:rgba(255,255,255,.8)}.seawk .thd.td span{color:#fff;font-weight:700}
+.seag{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin:var(--s4) 0 var(--s2)}.seag .band{position:absolute;top:0;bottom:0;background:rgba(52,199,123,.4);border-radius:5px}.seag b{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#fff}
+.seagl{position:relative;height:16px;font-size:11px;color:rgba(255,255,255,.55)}.seagl span{position:absolute;transform:translateX(-50%)}.seagl span:first-child{transform:none}.seagl span:last-child{transform:translateX(-100%)}
+.seal{list-style:none;margin:0;padding:0}.sealr{display:grid;grid-template-columns:96px auto 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}.sealr:first-child{border-top:0}.sealr .seachip{margin:0}.sealr .d{color:rgba(255,255,255,.65);font-size:13px}.sealr.td .d{color:#fff;font-weight:700}
+.seg.sea1{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+.seasm th,.seasm td{font-size:12px;padding:6px 4px;text-align:center}.seasm tr.on td{background:rgba(232,185,49,.16);font-weight:700}
 #thnow,#hynow{padding:18px}#hynow .thbig{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:46px;line-height:1;margin-top:6px}.thgold{color:#e8b931}#thnow .thbig{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:46px;line-height:1;margin-top:6px}
 .thlad>div{display:flex;align-items:center;gap:12px;margin-top:10px}.thlad span{width:56px;font-size:13px;font-weight:600;color:rgba(255,255,255,.4)}.thlad i{flex:1;height:22px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
 .thlad i b{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#e8b931)}.thlad em{width:30px;text-align:right;font-style:normal;font-family:var(--font-display);font-weight:700;font-size:19px;color:rgba(255,255,255,.3)}.thlad .on span{color:#fff}.thlad .on em{color:#e8b931}
@@ -2634,7 +2644,20 @@ const TOUR_HY=[
  {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your throwing.'},
  {s:'#tbmenu',t:'You',b:'Change your plan, manage your account, or take this tour again.'},
  {v:'hhome',t:'You\'re all set',b:'Normal soreness is fine. Sharp pain, or soreness that lasts more than 2 days, means slow down and get it checked. Follow your doctor, PT or coach if they tell you something different.'}];
-const tourSteps=()=>isHealthy()?TOUR_HY:TOUR_TJ;
+// in season (Dec 20): the same tour, pointed at the season's Today
+const TOUR_SEA=[
+ {v:'hhome',t:'Welcome to Champion',b:'Here is a one-minute tour of your season. You can restart it any time from the profile button at the top right.'},
+ {v:'hhome',s:'#v-hhome .hhero',t:'Your season',b:'Weeks into your season, and your next start if you are a starter. Tap it to see your schedule.'},
+ {v:'hhome',s:'#v-hhome .hscore',t:'Arm health score',b:'Your score out of 100: your workload (40), arm care (40) and how your arm feels (20). Tap it to see how it is scored.'},
+ {v:'hhome',s:'#tbstreak',t:'Your streak',b:'Days in a row that you open the app, do arm care or throw. One missed day a week is forgiven.'},
+ {v:'hhome',s:'#v-hhome [data-sealog]',t:'Log your throwing',b:'Log right after you throw, or answer the morning check-in about yesterday. Warm-ups count, so they are filled in for you.'},
+ {v:'hhome',s:'#v-hhome .seawk',t:'Your week',b:'Each day has one intensity: High, Medium, Light or Rest. Hard days stay spread out so you peak for each outing.'},
+ {v:'hprog',s:'#v-hprog .gseg',t:'Your program',b:'Your schedule, your workload and your arm care routine.'},
+ {v:'hprogress',s:'#hgbody .hgl',t:'Progress',b:'Your arm health, arm care and how your arm felt, week by week.'},
+ {s:TABSEL('team'),t:'Training room',b:'Ask the Champion physical therapists about your throwing.'},
+ {s:'#tbmenu',t:'You',b:'Change your setup, manage your account, or take this tour again.'},
+ {v:'hhome',t:'You\'re all set',b:'Normal soreness is fine. If your arm hurts for a few days in a row, get it checked. Follow your doctor, PT or coach if they tell you something different.'}];
+const tourSteps=()=>isHealthy()?(seaOn()?TOUR_SEA:TOUR_HY):TOUR_TJ;
 let TR=null;
 function tour(){if(TR)return;closeModal();closeMenu();const o=document.createElement('div');o.id='tour';o.className='tour';
  o.innerHTML='<div class="tspot none"></div><div class="ttip" role="dialog" aria-modal="true" aria-labelledby="ttt"></div>';document.body.appendChild(o);
@@ -2849,7 +2872,7 @@ $('#v-setup').addEventListener('click',e=>{const b=e.target.closest('[data-onb]'
  if(a==='back'){ONB=ONB==='p'?0:ONB==='s'||ONB===1?'p':Math.max(0,ONB-1);onbRender();scrollTo(0,0);return}
  if(ONB>0){const bad=[...$('#v-setup').querySelectorAll(`#f>[data-step="${ONB}"] input,#f>[data-step="${ONB}"] select`)].find(x=>!x.closest('[hidden]')&&!x.checkValidity());if(bad){const bx=bad.nextElementSibling;if(bx&&bx.classList.contains('optl')){bx.classList.add('need');bx.scrollIntoView({behavior:'smooth',block:'center'});toast('Pick one to continue.')}else bad.reportValidity();return}}
  if(ONB==='p'){if($('#path').value==='healthy'){ONB='s';onbRender();scrollTo(0,0);return}S.path='tj';ONB=1;onbRender();scrollTo(0,0);return}
- // Healthy players: which part of the year they're in sets the intake's wording (Anthony, Dec 19). In-season mode isn't built yet.
+ // Healthy players: which part of the year they're in sets the intake's wording (Anthony, Dec 19). In season goes to the season setup (Dec 20).
  if(ONB==='s'){S.path='healthy';S.season=$('#season').value;save();ONB=0;goView('today');return}
  if(ONB===ONBN){// Last page: send them back to any earlier answer that's missing, never a silent dead button (Dec 19).
   const bad=[...$('#f').querySelectorAll('input,select')].find(x=>!x.closest('[hidden]')&&!x.checkValidity());const st=bad&&bad.closest('#f>[data-step]');
@@ -3730,10 +3753,10 @@ function osPrev(c){let prev='';const t=today();
    // more time than the standard plan: wait (recommended) or start throwing sooner with a longer plan
    if(r.avail>r.full+r.ply||c.early==='y')prev+=`<div class="field"><label>When do you want to start?</label><div class="seg"><button type="button" class="chip" data-osearly="n" aria-pressed="${c.early!=='y'}">Wait (recommended)</button><button type="button" class="chip" data-osearly="y" aria-pressed="${c.early==='y'}">Start sooner</button></div>${c.early==='y'?`<div class="alert amb" style="margin-top:var(--s3)"><b>We recommend waiting.</b> ${r.full} weeks is the standard offseason ramp-up and enough time to get ready. You can start sooner with a longer plan, but it isn't needed.</div>`:''}</div>`}}
  return prev}
-function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
+function osIntake(){if(S.path==='healthy'&&S.season==='in'&&!hyHasPlan())return seaIntake();const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
  const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
  const t=today();
- const SEA={off:`<div class="alert amb">Take your time off first: 6 to 8 weeks or more, 12 is ideal. Pick the date you need to be game ready and your plan starts when the time off is done.</div>`,rest:`<div class="alert amb">Rest up. Pick the date you need to be game ready next, and we'll start your ramp-up on the right day.</div>`,in:`<div class="alert amb">Full in-season tracking is coming soon. For now, set up a plan for when you next need to be game ready. Keep doing arm care twice a week during the season.</div>`},sea=!hyHasPlan()&&S.path==='healthy'&&SEA[S.season]||'';
+ const SEA={off:`<div class="alert amb">Take your time off first: 6 to 8 weeks or more, 12 is ideal. Pick the date you need to be game ready and your plan starts when the time off is done.</div>`,rest:`<div class="alert amb">Rest up. Pick the date you need to be game ready next, and we'll start your ramp-up on the right day.</div>`},sea=(!hyHasPlan()||seaEnded())&&S.path==='healthy'&&SEA[S.season]||'';
  return `<p class="lede">Build a throwing plan that counts back from the day you need to be game ready. It's for players who are cleared to throw, like getting ready for a new season.</p>${sea}
  <div class="field"><label>Your position</label><div class="seg osrole">${chip('role','p','Pitcher')}${chip('role','c','Catcher')}${chip('role','if','Infielder')}${chip('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
  ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${chip('type','sp','Starter')}${chip('type','rp','Reliever')}</div></div>
@@ -3774,7 +3797,7 @@ function renderOffseason(){const box=$('#osbody');const o=S.os;
   `<div class="oswks">${P.weeks.map((w,i)=>`<i class="${i<wi?'d':i===wi?'c':''}" title="${esc(w.name)}"></i>`).join('')}</div></div>`;
  if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
  if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
- const W=osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
+ const W=!(S.os.cfg&&today()>S.os.cfg.game)&&osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
  h+=osToday(t,cur);
  h+=osArmCare(t,cur);
  if(wi<P.weeks.length)h+=osWeekCard(Math.max(0,wi));
@@ -4100,7 +4123,7 @@ function osPush(){const o=S.os,P=o.plan,t=today();if(!o.pchk)o.pchk=t>P.start?t:
 function osThrew(d){const L=S.os.log[d];return !!(L&&((L.done&&L.hi)||(L.x>0)))}
 // two planned hard sessions in a row only happen in the short return program after time off, which is the plan itself, so that pair isn't counted
 function osB2B(t){const pl=d=>{const L=S.os.log[d];return !!(L&&L.done&&L.hi&&!(L.x>0))};let n=0;for(let i=0;i<7;i++){const d=OS.add(t,-i),y=OS.add(d,-1);if(osThrew(d)&&osThrew(y)&&!(pl(d)&&pl(y)))n++}return n}
-function hyScore(t){t=t||today();const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add(t,-i));
+function hyScore(t){t=t||today();if(seaOn(t))return seaScore(t);const o=S.os,last=[0,1,2,3,4,5,6].map(i=>OS.add(t,-i));
  // workload (Anthony, Dec 19): acute:chronic ratio (last 7 days vs the 4 weeks before). Full points inside 0.8-1.3, or inside
  // whatever the plan itself prescribes for this day; 10 points off per 0.1 outside that (slide rate is a guess). Not scored in the first 2 weeks.
  let wl=40,wlT='Right on plan';const W=osAcwr(t);
@@ -4132,20 +4155,21 @@ function hyRing(f,col,u,num){const r=55,C=2*Math.PI*r;f=Math.max(.03,Math.min(1,
 function hyAlerts(){const o=S.os;let h='';
  if(o.notice)h+=`<div class="alert ${o.notice.red?'red':'amb'}">${esc(o.notice.txt)}<div class="btnrow">${o.notice.date?'<button type="button" data-osedit="1">Push my date back</button>':''}<button type="button" class="quiet" data-osok="1">OK</button></div></div>`;
  if(o.stop)h+=`<div class="alert red"><b>Stop throwing for now.</b> ${esc(o.stop.why)} Get checked by your doctor or PT before you throw again.<div class="btnrow"><button type="button" data-oscleared="1">I've been cleared to throw</button></div></div>`;
- const W=osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
+ const W=!(S.os.cfg&&today()>S.os.cfg.game)&&osRampHi(today());if(W)h+=`<div class="alert amb"><b>You're ramping up faster than your plan.</b> You've thrown ${Math.round(W.cur)} in the last 7 days, ${W.r.toFixed(1)} times your average week before that (aim for 0.8 to 1.3). Ease back for a few days.</div>`;
  return h}
 function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),cur=osDayAt(t),left=OS.diff(t,c.game),done=wi>=P.weeks.length,inS=left<0;
  {const hr=new Date().getHours();$('#hhgreet').textContent=hr<5?'Good evening':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}
  $('#hhdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · '+(inS?'In season':wi<0?'Plan starts '+osShort(P.start):done?'Game ready':`Week ${wi+1} of ${P.weeks.length}`);
  const tot=Math.max(1,OS.diff(P.start,c.game)),sw=Math.floor(-left/7)+1;
  const ring=inS?hyRing(sw/12,'var(--green,#34c77b)','SEASON WK',sw):left<14?hyRing(1-left/tot,'var(--action)',left===1?'DAY LEFT':'DAYS LEFT',left):hyRing(1-left/tot,'var(--action)','WEEKS LEFT',Math.ceil(left/7));
- const msg=inS?`<h3>In season</h3><p>Log every outing so we can keep an eye on your workload.</p>`:done?`<h3>Game ready</h3><p>First game ${osLong(c.game)}. Keep throwing on your team's schedule.</p>`:wi<0?`<h3>Almost time</h3><p>Your plan starts ${osLong(P.start)}. Game day is ${osShort(c.game)}.</p>`:`<h3>${esc(P.weeks[wi].name)}</h3><p>${cur&&cur.day&&cur.day.k==='plyo'?'Plyo day today.':cur&&cur.day&&cur.day.k!=='catch'?'Throwing day today.':'Easy day today.'} Game day is ${osShort(c.game)}.</p>`;
+ const msg=inS?seaMsg():done?`<h3>Game ready</h3><p>First game ${osLong(c.game)}. Keep throwing on your team's schedule.</p>`:wi<0?`<h3>Almost time</h3><p>Your plan starts ${osLong(P.start)}. Game day is ${osShort(c.game)}.</p>`:`<h3>${esc(P.weeks[wi].name)}</h3><p>${cur&&cur.day&&cur.day.k==='plyo'?'Plyo day today.':cur&&cur.day&&cur.day.k!=='catch'?'Throwing day today.':'Easy day today.'} Game day is ${osShort(c.game)}.</p>`;
  const sc=hyScore();
  let h=`<div class="hhero"><a class="hring" data-hyprog aria-label="Open your plan">${ring}</a><div class="hmsg">${msg}</div></div>`+
   (wi<0?`<div class="hgl hscore"><div class="hsn"><span class="k">Arm health</span><b>–</b><span class="hg">Starts ${osShort(P.start)}</span></div><p class="small muted" style="margin:0;flex:1">Your score starts with your plan. It comes from following the plan, arm care and how your arm feels.</p></div>`:
   `<a class="hgl hscore" data-hyscore><div class="hsn"><span class="k">Arm health</span><b>${sc.n}</b><span class="hg">${sc.w} · out of 100</span></div><div class="hsb">${[['Workload',sc.wl,40],['Arm care',sc.ac,40],['How it feels',sc.fe,20]].map(([l,v,m])=>`<div><span>${l}<i>${v}/${m}</i></span><em><u style="width:${Math.round(100*v/m)}%"></u></em></div>`).join('')}</div></a>`);
  h+=`<div style="margin-top:var(--s5)">${hyAlerts()}</div>`;
- if(inS||done){h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Log an outing</p><h3 style="margin-top:0">Games, bullpens, catch play</h3><p class="small muted" style="margin:0 0 var(--s3)">Add the throws you made today. They count in your weekly workload.</p><button type="button" class="pri wide" data-osextra="1">Log throws</button></div>`;
+ if(inS)h+=seaHome();
+ else if(done){h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Log an outing</p><h3 style="margin-top:0">Games, bullpens, catch play</h3><p class="small muted" style="margin:0 0 var(--s3)">Add the throws you made today. They count in your weekly workload.</p><button type="button" class="pri wide" data-osextra="1">Log throws</button></div>`;
   let an=0;const ms=monOf(t);for(let i=0;i<7;i++)if(o.ac[OS.add(ms,i)])an++;
   h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care · ${an} this week (aim for 2-3)</p><h3 style="margin-top:0">${o.ac[t]?'✓ Arm care done':'After your hard throwing days'}</h3>${o.ac[t]?'<button type="button" class="quiet" data-osac="0">Undo</button>':'<button type="button" class="pri wide" data-hystartac>Start arm care</button>'}</div>`}
  else{if(wi>=0)h+=`<div class="hsrow"><span>Today's throwing</span><span>Week ${wi+1} · ${esc(P.weeks[wi].name)}</span></div>`+hyPre(t,cur)+osToday(t,cur)+hyAcCard(osArmCare(t,cur));
@@ -4155,7 +4179,7 @@ function renderHHome(){if(!hyHasPlan())return;osMissed();const o=S.os,P=o.plan,c
 let HPSEG='throw';
 function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t);
  // same look as the TJ Program > Throwing page (Anthony, Dec 19): big title, segmented control, week strip, next-session ladder
- let h=`<div class="ghead"><p class="eyebrow">${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c).replace(' a game','')}`:''} · ready ${osShort(c.game)}</p><div class="gtitle">Your program</div><div class="gseg" role="tablist">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" role="tab" data-hpseg="${k}" aria-selected="${HPSEG===k}">${l}</button>`).join('')}</div></div>`;
+ let h=`<div class="ghead"><p class="eyebrow">${OSROLE[c.role]}${c.role==='p'?` · ${osRangeTxt(c).replace(' a game','')}`:''} · ${t>c.game?(seaEnded()?'season over':'in season'):'ready '+osShort(c.game)}</p><div class="gtitle">Your program</div><div class="gseg" role="tablist">${[['throw','Throwing'],['ac','Arm care']].map(([k,l])=>`<button type="button" role="tab" data-hpseg="${k}" aria-selected="${HPSEG===k}">${l}</button>`).join('')}</div></div>`;
  if(HPSEG==='ac'){let an=0;if(wi>=0){const s=osWkStart(Math.min(wi,P.weeks.length-1));for(let i=0;i<7;i++)if(o.ac[OS.add(s,i)])an++}
   h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">After throwing · 2-3 times a week</p><h3 style="margin-top:0">Arm care</h3>${(()=>{const n=hyAcStreak();return `<div class="hyacs">${FLAME}<span><b>${n} ${n===1?'week':'weeks'}</b> in a row with 2 or more sessions</span></div>`})()}<p class="small muted" style="margin:0">Warm-up before you throw, arm care after your hard throwing days. Check off a section when you've done it, here or at PT.${wi>=0?` Arm care ${an} this week.`:''}</p>${hySec('bw')}${hySec('pre')}${hySec('ac')}<button type="button" class="pri wide" data-hystartac style="margin-top:var(--s4)">${o.ac[t]?'Arm care done today · Do it again':'Start arm care'}</button></div>`}
  else h+=hyThrowTab();
@@ -4163,7 +4187,7 @@ function renderHProg(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=to
 // every planned throwing day (optional easy catch left out), in order, with its date
 function hySessions(){const P=S.os.plan,out=[];P.weeks.forEach((w,wi)=>w.days.filter(d=>d.k!=='catch').sort((x,y)=>x.o-y.o).forEach(d=>out.push({d:OS.add(osWkStart(wi),d.o),day:d,w,wi})));return out}
 function hyDayRows(day){if(day.k==='plyo')return osPly(day).map(e=>[e[1],e[2]]);const r=day.rows.map(x=>[typeof x[0]==='number'?x[0]+' ft':x[0],x[1]]);if(day.pd)r.push(['Pulldowns',day.pd]);if(day.line)r.push(['On a line',15]);if(day.pen)r.push(['Bullpen',day.pen.join(' + ')]);return r}
-function hyThrowTab(){const o=S.os,P=o.plan,t=today(),wi=osWeekIdx(t),L=S.os.log,all=hySessions(),wk=w=>w.name;
+function hyThrowTab(){if(today()>S.os.cfg.game)return seaThrowTab();const o=S.os,P=o.plan,t=today(),wi=osWeekIdx(t),L=S.os.log,all=hySessions(),wk=w=>w.name;
  if(wi>=P.weeks.length)return `<div class="hgl" id="hynow"><p class="eyebrow thgold">Plan complete</p><div class="thbig">Game ready</div><p class="small muted" style="margin:0">Keep throwing on your team's schedule. Log games and bullpens from Today.</p></div>`+hyAllWeeks(all,-1);
  // next session: today's if it isn't done yet, otherwise the next planned day
  let ix=all.findIndex(x=>x.d>t||(x.d===t&&!(L[t]&&L[t].done)));const nx=all[ix],isT=nx&&nx.d===t,doneT=!!(L[t]&&L[t].done);
@@ -4222,9 +4246,9 @@ function hySec(k,open){const L=hySecList(k),dn=hySecDone(k),name={bw:'Band warm-
 // Workload card (Anthony 12-19): each week's throws vs the 4 weeks before, yours against the plan, all year (in season too).
 function hyWorkloadCard(t,wi,N){const o=S.os,P=o.plan,K=[];for(let k=Math.max(0,wi-11);k<=wi;k++)K.push(k);
  const at=K.map(k=>{const e=OS.add(P.start,k*7+6);return osAcwr(e<t?e:t)}),R=at.map(w=>w?w.r:null),Rp=at.map(w=>w&&w.plan!=null?w.plan:null),xl=K.map(k=>k<N?'W'+(k+1):'S'+(k-N+1));
- const cur=at[at.length-1],x=v=>v.toFixed(1)+'×';
- const head=!cur?'Shows after 2 weeks of throwing':cur.r>1.3?`${x(cur.r)} your usual week. Jumps above 1.3× can increase injury risk.`:cur.r<.8?`${x(cur.r)} your usual week. Lighter than usual.`:`${x(cur.r)} your usual week`;
- return `<div class="hgl mid" style="padding:18px;margin-bottom:var(--s4)"><p class="eyebrow">Workload this week</p><h3 style="margin-top:0">${esc(head)}</h3>${R.some(v=>v!=null)?`<div class="midchart"><div class="midlegend"><span><i style="background:${MIDC.y}"></i>You</span><span><i style="background:${MIDC.o}"></i>Your plan</span><span class="muted">by week</span></div>${wlChart([{R:Rp,c:MIDC.o,l:'Your plan'},{R,c:MIDC.y,l:'You'}],xl)}</div>`:''}<p class="small muted" style="margin:var(--s2) 0 0">Throws in the last 7 days vs your average week over the 4 weeks before. Aim for 0.8× to 1.3×.</p></div>`}
+ const cur=at[at.length-1],x=v=>v.toFixed(1)+'×',hiB=seaOn(t)?1.5:1.3;
+ const head=!cur?'Shows after 2 weeks of throwing':cur.r>hiB?`${x(cur.r)} your usual week. Jumps above ${hiB}× can increase injury risk.`:cur.r<.8?`${x(cur.r)} your usual week. Lighter than usual.`:`${x(cur.r)} your usual week`;
+ return `<div class="hgl mid" style="padding:18px;margin-bottom:var(--s4)"><p class="eyebrow">Workload this week</p><h3 style="margin-top:0">${esc(head)}</h3>${R.some(v=>v!=null)?`<div class="midchart"><div class="midlegend"><span><i style="background:${MIDC.y}"></i>You</span><span><i style="background:${MIDC.o}"></i>Your plan</span><span class="muted">by week</span></div>${wlChart([{R:Rp,c:MIDC.o,l:'Your plan'},{R,c:MIDC.y,l:'You'}],xl)}</div>`:''}<p class="small muted" style="margin:var(--s2) 0 0">Throws in the last 7 days vs your average week over the 4 weeks before. Aim for 0.8× to ${hiB}×${hiB>1.3?' in season':''}.</p></div>`}
 function renderHProgress(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,t=today(),wi=osWeekIdx(t),N=P.weeks.length;
  const ends=[];for(let k=Math.min(Math.max(wi,0),N+52);k>=0&&ends.length<8;k--){const e=OS.add(P.start,k*7+6);ends.unshift({k,d:e<t?e:t})}
  const started=wi>=0;
@@ -4240,8 +4264,8 @@ function renderHProgress(){if(!hyHasPlan())return;const o=S.os,P=o.plan,c=o.cfg,
  h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Arm health</p><h3 style="margin-top:0">${now.w} week · ${now.n}</h3><p class="small muted" style="margin:0">Your score at the end of each week. Following the plan, arm care and how the arm feels.</p>${bars(sc,100,wk)}<button type="button" class="quiet" data-hyscore style="margin-top:var(--s3)">How it's scored</button></div>`;
  h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care</p><h3 style="margin-top:0">${acW[acW.length-1].n} this week</h3><p class="small muted" style="margin:0">Sessions each week. Aim for 2-3, after your hard throwing days.</p>${bars(acW,3,wk)}</div>`;
  // how the arm felt, last 28 days of throwing
- const days=[];for(let i=27;i>=0;i--){const d=OS.add(t,-i);if(d<P.start)continue;const L=o.log[d];if(!L||!(L.done||L.x||L.s48!=null))continue;const bad=L.sore==='sharp',amb=L.s48===1;days.push(`<span class="${bad?'r':amb?'a':'g'}" title="${osLong(d)}">${parseD(d).getDate()}</span>`)}
- h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">How the arm felt</p><h3 style="margin-top:0">Last 4 weeks of throwing</h3><p class="small muted" style="margin:0">Green: felt fine or normal soreness. Yellow: still sore 2 days later. Red: sharp pain.</p>${days.length?`<div class="hgdots">${days.join('')}</div>`:'<p class="small" style="margin:var(--s3) 0 0">No throwing logged yet.</p>'}</div>`;
+ const days=[];for(let i=27;i>=0;i--){const d=OS.add(t,-i);if(d<P.start)continue;const L=o.log[d];if(!L||!(L.done||L.x||L.s48!=null||L.feel))continue;const bad=L.sore==='sharp'||L.feel==='pain',amb=L.s48===1||L.feel==='sore';days.push(`<span class="${bad?'r':amb?'a':'g'}" title="${osLong(d)}">${parseD(d).getDate()}</span>`)}
+ h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">How the arm felt</p><h3 style="margin-top:0">Last 4 weeks of throwing</h3><p class="small muted" style="margin:0">${seaOn()?'Your morning check-ins. Green: no soreness. Yellow: general soreness. Red: pain.':'Green: felt fine or normal soreness. Yellow: still sore 2 days later. Red: sharp pain.'}</p>${days.length?`<div class="hgdots">${days.join('')}</div>`:'<p class="small" style="margin:var(--s3) 0 0">No throwing logged yet.</p>'}</div>`;
  if(c.elbow==='y'){const R=Object.keys(o.log).sort().filter(d=>o.log[d].pre&&o.log[d].pre.f).slice(-8).map(d=>({d,...o.log[d].pre}));
   h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Elbow motion</p><h3 style="margin-top:0">${R.length?`Bend ${R[R.length-1].f}° · straighten ${R[R.length-1].e}°`:'No readings yet'}</h3><p class="small muted" style="margin:0">${o.base?`Your baseline: bend ${o.base.f}°, straighten ${o.base.e}°. A drop of 10° or more is a reason to slow down.`:'Measure before you throw. Your first reading becomes your baseline.'}</p>${R.length>1?`<ul class="hacl">${R.slice().reverse().map(r=>`<li class="hyprow"><span>${osLong(r.d)}</span><span class="small">${r.f}° / ${r.e}°</span></li>`).join('')}</ul>`:''}</div>`}
  $('#hgbody').innerHTML=h}
@@ -4267,6 +4291,233 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hyscore],[
  if(d.hycal!=null)return openModal('Your throwing calendar',hyCalHTML());
  if(d.hyac!=null)return openModal('Arm care',`<p class="small">Champion PT's standard routine, the same every time. 2 sets of 10, slow, 10 seconds rest.</p>${hyAcList()}`,1);
  if(d.hyswitch!=null){closeModal();ask({title:'Switch to Tommy John rehab?',body:S.tjProfile?'Your surgery plan comes back as you left it. Your throwing plan stays saved.':'You\'ll set up your surgery plan. Your throwing plan stays saved.',ok:'Switch'}).then(y=>{if(!y)return;S.path='tj';if(S.tjProfile){S.profile=S.tjProfile;delete S.tjProfile;save();ONB=0;goView('today');return}save();ONB=1;location.hash='setup';route()})}});
+// ---------- In-season mode for healthy throwers (spec approved by Anthony 2026-12-20, "In-season workload mode spec" doc) ----------
+// Turns on the day after the game-ready date, or right away for players who start the app mid-season. Each day gets one
+// intensity (High, Medium, Light, Rest): starters from the weekly schedule in Anthony's blog, everyone else from what they log.
+// A season day's log lives in S.os.log[date]: x = throws (so the workload ratio counts it, warm-ups included),
+// sea = {a: what they did, gp/wu/wp/pen: the counts, eff: effort}, feel = the morning arm answer, ci = checked in that morning.
+// Season settings in S.os.sea: g = the game-ready date it belongs to, start, lvl (hs|pro), anc = a start date the rotation
+// counts from (moves to each logged start), pos2 = two-way players' other position, games, ret = return program, end.
+const SEADT={live:['High','Game day','Long toss out to 120 ft, 5-10 pulldowns, a 15-20 pitch warm-up pen, then the game.'],
+ bp:['High','Bullpen day','Long toss out to 120 ft, 5-10 pulldowns, then a 15-20 pitch bullpen.'],
+ lt:['Medium','Long toss','Long toss out to 120 ft, keeping the ball on an arc.'],
+ med:['Medium','Medium day','40-50 throws out to 90 ft.'],
+ light:['Light','Light catch','25-35 throws out to 60 ft.'],
+ rec:['Light','Recovery day','Off or light catch, plus mobility and light cardio to get the heart rate up and restore motion.'],
+ rest:['Rest','Rest day','No throwing today.']};
+// starter weeks from the blog: [day type, arm care day]. 7-day = high school and college, 5-day = pro.
+const SEAROT={7:[['live'],['rec'],['light'],['bp',1],['light'],['lt',1],['med']],5:[['live'],['rec'],['bp',1],['light'],['med',1]]};
+// Pitch Smart (mlb.com/pitch-smart): daily max and the game pitches that need 0-4 days of rest, ages 18 and under
+const SEASMART=[['u12','11-12',85,['1-20','21-35','36-50','51-65','66-85']],['13','13-14',95,['1-20','21-35','36-50','51-65','66-95']],['15','15-16',95,['1-30','31-45','46-60','61-75','76-95']],['17','17-18',105,['1-30','31-45','46-60','61-80','81-105']]];
+const SEAPOS2={'1b':'1B or DH',if:'Infield',of:'Outfield',c:'Catcher'};
+const seaKc=k=>({High:'h',Medium:'m',Light:'l',Rest:'r'}[k]||'r');
+function seaEnded(){const o=S.os,s=o&&o.sea;return !!(s&&s.end&&o.cfg&&s.g===o.cfg.game)}
+function seaOn(t){return hyHasPlan()&&(t||today())>S.os.cfg.game&&!seaEnded()}
+function seaS(){const o=S.os;if(!o.sea||o.sea.g!==o.cfg.game)o.sea={g:o.cfg.game,start:OS.add(o.cfg.game,1),lvl:'',games:[]};return o.sea}
+const seaSP=()=>S.os.cfg.role==='p'&&S.os.cfg.type!=='rp',seaRP=()=>S.os.cfg.role==='p'&&S.os.cfg.type==='rp';
+// short-duration return program after time off: the clinic's rows, without the sides for position players (guess)
+function seaRet(d){const r=seaS().ret;if(!r)return null;const D=OS.SD[r.row],i=OS.diff(r.s,d);if(!D||i<0||i>=D.length)return null;
+ let day=D[i];if(day&&S.os.cfg.role!=='p'&&day.pen)day={k:'full',rows:day.rows,hi:1};return{i,n:D.length,day}}
+// the workload check pauses while a return program runs and for a week after (its numbers spike on purpose; the week after is a guess)
+function seaRetNear(t){const r=seaS().ret;if(!r||!OS.SD[r.row])return false;const i=OS.diff(r.s,t);return i>=0&&i<OS.SD[r.row].length+7}
+// the planned day: {k: day type, ac: arm care day, i: day of the rotation, L: rotation length} or a return program day
+function seaPlan(d){const s=seaS(),R=seaRet(d);if(R)return{k:R.day?'ret':'rest',ret:R,ac:R.day&&R.day.pen?1:0};// arm care after each side (guess)
+ if(!seaSP()||!s.anc||!s.lvl)return null;const L=s.lvl==='pro'?5:7,i=((OS.diff(s.anc,d)%L)+L)%L,x=SEAROT[L][i];return{k:x[0],ac:!!x[1],i,L}}
+function seaPlanKind(p){if(!p)return null;if(p.k==='ret'){const d=p.ret.day;return d.pen?'High':d.k==='light'?'Light':'Medium'}return SEADT[p.k][0]}
+function seaNextStart(t){const s=seaS();if(!seaSP()||!s.anc||!s.lvl)return null;for(let i=0;i<10;i++){const d=OS.add(t,i),p=seaPlan(d);if(p&&p.k==='live')return d}return null}
+// what a logged day was
+function seaKind(d){const L=S.os.log[d];if(!L)return null;const a=L.sea&&L.sea.a;if(!a)return L.x>0||L.done?(L.x>=40||L.hi?'Medium':'Light'):null;
+ return a==='game'||a==='pen'||a==='field'?'High':a==='lt'?'Medium':a==='catch'?(L.x>=40?'Medium':'Light'):'Rest'}
+const seaLogged=d=>{const L=S.os.log[d];return !!(L&&(L.sea||L.x>0||L.done))};
+const SEAACT={game:'Game',field:'Game in the field',pen:'Bullpen',lt:'Long toss',catch:'Catch',none:"Didn't throw"};
+function seaLastThrow(t){const g=S.os.log;let last=null;Object.keys(g).forEach(d=>{if(d<t&&(g[d].x>0||g[d].done||g[d].sea&&g[d].sea.a!=='none'&&g[d].sea.a))if(!last||d>last)last=d});return last}
+// ---- the log form: the morning check-in (about yesterday) and the log sheet (any of the last 7 days) ----
+let SF=null;
+function sfOpts(){const c=S.os.cfg,s=seaS();if(c.role==='c')return[['game','Played a game'],['none','No game']];
+ if(c.role!=='p')return[['game','Played a game'],['lt','Long toss'],['catch','Catch'],['none',"Didn't throw"]];
+ const o=[['game','Game'],['pen','Bullpen'],['lt','Long toss'],['catch','Catch'],['none',"Didn't throw"]];
+ if(c.two==='y'&&s.pos2&&s.pos2!=='1b')o.splice(1,0,['field','Game in the field']);return o}
+// prefilled counts (Anthony 12-18: warm-ups always count). Warm-up 40 + 20-pitch warm-up pen, position game 40 infield / 30 outfield,
+// long toss 50 (pitchers) or 40 (position, to 90 ft) are guesses; all editable except the position game preset.
+function seaDef(a,d){const c=S.os.cfg,s=seaS(),p=seaPlan(d);
+ if(a==='game')return c.role==='p'?{wu:40,wp:20,gp:''}:{n:c.role==='if'?40:c.role==='of'?30:0};
+ if(a==='field')return{n:s.pos2==='of'?30:s.pos2==='c'?0:40};if(a==='pen')return{wu:40,pen:20};
+ if(a==='lt')return{n:c.role==='p'?50:40};if(a==='catch')return{n:p&&(p.k==='med'||p.k==='lt')?45:30};return{n:0}}
+function sfTot(){const a=SF.a,v=k=>Math.max(0,+SF[k]||0);if(!a||a==='none')return 0;if(a==='game'&&S.os.cfg.role==='p')return v('wu')+v('wp')+v('gp');if(a==='pen')return v('wu')+v('pen');return v('n')}
+function sfTotTxt(){const a=SF.a,v=k=>Math.max(0,+SF[k]||0);if(a==='game'&&S.os.cfg.role==='p')return `${v('wu')} warm-up + ${v('wp')} warm-up pen + ${v('gp')} in the game = <b>${sfTot()} throws</b> today`;if(a==='pen')return `${v('wu')} warm-up + ${v('pen')} in the pen = <b>${sfTot()} throws</b>`;return `<b>${sfTot()} throws</b>`}
+function sfInit(mode,d){const o=S.os,L=o.log[d]||{},g=L.sea||{},t=today();SF=Object.assign({mode,d,a:g.a||'',eff:g.eff||''},g.a?seaDef(g.a,d):{});
+ ['gp','wu','wp','pen'].forEach(k=>{if(g[k]!=null)SF[k]=g[k]});if(g.a&&SF.n!=null&&!('gp' in g)&&!('pen' in g))SF.n=L.x||0;
+ if(mode==='ci'){SF.feel=(o.log[t]||{}).feel||'';SF.askAct=!(L.sea||L.done)}else SF.askAct=true}
+function sfHTML(){const o=S.os,c=o.cfg,mode=SF.mode,d=SF.d,t=today(),pit=c.role==='p',ch=(k,v,l)=>`<button type="button" class="chip" data-sf="${k}" data-v="${v}" aria-pressed="${SF[k]===v}">${esc(l)}</button>`;let h='';
+ if(mode==='log'){const ds=[];for(let i=0;i<7;i++){const x=OS.add(t,-i);if(x<seaS().start)break;ds.push(x)}
+  h+=`<div class="field"><label for="sfday">Day</label><select id="sfday">${ds.map((x,i)=>`<option value="${x}"${x===d?' selected':''}>${i===0?'Today':i===1?'Yesterday':esc(osLong(x))}${seaLogged(x)?' ✓':''}</option>`).join('')}</select></div>`}
+ if(mode==='ci')h+=`<div class="field" id="sf_feel"><label>How does your arm feel?</label><div class="seg sea1">${ch('feel','none','No soreness')}${ch('feel','sore','General soreness')}${ch('feel','pain','Pain')}</div></div>`;
+ if(SF.askAct){const a=SF.a;
+  h+=`<div class="field" id="sf_a"><label>${mode==='ci'?'What did you do yesterday?':'What did you do?'}</label><div class="seg osrole">${sfOpts().map(([v,l])=>ch('a',v,l)).join('')}</div>${pit||c.role==='c'?'':'<span class="small muted">Practice throwing isn\'t logged.</span>'}</div>`;
+  const num=(k,l,ph)=>`<div class="field"><label for="sf_${k}">${l}</label><input type="number" id="sf_${k}" data-sfn="${k}" min="0" max="400" inputmode="numeric" value="${SF[k]==null?'':esc(String(SF[k]))}"${ph?` placeholder="${ph}"`:''}></div>`;
+  if(a==='game'&&pit)h+=num('gp','Pitches in the game','e.g. 75')+num('wu','Warm-up throws (long toss and pulldowns)')+num('wp','Warm-up pen pitches')+`<p class="small" id="sftot">${sfTotTxt()}</p><p class="small muted" style="margin-top:0">Warm-ups count. A game day can add up to 150 throws or more.</p>`;
+  else if(a==='pen')h+=num('pen','Bullpen pitches')+num('wu','Warm-up throws (long toss and pulldowns)')+`<p class="small" id="sftot">${sfTotTxt()}</p>`;
+  else if(a==='game'||a==='field'){const n=SF.n||0,pos=a==='field'?seaS().pos2:c.role;h+=`<p class="small">${n?`We count <b>${n} throws</b> for a game ${pos==='of'?'in the outfield':'in the infield'}, warm-ups included.`:'A game behind the plate is a High day. Catchers don\'t log throws.'}</p>`}
+  else if(a==='lt'||a==='catch')h+=num('n','Throws, warm-ups included')+(a==='lt'&&!pit?'<p class="small muted" style="margin-top:0">Position players: long toss out to 90 ft, once a week.</p>':'');
+  if(a==='lt'&&!pit){const ms=monOf(d);let n=0;for(let i=0;i<7;i++){const x=OS.add(ms,i),L=o.log[x];if(x!==d&&L&&L.sea&&L.sea.a==='lt')n++}if(n)h+=`<div class="alert amb">You already did long toss this week. Once a week is plenty for position players.</div>`}
+  if((a==='game'||a==='pen'||a==='field')&&seaKind(OS.add(d,-1))==='High'&&!seaRP())h+=`<div class="alert amb">You had a hard day the day before. Back-to-back hard days can increase injury risk.</div>`;
+  if(pit&&(a==='game'||a==='pen'))h+=`<div class="field"><label>Effort</label><div class="seg">${ch('eff','50','50%')}${ch('eff','75','75%')}${ch('eff','90','90-100%')}</div></div>`;
+  if(mode==='ci'&&a&&!o.ac[d])h+=`<div class="field"><label>Did you do arm care yesterday?</label><div class="seg">${ch('ac','y','Yes')}${ch('ac','n','No')}</div></div>`}
+ return h+`<button type="button" class="pri wide" data-sfsave="1" style="margin-top:var(--s3)">${mode==='ci'?'Save check-in':'Save'}</button>`}
+function sfDraw(){const b=document.querySelector('[data-sfbox]');if(b)b.innerHTML=sfHTML()}
+function sfSave(){const o=S.os,c=o.cfg,t=today(),s=seaS(),d=SF.d;
+ const need=SF.mode==='ci'&&!SF.feel?['sf_feel','Pick how your arm feels.']:SF.askAct&&!SF.a?['sf_a','Pick what you did.']:SF.askAct&&SF.a==='game'&&c.role==='p'&&!(+SF.gp>0)?['sf_gp','Enter your pitch count.']:null;
+ if(need){const f=document.getElementById(need[0]);if(f){(f.closest('.field')||f).classList.add('need');f.scrollIntoView({behavior:'smooth',block:'center'})}toast(need[1]);return}
+ const snap=JSON.stringify({d:o.log[d]||null,t:o.log[t]||null,ac:o.ac[d]||0,anc:s.anc||''});
+ if(SF.askAct){const L=o.log[d]||(o.log[d]={}),a=SF.a;L.sea={a};['gp','wu','wp','pen'].forEach(k=>{if(SF[k]!=null&&SF[k]!==''&&(a==='game'&&c.role==='p'?['gp','wu','wp'].includes(k):a==='pen'?['wu','pen'].includes(k):false))L.sea[k]=+SF[k]});
+  if(SF.eff&&(a==='game'||a==='pen'))L.sea.eff=SF.eff;L.x=sfTot();L.hi=seaKind(d)==='High'?1:0;
+  if(a==='game'&&seaSP())s.anc=d}// a start moves the rotation: the next one is a full rotation after it
+ if(SF.mode==='ci'){const L=o.log[t]||(o.log[t]={});L.feel=SF.feel;L.ci=1;if(SF.askAct&&SF.ac==='y')o.ac[d]=1}
+ const mode=SF.mode;SF=null;save();if(mode==='log')closeModal();renderHHome();if(route.v==='hprog')renderHProg();
+ toast(mode==='ci'?'Check-in saved':'Saved',()=>{const x=JSON.parse(snap);if(x.d)o.log[d]=x.d;else delete o.log[d];if(d!==t){if(x.t)o.log[t]=x.t;else delete o.log[t]}if(x.ac)o.ac[d]=1;else delete o.ac[d];s.anc=x.anc;save();renderHHome();if(route.v==='hprog')renderHProg()})}
+function seaLogSheet(d){sfInit('log',d||today());openModal('Log your throwing',`<div data-sfbox="log">${sfHTML()}</div>`,1)}
+// ---- Today ----
+function seaMsg(){const s=seaS(),t=today();if(seaEnded())return `<h3>Season over</h3><p>Rest up. Your next plan starts after your time off.</p>`;
+ const ns=seaNextStart(t);return `<h3>In season</h3><p>${ns?(ns===t?'Start today. Good luck out there.':`Next start ${osLong(ns)}.`):'Log what you throw so we can keep an eye on your workload.'}</p>`}
+function seaChip(k){return `<span class="seachip sk-${seaKc(k)}">${esc(k)}</span>`}
+function seaTodayCard(t){const o=S.os,c=o.cfg,s=seaS(),p=seaPlan(t),L=o.log[t],lg=L&&L.sea;let h='<div class="hgl" style="padding:18px">',meta='';
+ if(p&&p.k==='ret'){const day=p.ret.day;h+=`<p class="eyebrow">Return program · day ${p.ret.i+1} of ${p.ret.n}</p>${seaChip(seaPlanKind(p))}<h3 style="margin-top:0">${esc(osDayLabel(day))}</h3>${osRows(day)}${day.eff?`<p class="small muted" style="margin:var(--s3) 0 0">${esc(day.eff)}</p>`:''}`}
+ else if(p){const D=SEADT[p.k],ret=s.ret&&OS.SD[s.ret.row]&&OS.add(s.ret.s,OS.SD[s.ret.row].length)===t;
+  h+=`<p class="eyebrow">Today · ${p.k==='live'?'start day':`day ${p.i+1} of your ${p.L}-day week`}</p>${seaChip(D[0])}<h3 style="margin-top:0">${esc(D[1])}</h3><p class="small" style="margin:0">${esc(D[2])}</p>`;
+  if(p.k==='live'&&ret){const lastG=Object.keys(o.log).filter(d=>d<s.ret.s&&o.log[d].sea&&o.log[d].sea.a==='game'&&o.log[d].sea.gp).sort().pop(),gp=lastG&&o.log[lastG].sea.gp;
+   h+=`<div class="alert info" style="margin:var(--s3) 0 0"><b>First game back.</b> Keep your pitch count 15-30% below your last start${gp?`: about ${Math.round(gp*.7)}-${Math.round(gp*.85)} pitches (last start ${gp})`:''}.</div>`}}
+ else if(seaSP())h+=`<p class="eyebrow">Today</p><h3 style="margin-top:0">Your schedule</h3><p class="small" style="margin:0">Set your level and your next start to see your week.</p>`;
+ else if(seaRP())h+=`<p class="eyebrow">Today${(s.games||[]).includes(t)?' · game day':''}</p><h3 style="margin-top:0">Reliever</h3><p class="small" style="margin:0">No set schedule. Log the throwing you do: catch, outings and bullpens. Your workload does the checking.</p>`;
+ else h+=`<p class="eyebrow">Today${(s.games||[]).includes(t)?' · game day':''}</p><h3 style="margin-top:0">${(s.games||[]).includes(t)?'Game day':'Between games'}</h3><p class="small" style="margin:0">Light catch: 25-35 throws out to 60 ft. Long toss at most once a week, out to 90 ft.</p>`;
+ if(lg)h+=`<p class="small" style="margin:var(--s3) 0 0">✓ Logged: ${esc(SEAACT[lg.a]||'')}${L.x?` · ${L.x} throws`:''}</p><button type="button" class="quiet" data-sealog="${t}">Edit</button>`;
+ else h+=`<button type="button" class="pri wide" data-sealog="${t}" style="margin-top:var(--s4)">Log today's throwing</button>`;
+ return h+'</div>'}
+function seaWeek(t,n){const o=S.os,s=seaS(),ms=monOf(t),days=n?[...Array(n)].map((_,i)=>OS.add(t,i)):[...Array(7)].map((_,i)=>OS.add(ms,i)),ns=seaNextStart(t);
+ return `<div class="thwk seawk">${days.map(d=>{const lg=d<=t&&seaLogged(d),p=seaPlan(d),game=(s.games||[]).includes(d),pos=!p&&o.cfg.role!=='p'&&d>=t,k=lg?seaKind(d):pos?(game?'High':'Light'):d>=t?seaPlanKind(p):null,st=p&&p.k==='live';// position players: light catch between games
+  const lab=lg?(o.log[d].sea?{game:'Game',field:'Field',pen:'Pen',lt:'LT',catch:'Catch',none:'Rest'}[o.log[d].sea.a]:k)||'':d<t?'No log':game?'Game':pos?'Catch':p?(p.k==='ret'?{High:'Side',Medium:'Throw',Light:'Light',Rest:'Rest'}[k]:{live:'Start',bp:'Pen',lt:'LT',med:'Med',light:'Light',rec:'Rec',rest:'Rest'}[p.k]):'';
+  return `<div class="thd sk-${k?seaKc(k):'n'}${lg?' lg':''}${d===t?' td':''}"><span>${'SMTWTFS'[parseD(d).getDay()]}</span><i>${lg?'✓':st||game?'★':''}</i><b>${esc(lab)}</b></div>`}).join('')}</div>`}
+function seaWeekCard(t){return `<div class="hgl" style="padding:18px;margin-top:var(--s4)"><div class="row2"><p class="eyebrow" style="margin:0">This week</p><button type="button" class="linkbtn small" data-hyprog>Schedule ›</button></div>${seaWeek(t)}<p class="small muted" style="margin:var(--s3) 0 0">Hard days spread out: ${['High','Medium','Light','Rest'].map(seaChip).join(' ')}</p></div>`}
+function seaAcCount(t){const o=S.os,ms=monOf(t);let n=0;for(let i=0;i<7;i++)if(o.ac[OS.add(ms,i)])n++;return n}
+// arm care 2 times a week (blog): starters on the bullpen day and the long toss (7-day) or Medium (5-day) day; relievers and
+// position players after a day they threw with intent, never 2 days in a row (guess)
+function seaAcCard(t){const o=S.os,p=seaPlan(t),n=seaAcCount(t),done=!!o.ac[t],y=OS.add(t,-1);
+ const due=seaSP()?!!(p&&p.ac):n<2&&!o.ac[y]&&['High','Medium'].includes(seaKind(t)||seaKind(y)||'');
+ if(!due&&!done)return `<p class="small muted" style="margin:var(--s4) 0 0">Arm care: ${n} of 2 this week.${seaSP()&&p?' Next on your bullpen and '+(p.L===5?'Medium':'long toss')+' days.':''}</p>`;
+ return `<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Arm care · ${n} of 2 this week</p><h3 style="margin-top:0">${done?'✓ Arm care done':'Arm care today'}</h3><p class="small muted" style="margin:0 0 var(--s3)">Cuff strength drops in season. Same routine as your offseason plan: heavy dumbbells, 2 sets of 10.</p>${done?'<button type="button" class="quiet" data-hyblk="ac">Undo</button>':'<button type="button" class="pri wide" data-hystartac>Start arm care</button><button type="button" class="quiet wide" data-hyblk="ac" style="margin-top:var(--s2)">Already did it? Mark done</button>'}</div>`}
+function seaAlerts(t){const o=S.os,s=seaS(),c=o.cfg,y=OS.add(t,-1);let h='';
+ const W=osAcwr(t);if(W&&!seaRetNear(t)){
+  if(W.r>1.5)h+=`<div class="alert amb"><b>Your workload jumped.</b> ${Math.round(W.cur)} throws in the last 7 days, ${W.r.toFixed(1)} times your usual week. Higher workloads can increase injury risk. Try turning your next Medium day into Light, or your next Light day into Rest.${seaSP()?' Keep your starts as planned.':''}</div>`;
+  else if(W.r<.8)h+=`<div class="alert info"><b>A lighter week than usual</b> (${W.r.toFixed(1)} times your usual week). Keeping your workload up gets you ready for your next big outing. Add some throwing on your Light or Medium days.</div>`}
+ // pain after a game (Anthony 12-18): 2 mornings in a row = look into it, 3 = get checked. The plan never changes.
+ let k=0;for(let i=0;i<14;i++){const L=o.log[OS.add(t,-i)];if(L&&L.ci&&L.feel==='pain')k++;else break}
+ if(k>=2){let g=false;for(let i=0;i<=k+2;i++){const L=o.log[OS.add(t,-i)];if(L&&L.sea&&['game','field'].includes(L.sea.a))g=true}
+  if(g)h+=k>=3?`<div class="alert amb"><b>Pain ${k} mornings in a row since your game.</b> We suggest getting your arm checked by a doctor or PT.</div>`:`<div class="alert amb"><b>Pain 2 mornings in a row since your game.</b> It's worth looking into. Talk to your coach, athletic trainer or PT.</div>`}
+ const p=seaPlan(t),ky=seaKind(y);
+ if(seaSP()&&p&&ky==='High'){const ly=o.log[y].sea||{};
+  if(p.k==='bp')h+=`<div class="alert amb">You had a hard day yesterday${ly.a==='field'?' in the field':''}, and today is your bullpen. Move it to your next open day.</div>`;
+  else if(p.k==='live'&&ly.a==='field')h+=`<div class="alert amb">You played in the field yesterday, the day before your start. That's allowed, but it adds to your workload.</div>`}
+ if(seaRP()&&ky==='High'&&seaKind(OS.add(t,-2))==='High')h+=`<div class="alert amb">Two outings in a row. Take today off from throwing.</div>`;
+ if(c.role!=='p'){const ms=monOf(t);let n=0;for(let i=0;i<7;i++){const L=o.log[OS.add(ms,i)];if(L&&L.sea&&L.sea.a==='lt')n++}if(n>=2)h+=`<div class="alert amb">Long toss twice this week. For position players, once a week out to 90 ft is plenty.</div>`}
+ // days without a log count as 0 throws (guess: remind once 2 or more of the last week are missing; yesterday is the check-in's job)
+ let miss=0;for(let i=2;i<=7;i++){const d=OS.add(t,-i);if(d<s.start)break;if(!seaLogged(d))miss++}
+ if(miss>=2&&!(s.missOk===t))h+=`<div class="alert info">No log for ${miss} days this week. Days without a log count as 0 throws, which can make your workload look low.<div class="btnrow"><button type="button" data-sealog="${OS.add(t,-2)}">Log a past day</button><button type="button" class="quiet" data-seamissok="1">OK</button></div></div>`;
+ // time off: offer the matching return program (7 or more days down; the clinic's sheet starts at 7)
+ const last=seaLastThrow(t),down=last?OS.diff(last,t):0;
+ if(down>=7&&!seaRetNear(t)&&!(s.retNo&&OS.diff(s.retNo,t)<7))h+=`<div class="alert amb"><b>You haven't thrown in ${down} days.</b> Ease back in with the ${OS.sdRow(down)}-day return program before your next game.<div class="btnrow"><button type="button" data-searet="1">See the return program</button><button type="button" class="quiet" data-searetno="1">Not now</button></div></div>`;
+ return h}
+function seaHome(){const o=S.os,s=seaS(),t=today();let h='';
+ if(seaEnded())return seaOver();
+ if(seaSP()&&(!s.anc||!s.lvl))h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">In season</p><h3 style="margin-top:0">Set up your season</h3><p class="small muted" style="margin:0 0 var(--s3)">Starters follow a weekly schedule built around each start. Tell us your level and your next start.</p><button type="button" class="pri wide" data-seasetup="1">Set up my season</button></div>`;
+ const L=o.log[t];if(!(L&&L.ci)&&s.start<t){if(!SF||SF.mode!=='ci')sfInit('ci',OS.add(t,-1));h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">Morning check-in</p><h3 style="margin-top:0">${SF.askAct?'How was yesterday?':'Quick check-in'}</h3><div data-sfbox="ci">${sfHTML()}</div></div>`}
+ h+=seaAlerts(t)+seaTodayCard(t)+seaWeekCard(t)+seaAcCard(t);
+ return h}
+function seaOver(){const s=seaS(),back=OS.add(s.end,56);return `<div class="hgl" style="padding:18px"><p class="eyebrow">Season over · ${esc(osShort(s.end))}</p><h3 style="margin-top:0">Time to rest your arm</h3><p class="small">Take at least 6 to 8 weeks off from throwing. 12 weeks is ideal. Your next offseason plan starts when the time off is done.</p><p class="small muted">Earliest back to throwing: about ${esc(osLong(back))}.</p><button type="button" class="pri wide" data-seanext="1">Build next season's plan</button><button type="button" class="quiet wide" data-seaunend="1" style="margin-top:var(--s2)">Still in season? Undo</button></div>`}
+// ---- arm health score in season: workload band 0.8-1.5 (Anthony 12-18), arm care 2 a week, how the arm feels from the morning check-in ----
+function seaScore(t){const o=S.os,s=seaS();let wl=40,wlT='Workload right on track';const W=osAcwr(t);
+ if(!W)wlT='Your workload check starts after 2 weeks of logs';else if(seaRetNear(t))wlT='Paused during your return program';
+ else{const off=W.r>1.5?W.r-1.5:W.r<.8?.8-W.r:0;if(off>0){wl=Math.max(0,40-Math.round(off*100));wlT=W.r>1.5?'Throwing a lot more than usual. Ease back a little':'Lighter than usual lately. Add some throwing on your Light or Medium days'}}
+ // hard days back to back, starters only (relievers' back-to-back outings are the game); size as in the builder
+ if(seaSP()){let n=0;for(let i=0;i<7;i++){const d=OS.add(t,-i);if(seaKind(d)==='High'&&seaKind(OS.add(d,-1))==='High')n++}if(n){wl=Math.max(0,wl-Math.min(20,10*n));wlT='Hard days back to back. Keep a day between them'}}
+ const days=Math.max(0,OS.diff(s.start,t)),owed=Math.min(4,Math.floor(Math.min(14,days)*2/7));let an=0;for(let i=0;i<14;i++)if(o.ac[OS.add(t,-i)])an++;
+ const miss=Math.max(0,owed-an),ac=40-10*miss,acT=miss?`${an} of ${owed} in the last 2 weeks (aim for 2 a week)`:owed?`${an} in the last 2 weeks, nice work`:an?`${an} so far this season`:'Aim for 2 a week';
+ let pain=0,sore=0;for(let i=0;i<7;i++){const L=o.log[OS.add(t,-i)];if(L&&L.feel==='pain')pain++;else if(L&&L.feel==='sore')sore++}
+ const fe=Math.max(0,20-7*pain),feT=pain?`Pain on ${pain} ${pain===1?'morning':'mornings'} this week`:sore?'General soreness only':'No pain logged';
+ const n=wl+ac+fe;return{n,wl,wlT,ac,acT,fe,feT,w:n>=85?'Great':n>=70?'Good':n>=50?'Building':'Getting going'}}
+// ---- Program tab, Throwing, in season ----
+function seaGauge(W){if(!W)return `<p class="small muted" style="margin:0">Shows after 2 weeks of logged throwing.</p>`;const x=v=>Math.min(100,Math.max(0,v/2*100)).toFixed(1);
+ return `<div class="seag"><i class="band" style="left:${x(.8)}%;width:${(x(1.5)-x(.8)).toFixed(1)}%"></i><b style="left:${x(W.r)}%"></b></div><div class="seagl"><span style="left:0">0</span><span style="left:${x(.8)}%">0.8</span><span style="left:${x(1.5)}%">1.5</span><span style="left:100%">2+</span></div>`}
+function seaThrowTab(){const o=S.os,c=o.cfg,s=seaS(),t=today();let h='';
+ if(seaEnded())return seaOver();
+ if(seaSP()){const ns=seaNextStart(t);h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">${s.lvl?(s.lvl==='pro'?'5-day week (pro)':'7-day week (youth, high school, college)'):'Starter'}</p><h3 style="margin-top:0">${ns?(ns===t?'Start today':`Next start ${esc(osLong(ns))}`):'Set your next start'}</h3><p class="small muted" style="margin:0 0 var(--s3)">Your week is built around each start. A start you log moves the schedule with it. Rained out or skipped? Set the new date.</p><button type="button" class="${ns?'sec':'pri'} wide" data-seasetup="1">${ns?'Change next start':'Set next start'}</button></div>`}
+ else{const up=(s.games||[]).filter(d=>d>=t).sort();h+=`<div class="hgl" style="padding:18px"><p class="eyebrow">${seaRP()?'Reliever':OSROLE[c.role]}</p><h3 style="margin-top:0">Upcoming games</h3>${up.length?`<ul class="hacl">${up.slice(0,8).map(d=>`<li class="hyprow"><span>${esc(osLong(d))}</span><button type="button" class="quiet small" data-seagamex="${d}" aria-label="Remove">✕</button></li>`).join('')}</ul>`:'<p class="small muted" style="margin:0">None added yet.</p>'}<div class="field" style="margin-top:var(--s3)"><label for="seagd">Add a game</label><input type="date" id="seagd" min="${t}"></div><button type="button" class="sec wide" data-seagame="1">Add game</button></div>`}
+ if(seaSP()||s.ret){const rows=[...Array(14)].map((_,i)=>{const d=OS.add(t,i),p=seaPlan(d);if(!p)return '';const k=seaPlanKind(p),ti=p.k==='ret'?osDayLabel(p.ret.day)+' (return program)':SEADT[p.k][1];return `<li class="sealr${d===t?' td':''}"><span class="d">${i===0?'Today':esc(osLong(d))}</span>${seaChip(k)}<span class="ti">${esc(ti)}${p.ac?' · arm care':''}</span></li>`}).join('');
+  if(rows)h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Next 2 weeks</p><ul class="seal">${rows}</ul></div>`}
+ const W=osAcwr(t);h+=`<div class="hgl" style="padding:18px;margin-top:var(--s4)"><p class="eyebrow">Workload</p><h3 style="margin-top:0">${W?`${W.r.toFixed(1)} times your usual week`:'Workload ratio'}</h3>${seaGauge(W)}<p class="small muted" style="margin:var(--s2) 0 0">Throws in the last 7 days vs your average week over the 4 weeks before, warm-ups included. In season, 0.8 to 1.5 is a good range.${seaRetNear(t)?' Paused during your return program.':''}</p></div>`;
+ h+=`<details class="card fold"><summary><h3>How the days work</h3></summary><table class="it">${['live','bp','lt','med','light','rec'].map(k=>`<tr><td><b>${esc(SEADT[k][1])}</b><br>${seaChip(SEADT[k][0])}</td><td class="small">${esc(SEADT[k][2])}</td></tr>`).join('')}</table><p class="small muted">Two hard days are never back to back. ${c.role==='p'?'Arm care twice a week, on your bullpen and long toss or Medium days.':'Position players: light catch between games, long toss once a week out to 90 ft.'}</p></details>`;
+ if(c.role==='p'&&SEASMART.some(r=>r[0]===c.age))h+=`<button type="button" class="linkbtn small" data-seasmart="1" style="margin-top:var(--s3)">Pitch count limits for your age (Pitch Smart) ›</button>`;
+ const rec=Object.keys(o.log).filter(d=>d>=s.start&&o.log[d].sea).sort().reverse().slice(0,8);
+ h+=`<h3 style="margin-top:var(--s5)">Recent days</h3><ul class="list small">${rec.map(d=>{const L=o.log[d];return `<li>${esc(osShort(d))}: ${esc(SEAACT[L.sea.a]||'')}${L.x?`, ${L.x} throws`:''}${L.sea.gp?` (${L.sea.gp} in the game)`:''}</li>`}).join('')||'<li class="muted">Nothing logged yet.</li>'}</ul>`;
+ h+=`<div class="btnrow" style="margin-top:var(--s5)"><button type="button" data-sealog="${t}">Log throwing</button><button type="button" class="quiet" data-seasetup="1">Season setup</button>${s.ret&&seaRet(t)?'<button type="button" class="quiet" data-searetx="1">Stop return program</button>':'<button type="button" class="quiet" data-searet="1">Back from time off</button>'}<button type="button" class="quiet" data-seaend="1">End my season</button></div>`;
+ return h}
+// ---- season setup: the in-season intake (players who start mid-season) and the setup sheet (starters' level and next start, role changes) ----
+let SEADR=null;
+function seaDraft(){const o=S.os,c=o&&o.cfg||osCfgDefault(),s=o&&o.cfg?seaS():{};return{role:c.role||'p',type:c.type||'sp',two:c.two||'n',pos2:s.pos2||'',age:c.age||'',lvl:s.lvl||'',next:s.anc&&seaNextStart(today())||'',elbow:c.elbow||''}}
+function seaSetupHTML(full){const D=SEADR,t=today(),pit=D.role==='p',sp=pit&&D.type!=='rp',ch=(k,v,l)=>`<button type="button" class="chip" data-seadr="${k}" data-v="${v}" aria-pressed="${String(D[k])===String(v)}">${esc(l)}</button>`;
+ return `<div class="field"><label>Your position</label><div class="seg osrole">${ch('role','p','Pitcher')}${ch('role','c','Catcher')}${ch('role','if','Infielder')}${ch('role','of','Outfielder')}</div><span class="small muted">Softball players: pick your position.</span></div>
+ ${pit?`<div class="field"><label>Starter or reliever</label><div class="seg">${ch('type','sp','Starter')}${ch('type','rp','Reliever')}</div></div>
+ <div class="field"><label>Do you also play a position?</label><div class="seg">${ch('two','y','Yes, two-way')}${ch('two','n','No')}</div></div>
+ ${D.two==='y'?`<div class="field" id="sea_pos2"><label>Where do you play?</label><div class="seg osrole">${Object.entries(SEAPOS2).map(([v,l])=>ch('pos2',v,l)).join('')}</div><span class="small muted">${D.pos2==='1b'?"First base or DH doesn't change your pitching week.":'A game in the field is a High day, and no bullpen the day after.'}</span></div>`:''}
+ <div class="field" id="sea_age"><label>Your age</label><div class="seg osrole" style="grid-template-columns:repeat(3,1fr)">${OSAGE.map(a=>ch('age',a[0],a[1])).join('')}</div></div>`:''}
+ ${sp?`<div class="field" id="sea_lvl"><label>Your level</label><div class="seg sea1">${ch('lvl','hs','Youth, high school or college (7-day week)')}${ch('lvl','pro','Pro (5-day week)')}</div></div>
+ <div class="field" id="sea_next"><label for="seanext">Your next start</label><input type="date" id="seanext" min="${OS.add(t,-6)}" value="${esc(D.next)}"><span class="small muted">Your week is laid out from this date. Started today? Pick today.</span></div>`:''}
+ ${full?(S.tjProfile?'':`<div class="field" id="sea_elbow"><label>Have you had Tommy John or other elbow surgery?</label><div class="seg">${ch('elbow','y','Yes')}${ch('elbow','n','No')}</div><span class="small muted">If yes, the Measure tab stays on so you can check your elbow motion.</span></div>`):''}`}
+function seaIntake(){if(!SEADR)SEADR=Object.assign(seaDraft(),{elbow:S.tjProfile?'y':''});$('#oseye').textContent='In season';$('#ostitle').textContent='Set up your season';
+ return `<p class="lede">Track your throwing through the season: a weekly plan for starters, a quick morning check-in, and your workload so hard days stay spread out.</p><div data-seabox="1">${seaSetupHTML(1)}</div><button type="button" class="pri wide" data-seago="1">Start my season</button>
+ <p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-seabuild="1">Not in season yet? Build an offseason plan</button></p>
+ <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
+function seaDrRead(){const n=$('#seanext');if(n&&SEADR)SEADR.next=n.value}
+function seaDrCheck(full){const D=SEADR,pit=D.role==='p',sp=pit&&D.type!=='rp';
+ const miss=pit&&D.two==='y'&&!D.pos2?['sea_pos2','Pick where you play.']:pit&&!D.age?['sea_age','Pick your age.']:sp&&!D.lvl?['sea_lvl','Pick your level.']:sp&&!D.next?['sea_next','Pick your next start.']:full&&!S.tjProfile&&!D.elbow?['sea_elbow','Answer: have you had elbow surgery?']:null;
+ if(miss){const f=document.getElementById(miss[0]);if(f){f.classList.add('need');f.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return false}return true}
+function seaApply(){const D=SEADR,o=S.os,c=o.cfg,s=seaS(),pit=D.role==='p',rg=pit&&D.age&&osRange(D.age,D.type);
+ c.role=D.role;c.type=pit?D.type:'sp';c.two=pit&&D.two==='y'?'y':'n';c.age=pit?D.age:'';if(rg)c.target=rg[1];
+ s.pos2=c.two==='y'?D.pos2:'';if(pit&&D.type!=='rp'){s.lvl=D.lvl;s.anc=D.next}}
+function seaGo(){seaDrRead();if(!seaDrCheck(1))return;const t=today(),D=SEADR;
+ // a mid-season start has no ramp-up plan: an empty plan that starts today, with the game-ready date yesterday, so the season is on
+ S.os={log:{},ac:{},cfg:{role:D.role,type:'sp',age:'',target:65,game:OS.add(t,-1),off:0,dist:'',elbow:S.tjProfile?'y':D.elbow,two:'n',early:'n'},plan:{start:t,weeks:[]},push:[],hist:[],mid:{d:t,k:'season'}};
+ const s=seaS();s.start=t;seaApply();SEADR=null;OSED=null;save();toast('Your season is set up');goView('today')}
+function seaSetupSheet(){SEADR=seaDraft();openModal('Season setup',`<div data-seabox="1">${seaSetupHTML(0)}</div><button type="button" class="pri wide" data-seasave="1" style="margin-top:var(--s3)">Save</button>`,1)}
+function seaRetSheet(){const t=today(),last=seaLastThrow(t),down=last?OS.diff(last,t):0,rows=[[7,'7-9 days'],[10,'10-13 days'],[14,'14-20 days'],[21,'21-27 days'],[28,'28 days or more']];
+ const row=seaRetSheet.row||(down>=7?OS.sdRow(down):7),D=OS.SD[row],role=S.os.cfg.role;seaRetSheet.row=row;
+ const list=D.map((d,i)=>{const day=seaRetDay(d);return `<li class="hyprow"><span><b>Day ${i+1}</b> <span class="small muted">${day?esc(osDayLabel(day)):'Rest'}</span></span><span class="small">${day?esc(hyDayRows(day).map(r=>r[0]+(typeof r[1]==='number'?' x'+r[1]:': '+r[1])).join(', ')):''}</span></li>`}).join('');
+ openModal('Back from time off',`<p class="small">${last?`Your last logged throw was ${down} days ago (${esc(osLong(last))}).`:'No throws logged yet.'} Pick how long you've been down. The return program builds you back up${role==='p'&&seaSP()?', and your next start is the day after it ends':''}.</p><div class="seg osrole" style="margin-bottom:var(--s3)">${rows.map(([v,l])=>`<button type="button" class="chip" data-searow="${v}" aria-pressed="${v===row}">${l}</button>`).join('')}</div>${down<7&&last?'<p class="small muted">Under a week off? No return program needed. Pick up your normal schedule.</p>':''}<ul class="hacl">${list}</ul>${role==='p'?'<p class="small muted">Each side (bullpen) comes after long toss, 10 throws each at 60 to 120 ft. The first side is fastballs and changeups only. Your first game back is capped 15-30% below your last start.</p>':'<p class="small muted">Position players use the same days without the bullpens.</p>'}<button type="button" class="pri wide" data-seretgo="${row}" style="margin-top:var(--s3)">Start the ${row}-day return program today</button>`,1)}
+function seaRetDay(d){if(!d)return null;return S.os.cfg.role!=='p'&&d.pen?{k:'full',rows:d.rows,hi:1}:d}
+// ---- events ----
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.sfn;if(!k||!SF)return;SF[k]=e.target.value;const tt=$('#sftot');if(tt)tt.innerHTML=sfTotTxt()});
+document.addEventListener('change',e=>{if(e.target.id==='sfday'&&SF){sfInit('log',e.target.value);sfDraw()}if(e.target.id==='seanext')seaDrRead()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sf],[data-sfsave],[data-sealog],[data-seasetup],[data-seasave],[data-seadr],[data-seago],[data-seabuild],[data-seagame],[data-seagamex],[data-searet],[data-searetno],[data-searetx],[data-searow],[data-seretgo],[data-seaend],[data-seanext],[data-seaunend],[data-seasmart],[data-seamissok]');if(!b)return;const d=b.dataset,o=S.os,t=today();
+ if(d.sf){if(!SF)return;const v=d.v;if(d.sf==='a'&&SF.a!==v){['gp','wu','wp','pen','n'].forEach(k=>delete SF[k]);Object.assign(SF,seaDef(v,SF.d));SF.eff=''}SF[d.sf]=v;b.closest('.field')&&b.closest('.field').classList.remove('need');return sfDraw()}
+ if(d.sfsave)return sfSave();
+ if(d.sealog)return seaLogSheet(d.sealog);
+ if(d.seadr){seaDrRead();SEADR[d.seadr]=d.v;if(d.seadr==='age'&&!SEADR.lvl&&SEADR.type!=='rp'&&d.v!=='23')SEADR.lvl='hs';const bx=document.querySelector('[data-seabox]');if(bx)bx.innerHTML=seaSetupHTML(!hyHasPlan());return}
+ if(d.seasetup)return seaSetupSheet();
+ if(d.seasave){seaDrRead();if(!seaDrCheck(0))return;seaApply();SEADR=null;save();closeModal();toast('Season updated');renderHHome();if(route.v==='hprog')renderHProg();return}
+ if(d.seago)return seaGo();
+ if(d.seabuild){S.season='build';SEADR=null;save();return renderOffseason()}
+ if(d.seagame){const v=($('#seagd')||{}).value;if(!v)return toast('Pick a date.');const s=seaS();s.games=[...new Set([...(s.games||[]),v])].filter(x=>x>=OS.add(t,-14)).sort();save();toast('Game added');return renderHProg()}
+ if(d.seagamex){const s=seaS();s.games=(s.games||[]).filter(x=>x!==d.seagamex);save();return renderHProg()}
+ if(d.searet){seaRetSheet.row=0;return seaRetSheet()}
+ if(d.searow){seaRetSheet.row=+d.searow;return seaRetSheet()}
+ if(d.searetno){seaS().retNo=t;save();return renderHHome()}
+ if(d.seamissok){seaS().missOk=t;save();return renderHHome()}
+ if(d.seretgo){const s=seaS(),row=+d.seretgo,old=JSON.stringify({ret:s.ret||null,anc:s.anc||''});s.ret={s:t,row};if(seaSP())s.anc=OS.add(t,OS.SD[row].length);save();closeModal();renderHHome();if(route.v==='hprog')renderHProg();
+  return toast(`${row}-day return program started`,()=>{const x=JSON.parse(old);s.ret=x.ret;s.anc=x.anc;save();renderHHome();if(route.v==='hprog')renderHProg()})}
+ if(d.searetx){const s=seaS(),old=s.ret;s.ret=null;save();renderHProg();return toast('Return program stopped',()=>{s.ret=old;save();renderHProg()})}
+ if(d.seaend)return ask({title:'End your season?',body:"We'll switch you to time off. After 6 to 12 weeks of rest you can build next season's plan.",ok:'End season',danger:false}).then(y=>{if(!y)return;seaS().end=t;save();goView('today');toast('Season over. Enjoy the rest',()=>{delete seaS().end;save();renderHHome()})});
+ if(d.seaunend){delete seaS().end;save();return renderHHome()}
+ if(d.seanext){const s=seaS();S.season='off';OSED=Object.assign(osCfgDefault(),o.cfg,{game:'',off:String(Math.max(0,Math.floor(OS.diff(s.end,t)/7))),thr:'n',early:'n'});save();location.hash='offseason';return}
+ if(d.seasmart){const age=o.cfg.age;return openModal('Pitch count limits',`<p class="small">MLB and USA Baseball's Pitch Smart guidelines for players 18 and under: the most pitches in a day, and the rest days needed after each pitch count. Rest counts game pitches only. Warm-ups still count toward your workload.</p><table class="it seasm"><tr><th>Age</th><th>Daily max</th><th>0 days rest</th><th>1 day</th><th>2 days</th><th>3 days</th><th>4 days</th></tr>${SEASMART.map(r=>`<tr${r[0]===age?' class="on"':''}><td>${r[1]}</td><td>${r[2]}</td>${r[3].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table><p class="small muted">Source: mlb.com/pitch-smart. Your age group is highlighted.</p>`)}
+});
 const VIEWS=['hhome','hprog','hprogress','offseason','gymw','gyminfo','gym','measure','progress','trophy','cal','today','plan','throwing','warnings','setup','sources','roadmap','brace','expert','community','ex'];
 const TITLES={offseason:'Offseason',gymw:'Strength',gyminfo:'Exercise',gym:'Strength',today:'Today',plan:'Plan',throwing:'Throwing',warnings:'Warning signs',setup:'Profile',sources:'Sources',roadmap:'Roadmap',brace:'Elbow motion',expert:'Training room',community:'Community',ex:'Exercise',progress:'Progress',measure:'Measure elbow',trophy:'Trophy case',cal:'Calendar'};
 const GROUPS={program:['roadmap','plan','throwing','gym'],elbow:['measure','brace'],team:['community','expert']},
