@@ -3507,6 +3507,10 @@ const QF={
  q45a:{name:'Easy start',max:45,days:PF.p45a.days,note:'An easy base week before the program. Short, easy throws to get your arm used to throwing again.'},
  q75:{name:'75 ft',max:75,days:[L(0,[[45,10],[60,15],[75,15]]),L(2,[[45,10],[60,10],[75,20]]),L(4,[[45,10],[60,10],[75,25]])],note:'A step between 60 and 90 ft. Still easy.'},
  q105:{name:'105 ft',max:105,days:[L(0,[[45,5],[60,10],[90,25],[105,10]]),L(2,[[45,5],[60,10],[90,25],[105,10]]),L(4,[[45,5],[60,10],[90,25],[105,15]])],note:'A step between 90 and 120 ft. Throws past 90 ft stay on a small arc.'},
+ q60a:{name:'45 to 60 ft',max:60,days:PF.p60a.days,note:'A small step up to 60 ft. Nice and easy. Let the distance control your intensity.'},
+ q120b:{name:'120 ft + on a line',max:120,days:[L(0,[[45,5],[60,10],[90,20],[120,10]],{line:1}),L(2,[[45,5],[60,10],[90,20],[120,10]],{line:1}),L(4,[[45,5],[60,10],[90,25],[120,10]],{line:1})],note:'A second week at 120 ft. Finish each day with on-a-line throws at 105, 90 and 60 ft.'},
+ q5b:{name:'Positional 1, more throws',max:120,days:[posDay(0,10,'75'),PL(1),posDay(2,10,'75'),posDay(4,10,'75')],note:'Long toss, then position throws, then finish with on-a-line throws.'},
+ q6b:{name:'Positional 2, more throws',max:120,days:[posDay(0,15,'90'),PL(1),posDay(2,15,'90'),posDay(4,15,'90')],note:'Long toss, then position throws, then finish with on-a-line throws.'},
  q7b:{name:'Positional 3, harder',max:120,days:[posDay(0,10,'100'),PL(1),posDay(2,15,'100'),posDay(4,15,'100'),PL(5)],note:'Long toss, then position throws, then finish with on-a-line throws. First week at full effort.'},
  // compressed stages
  m23:{name:'60 to 90 ft',max:90,days:[L(0,[[45,20],[60,20]]),L(2,[[45,10],[60,25],[75,10]]),L(4,[[45,10],[60,15],[75,15],[90,5]])],note:'A short plan: 60 ft to 90 ft in one week. Keep it easy.'},
@@ -3514,9 +3518,9 @@ const QF={
 };
 const PSEQ=['p45','p60','p75','p90','p120','pd','P1','P2','P3','P4','P5','P6'],QSEQ=['q45','q60','q90','q120','q5','q6','q7','q8'];
 OS.FULL={p:12,q:8};OS.MIN=4;
-// Longer runway: add one step at a time, in this order, up to 16 weeks (pitchers) / 12 weeks (position players). Anthony 2026-12-19.
-const PADD=['p45a','p60a','P2b','p105'],QADD=['q45a','q75','q105','q7b'];
-const PLONG=['p45a','p45','p60a','p60','p75','p90','p105','p120','pd','P1','P2','P2b','P3','P4','P5','P6'],QLONG=['q45a','q45','q60','q75','q90','q105','q120','q5','q6','q7','q7b','q8'];
+// Longer runway: add one step at a time, in this order, up to 16 weeks for everyone. Anthony 2026-12-19/20.
+const PADD=['p45a','p60a','P2b','p105'],QADD=['q45a','q75','q105','q7b','q60a','q120b','q5b','q6b'];
+const PLONG=['p45a','p45','p60a','p60','p75','p90','p105','p120','pd','P1','P2','P2b','P3','P4','P5','P6'],QLONG=['q45a','q45','q60a','q60','q75','q90','q105','q120','q120b','q5','q5b','q6','q6b','q7','q7b','q8'];
 OS.MAX={p:PLONG.length,q:QLONG.length};
 const EXTRA=new Set(PADD.concat(QADD));
 function longKeys(pos,n){const add=(pos?QADD:PADD).slice(0,n-(pos?QSEQ:PSEQ).length);return(pos?QLONG:PLONG).filter(k=>!EXTRA.has(k)||add.includes(k))}
@@ -3557,9 +3561,9 @@ function trimWeek(w,cap){let guard=60;
    if(r)r[1]-=5;d.rows=d.rows.filter(x=>x[1]>0);if(dayN(d)<=20){const o=d.o;for(const k in d)delete d[k];Object.assign(d,LIGHT(o))}w.trim=1;continue}
   const hv=w.days.filter(d=>d.k==='heavy');if(hv.length>1){const d=hv[hv.length-1],i=d.rows.findIndex(r=>r[0]===120);if(i>=0){d.rows.splice(i,1);d.trimNote='Warm-up stops at 105 ft';w.trim=1;continue}}
   const lights=w.days.filter(d=>d.k==='light');if(lights.length>1){w.days.splice(w.days.indexOf(lights[lights.length-1]),1);w.trim=1;continue}
-  // take 5 throws off the fullest day's longest long-toss row (numbers only, never pens or on-a-line)
+  // take 5 throws off the fullest day's biggest row, so the few throws at the next distance stay (numbers only, never pens or on-a-line)
   const full=w.days.filter(d=>d.k==='full'||d.k==='heavy'||d.k==='med').sort((a,b)=>dayN(b)-dayN(a)||b.o-a.o);let done=false;
-  for(const d of full){const rs=d.rows.map((r,i)=>[r,i]).filter(([r])=>typeof r[0]==='number'&&typeof r[1]==='number'&&r[1]>=5).sort((a,b)=>b[0][0]-a[0][0]);
+  for(const d of full){const rs=d.rows.map((r,i)=>[r,i]).filter(([r])=>typeof r[0]==='number'&&typeof r[1]==='number'&&r[1]>=5).sort((a,b)=>b[0][1]-a[0][1]||a[0][0]-b[0][0]);
    if(rs.length){const r=rs[0][0];r[1]-=5;if(!r[1])d.rows.splice(rs[0][1],1);done=true;w.trim=1;break}}
   if(!done)break}
  return w}
