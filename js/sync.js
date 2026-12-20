@@ -285,6 +285,7 @@
     sb.auth.onAuthStateChange(function (event, session) {
       var was = user && user.id;
       user = session ? session.user : null;
+      window.TJ_ACCT_NAME = user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || '';
       syncPill();
       if (user && user.id !== was) reconcile();
       try { window.dispatchEvent(new Event('tjauth')); } catch (e) {}
