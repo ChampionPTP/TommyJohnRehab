@@ -140,8 +140,12 @@ export function mountConfidenceHud(host, testId) {
           }
         }
       }
+      let gonioText = null;
       if (cfg.barFromRepMetric) {
         let v = Number.isFinite(extra.repMetric) ? extra.repMetric : null;
+        // The goniometer prints the analyzer's own live angle, the same number
+        // as under the bar (Training app, Dec 20, 2026).
+        if (v != null && cfg.barReadout) gonioText = cfg.barReadout(v);
         if (v != null && cfg.barFromStart) {
           // The measure is in its own units (degrees). Show what has been
           // gained since the start position, learned from the first readings.
@@ -165,7 +169,7 @@ export function mountConfidenceHud(host, testId) {
       }
       if (!cfg.fullSkeleton && lastFigure && lastPts) {
         const strength = lostFor < LOST_AFTER_MS ? 1 : Math.max(0, 1 - (lostFor - LOST_AFTER_MS) / FADE_MS);
-        drawMeasuredLines(ctx, lastFigure, lastPts, w, h, { strength });
+        drawMeasuredLines(ctx, lastFigure, lastPts, w, h, { strength, gonio: { text: gonioText } });
       }
       // For a test that draws the original skeleton: may this frame's be
       // drawn? Not when the tracker has put it somewhere off the body.

@@ -18,6 +18,14 @@
     "StatusBar": {
       "style": "DARK",
       "backgroundColor": "#0a0c10"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      }
     }
   }
 }

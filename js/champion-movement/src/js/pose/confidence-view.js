@@ -819,6 +819,10 @@ export function elbowFigure(lm, view, tested) {
     slow: ['hip'],
     trunk: ['sh', 'hip'], anchor: 'sh',
     shown: [A.sh, A.elbow, A.wrist],
+    // Goniometer (Anthony, Dec 20, 2026, from the Training app): at the
+    // elbow, from the upper arm's straight line on through the elbow to the
+    // forearm, so 0° is straight and the wedge grows as the elbow bends.
+    gonio: { at: 'elbow', ref: 'extend', from: 'sh', to: 'wrist' },
   };
 }
 // No pass mark, so no green line. The bar shows how far the elbow has bent
@@ -1010,7 +1014,7 @@ export function makeValueGlide({ tauMs = 110 } = {}) {
 // White lines with a dark edge and brand-red joints, the same look as the
 // full skeleton (pose/draw.js). `strength` 0–1 fades the whole figure: it
 // drops while tracking is lost, so a held line never passes for a live one.
-export function drawMeasuredLines(ctx, figure, pts, w, h, { strength = 1, reached = false } = {}) {
+export function drawMeasuredLines(ctx, figure, pts, w, h, { strength = 1, reached = false, gonio = null } = {}) {
   if (!figure || strength <= 0.02) return;
   const u = Math.max(0.5, Math.min(w, h) / 390);
   const at = n => (pts[n] ? [pts[n].x * w, pts[n].y * h] : null);
@@ -1035,6 +1039,7 @@ export function drawMeasuredLines(ctx, figure, pts, w, h, { strength = 1, reache
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
     }
   }
+  if (gonio && figure.gonio) drawGonio(ctx, figure.gonio, at, u, w, h, gonio);
   for (const n of figure.joints) {
     const p = at(n);
     if (!p) continue;
@@ -1043,6 +1048,65 @@ export function drawMeasuredLines(ctx, figure, pts, w, h, { strength = 1, reache
     ctx.fillStyle = '#dc2626';
     ctx.beginPath(); ctx.arc(p[0], p[1], 4 * u, 0, Math.PI * 2); ctx.fill();
   }
+  ctx.restore();
+}
+
+// ── Goniometer ───────────────────────────────────────────────────────────────
+// Mike, Dec 20, 2026, after trying Apple's new Health assessments: "almost
+// like they had an on-screen goniometer". Ours, in Champion's own style (not
+// a copy of Apple's: Anthony, Dec 20): a red wedge drawn AT the measured
+// joint, from the reference line (trunk, plumb line or level) to the moving
+// segment, with the live angle in large type beside it. Green once a test
+// with a pass mark reaches it. Live screen only; drawing only.
+//   spec: { at, to, ref, passAt? } — `at` and `to` are figure points; `ref`
+//   is a figure point, 'up' (straight up), 'level' (flat, toward `to`) or
+//   'extend' (the line from `from` carried on through `at`; TJ elbow test).
+//   opts: { text? } — the readout to print; without it the drawn angle is.
+export function gonioAngle(spec, at) {
+  const o = at(spec.at), p = at(spec.to);
+  if (!o || !p) return null;
+  let r;
+  if (spec.ref === 'up') r = [o[0], o[1] - 1];
+  else if (spec.ref === 'extend') { const f = at(spec.from); if (!f) return null; r = [2 * o[0] - f[0], 2 * o[1] - f[1]]; }
+  else if (spec.ref === 'level') r = [o[0] + (p[0] >= o[0] ? 1 : -1), o[1]];
+  else r = at(spec.ref);
+  if (!r) return null;
+  const a = Math.atan2(r[1] - o[1], r[0] - o[0]), b = Math.atan2(p[1] - o[1], p[0] - o[0]);
+  let d = b - a;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  return { o, a, d, deg: Math.abs(d) * 180 / Math.PI };
+}
+function drawGonio(ctx, spec, at, u, w, h, opts = {}) {
+  const g = gonioAngle(spec, at);
+  if (!g) return;
+  const rad = 44 * u;
+  const pass = Number.isFinite(spec.passAt) && g.deg >= spec.passAt;
+  const tone = pass ? '74,222,128' : '220,38,38';
+  ctx.save();
+  ctx.setLineDash?.([]);
+  // Wedge.
+  ctx.beginPath(); ctx.moveTo(g.o[0], g.o[1]);
+  ctx.arc(g.o[0], g.o[1], rad, g.a, g.a + g.d, g.d < 0); ctx.closePath();
+  ctx.fillStyle = `rgba(${tone},.28)`; ctx.fill();
+  // Rim, with a dark edge so it reads on any background.
+  for (const [lw, col] of [[6 * u, 'rgba(10,12,16,.5)'], [3 * u, `rgb(${tone})`]]) {
+    ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(g.o[0], g.o[1], rad, g.a, g.a + g.d, g.d < 0); ctx.stroke();
+  }
+  // Readout, just outside the middle of the arc, kept on screen.
+  const mid = g.a + g.d / 2;
+  const text = opts.text || `${Math.round(g.deg)}°`;
+  ctx.font = `800 ${Math.round(30 * u)}px -apple-system,BlinkMacSystemFont,sans-serif`;
+  const tw = ctx.measureText(text).width, th = 30 * u;
+  let tx = g.o[0] + Math.cos(mid) * (rad + 14 * u + tw / 2), ty = g.o[1] + Math.sin(mid) * (rad + 14 * u + th / 2);
+  tx = Math.max(tw / 2 + 8 * u, Math.min(w - tw / 2 - 8 * u, tx));
+  ty = Math.max(th / 2 + 8 * u, Math.min(h - th / 2 - 8 * u, ty));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6 * u; ctx.strokeStyle = 'rgba(10,12,16,.7)'; ctx.lineJoin = 'round';
+  ctx.strokeText(text, tx, ty);
+  ctx.fillStyle = pass ? '#4ade80' : '#ffffff';
+  ctx.fillText(text, tx, ty);
   ctx.restore();
 }
 

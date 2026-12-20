@@ -44,7 +44,7 @@ EXTENSIONS = [
      "Champion Tommy John Rest Timer App Store", "profile-RestTimerWidget.mobileprovision"),
 ]
 # No special capabilities (HealthKit etc.) needed.
-CAPABILITIES = []
+CAPABILITIES = ["APPLE_ID_AUTH"]  # Sign in with Apple (already on for pt.champ.tjrehab)
 ASC = "https://api.appstoreconnect.apple.com/v1"
 
 
