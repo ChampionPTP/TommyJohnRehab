@@ -64,10 +64,50 @@
     '#tjacc button{width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;font:600 16px/1.2 var(--font,Inter,sans-serif);margin:0 0 8px;cursor:pointer}' +
     '#tjacc .p{background:var(--action,#dc2626);color:#fff}#tjacc .g{background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5)}#tjacc .l{background:none;color:var(--mute,#9aa3b2)}#tjacc .d{background:none;color:var(--danger,#f87171);margin-top:8px}' +
     '#tjacc .pw{position:relative}#tjacc .pw input{padding-right:56px}#tjacc button.eye{position:absolute;right:4px;top:4px;width:44px;min-height:40px;height:40px;margin:0;padding:0;background:none;color:var(--mute,#9aa3b2);display:flex;align-items:center;justify-content:center}#tjacc button.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tjacc .hint{margin:-6px 0 12px;color:var(--mute,#9aa3b2);font-size:13px}' +
+    '#tjacc .ap{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px}#tjacc .go{background:var(--surface-2,#1b2029);color:var(--ink,#f0f2f5);display:flex;align-items:center;justify-content:center;gap:10px}#tjacc .ap svg,#tjacc .go svg{width:20px;height:20px}#tjacc .or{display:flex;align-items:center;gap:10px;margin:8px 0 14px;color:var(--mute,#9aa3b2);font-size:13px}#tjacc .or:before,#tjacc .or:after{content:"";flex:1;height:1px;background:var(--line,rgba(255,255,255,.08))}' +
     '#tjacc .e{color:var(--danger,#f87171);font-size:14px;min-height:20px;margin:0 0 8px}#tjacc .e.ok{color:var(--mute,#9aa3b2)}#tjacc button:disabled{opacity:.55;cursor:default}' +
 '#tjpill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:60;display:none;padding:9px 16px;border-radius:999px;border:1px solid #2a303b;background:rgba(20,24,31,.92);color:#e8e9ec;font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}';
   var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  var APPLE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>';
+  var GOOGLE = '<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+  // Native "Continue with Apple / Google" (iPhone app only). Supabase checks the ID token.
+  var GOOGLE_IOS = '117244049977-9ipji1g80rqvg19jaee9a1p2qg312noh.apps.googleusercontent.com';
+  var GOOGLE_WEB = '117244049977-k47eojlonnla78bss6587etupsjhsd9k.apps.googleusercontent.com';
+  function socialPlugin() {
+    var C = window.Capacitor;
+    return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.SocialLogin || null;
+  }
+  var socialReady = null;
+  function socialInit(SL) {
+    if (!socialReady) socialReady = SL.initialize({ apple: {}, google: { iOSClientId: GOOGLE_IOS, iOSServerClientId: GOOGLE_WEB, mode: 'online' } });
+    return socialReady;
+  }
+  function sha256hex(t) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function rawNonce() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function socialSignIn(provider) {
+    var SL = socialPlugin(); if (!SL) return Promise.reject(new Error('Only in the app'));
+    var raw = rawNonce(), name = '';
+    return socialInit(SL).then(function () {
+      if (provider === 'apple') return sha256hex(raw).then(function (h) { return SL.login({ provider: 'apple', options: { scopes: ['email', 'name'], nonce: h } }); });
+      return SL.login({ provider: 'google', options: { scopes: ['email', 'profile'] } });
+    }).then(function (r) {
+      var res = r && r.result || {}, pr = res.profile || {};
+      if (!res.idToken) throw new Error('cancel');
+      name = [pr.givenName, pr.familyName].filter(Boolean).join(' ');
+      var q = { provider: provider, token: res.idToken };
+      if (provider === 'apple') q.nonce = raw;
+      return sb.auth.signInWithIdToken(q);
+    }).then(function (r) {
+      // Apple only sends the name the first time, so keep it on the account.
+      if (!r.error && name && r.data && r.data.user && !(r.data.user.user_metadata || {}).full_name) sb.auth.updateUser({ data: { full_name: name } });
+      return r;
+    });
+  }
   var el, pill;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function mount() {
@@ -132,7 +172,8 @@
         '<button class="g" data-a="close">Done</button><button class="l" data-a="out">Sign out</button><button class="d" data-a="del">Delete my account</button></div>';
     } else {
       var up = mode === 'up';
-      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2>' + (up ? '' : '<p>Welcome back.</p>') +
+      var soc = socialPlugin() ? '<button class="ap" data-a="apple">' + APPLE + 'Continue with Apple</button><button class="go" data-a="google">' + GOOGLE + 'Continue with Google</button><div class="or">or use email</div>' : '';
+      el.innerHTML = '<div class="s"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2>' + (up ? '' : '<p>Welcome back.</p>') + soc +
         '<input id="tjem" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email" inputmode="email">' +
         '<div class="pw"><input id="tjpw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" placeholder="' + (up ? 'Choose a password' : 'Password') + '"><button type="button" class="eye" data-a="eye" aria-label="Show password" aria-pressed="false">' + EYE + '</button></div>' +
         (up ? '<div class="hint">At least 8 characters</div>' : '') +
@@ -159,6 +200,21 @@
       document.getElementById('tjem').value = keep.email; return;
     }
     if (a === 'skip') { localSet(SKIP, '1'); return done(); }
+    if (a === 'apple' || a === 'google') {
+      say(''); setBusy(true, btn, 'Signing in…');
+      return socialSignIn(a).then(function (r) {
+        setBusy(false, btn);
+        if (r.error) return say(friendly(r.error.message));
+        var em = r.data && r.data.user && r.data.user.email;
+        el.innerHTML = '<div class="s"><h2>You\'re signed in</h2><p>Your progress is saved to your Champion account' + (em ? ' (<b>' + esc(em) + '</b>)' : '') + ' and follows you to any phone.</p></div>';
+        setTimeout(done, 1400);
+      }, function (err) {
+        setBusy(false, btn);
+        var m = String(err && (err.message || err.code) || '');
+        if (/cancel|1001|12501/i.test(m)) return say('');
+        say(friendly(m));
+      });
+    }
     if (a === 'in' || a === 'up') {
       c = creds();
       if (!c.email) return say('Enter your email.');
