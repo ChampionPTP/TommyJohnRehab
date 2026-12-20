@@ -230,7 +230,8 @@ body.scrolled .topbar .tt{opacity:1;transform:none}
 .msang{position:absolute;transform:translate(16px,-50%);font:800 34px/1 var(--font-display);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .msang.pop{animation:mspop .5s var(--ease)}@keyframes mspop{40%{transform:translate(16px,-50%) scale(1.35);color:#4ade80}}
 .msx{position:absolute;top:var(--s3);right:var(--s3)}
-.msarms{display:flex;gap:10px}.msarm{flex:1;min-width:0;padding:14px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.msarms{display:flex;gap:10px}.msg{margin:4px 0 8px;font-size:11px;color:rgba(255,255,255,.6)}.msg i{display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.msg b{display:block;height:100%;background:var(--action)}.msg.done span{color:#4ade80}.msg.done b{background:#22c55e}
+.msarm{flex:1;min-width:0;padding:14px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .msarm.me{border-color:rgba(220,38,38,.45)}.msarm .eyebrow{margin:0 0 var(--s3);color:rgba(255,255,255,.6)}.msarm.me .eyebrow{color:#f87171}
 .msarm .k{font:var(--t-caption);color:rgba(255,255,255,.6);margin-top:var(--s2)}.msarm .v{font:800 40px/1.05 var(--font-display)}.msarm .v.e{color:rgba(255,255,255,.3)}.msarm .d{font:var(--t-caption);color:rgba(255,255,255,.45);margin-top:var(--s2)}
 .mstogo{padding:12px 14px;margin:10px 0 0}.mstogo .t{display:flex;justify-content:space-between;gap:var(--s2);font-size:14px}.mstogo .t span{color:rgba(255,255,255,.6)}.mstogo.done .t span{color:var(--ok,#4ade80)}
@@ -764,6 +765,8 @@ body.has-rest-bar .exnext{visibility:hidden}
 .pghero{padding:16px 16px 4px}.pghero .eyebrow{margin:0}.pgbig{display:flex;align-items:flex-end;gap:10px;margin-top:6px}.pgbig b{font:800 76px/.85 var(--font-display);color:#e8b931}.pgbig span{font-size:14px;color:rgba(255,255,255,.6);padding-bottom:6px;line-height:1.35}
 .pggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1px solid rgba(255,255,255,.1)}.pggrid>div{padding:10px 0 12px;min-width:0}.pggrid>div:not(:nth-child(3n+1)){padding-left:12px;border-left:1px solid rgba(255,255,255,.1)}.pggrid>div:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
 .pggrid b{display:block;font:800 26px/1.1 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pggrid span{font-size:12px;color:rgba(255,255,255,.6)}
+.tmcard{overflow:hidden}.tmpv{margin:-4px -4px var(--s4);filter:blur(2.5px);opacity:.55;pointer-events:none}.tmpost{display:flex;gap:10px;padding:10px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.05)}.tmpost i{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15)}.tmpost.pt i{background:var(--action)}.tmpost b{display:block;font-size:12px}.tmpost span{font-size:13px;color:rgba(255,255,255,.75)}.tmlist{padding-left:18px;margin:var(--s2) 0}.tmlist li{margin-bottom:4px}
+.pgsub{margin:var(--s3) 0 var(--s1);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .pgsec{display:flex;justify-content:space-between;align-items:baseline;margin:var(--s5) 0 var(--s3);font:600 15px/1.2 var(--font);color:#fff;text-decoration:none}.pgsec span+span{font-size:13px;font-weight:500;color:rgba(255,255,255,.65)}h3.pgsec{margin-top:var(--s5)}
 .wins{display:block;color:inherit;text-decoration:none}.wins ul{list-style:none;margin:0;padding:0}
 .wins li{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;position:relative}.wins li.nx{opacity:.55}
@@ -2473,7 +2476,7 @@ function wkDays(){const box=$('#wkdays');if(!box)return;const t=today(),mon=monO
   $('#plwk').innerHTML=`<span>Today · ${parseD(t).toLocaleDateString('en-US',{weekday:'long'})}</span><span>${acMode(daysPost())==='eod'?`Arm care ${n} of 3 this week`:`${n} of ${sofar} day${sofar===1?'':'s'} this week`}</span>`}}
 // Calendar: every month back to surgery day, newest on top (opened from the week strip on Program)
 function renderCal(){if(!S.profile)return;const t=today(),st=streak(),P=st.pass,sd=S.profile.sd,start=[sd,S.t0].filter(Boolean).sort()[0];
- $('#caleye').textContent=`Week ${wkNow()} · ${st.n} ${st.unit} streak`;const thr=new Set((S.thlog||[]).map(l=>l.date));
+ $('#caleye').textContent=`${tspan(daysPost())} · ${st.n} ${st.unit} streak`;const thr=new Set((S.thlog||[]).map(l=>l.date));
  let html='',y=parseD(t).getFullYear(),m=parseD(t).getMonth();const sy=parseD(start).getFullYear(),sm=parseD(start).getMonth();
  while(y>sy||(y===sy&&m>=sm)){const first=new Date(y,m,1),nd=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7,ds=[...Array(nd)].map((_,i)=>dstr(new Date(y,m,i+1)));
   const live=ds.filter(d=>d<=t&&d>=sd),ok=live.filter(dayOK).length;
@@ -2494,7 +2497,7 @@ $('#calbody').addEventListener('click',e=>{const b=e.target.closest('[data-day]'
 // Title when there is no home program block today: never the internal "Also this phase" heading (audit 116).
 const sessTitle=b=>b.h!=='Also this phase'?b.h:S.unlock&&acMode(daysPost())==='eod'&&!acDue()?'Rest day':'Phase extras';
 function renderPlan(){if(!S.profile)return;const d=daysPost(),w=weekOf(d),pi=phaseIdx(w),p=PH[pi],t=today(),done=S.checks[t]||{},st=stage();EXR={};
- $('#pleye').textContent=`Week ${w-1} · Phase ${pi+1}: ${p.n}`;{const B0=buildBlocks().filter(b=>!b.tile),hb=B0.find(b=>b.hep);$('#pltitle').textContent=hb?hb.h.replace(/:.*/,''):B0[0]?sessTitle(B0[0]):'Rest day'}$('#plgoal').textContent=p.goal;
+ $('#pleye').textContent=`${tspan(d)} · Phase ${pi+1}: ${p.n}`;{const B0=buildBlocks().filter(b=>!b.tile),hb=B0.find(b=>b.hep);$('#pltitle').textContent=hb?hb.h.replace(/:.*/,''):B0[0]?sessTitle(B0[0]):'Rest day'}$('#plgoal').textContent=p.goal;
  const exLi=(b,e,i)=>{EXR[e[0]]=e;const dn=!!done[e[0]],lab=exLabel(b,e[0])||String(i+1);return `<li class="exi${dn?' done':''}"><button type="button" class="exc" data-ex="${e[0]}" data-lab="${lab}" aria-pressed="${dn}" aria-label="Done: ${esc(e[1])}">${dn?'✓':lab}</button><button type="button" class="exb" data-v="${e[0]}"><span class="exn">${esc(e[1])}</span><span class="exs">${esc(e[2])}</span></button><span class="chev" aria-hidden="true">›</span></li>`};
  // one glass card per superset; single exercises in a row share one card
  $('#plblocks').innerHTML=buildBlocks().map(b=>{if(b.tile)return thTile();let cards=[],run=[],k=0;const flush=()=>{if(run.length)cards.push(`<div class="hgl ssc"><ol class="exl">${run.join('')}</ol></div>`);run=[]};
@@ -2719,7 +2722,9 @@ function showLock(){openModal('Throwing is locked',`<h3>Unlocks after week ${itS
 const SB=()=>window.tjAccount&&window.tjAccount.client,ME=()=>window.tjAccount&&window.tjAccount.user&&window.tjAccount.user();
 let ROLE=null,ROLEU=null,XPOLL=null,XPAT=null,CF='all';
 async function role(){const u=ME();if(!u)return null;if(ROLEU===u.id&&ROLE)return ROLE;let r={};try{r=await SB().from('profiles').select('role').eq('id',u.id).maybeSingle()}catch(e){console.warn(e)}ROLE=(r.data&&r.data.role)||'patient';ROLEU=u.id;return ROLE}
-function needAcct(box,what){box.innerHTML=window.tjAccount?`<div class="card"><h3>Sign in to ${what}</h3><p class="small muted">It also backs up your progress.</p><button type="button" class="pri wide" data-acct="1">Sign in or create an account</button></div>`:`<div class="card"><h3>Available in the Champion app</h3><p class="small muted">This needs a Champion account. Use the Champion Tommy John app or website.</p></div>`}
+// Signed out: one card for both Team tabs, with a look at what's inside (Anthony, Dec 20)
+const TEAMPV=`<div class="tmpv" aria-hidden="true"><div class="tmpost"><i></i><div><b>Week 14 · Hybrid</b><span>First day back at 30 ft today. Felt great!</span></div></div><div class="tmpost"><i></i><div><b>Week 9 · Reconstruction</b><span>Flexion hit 135°. Anyone else's forearm tight after phase 3?</span></div></div><div class="tmpost pt"><i></i><div><b>Champion PT</b><span>Nice work. Keep the weights light this week and check in tomorrow.</span></div></div></div>`;
+function needAcct(box,what){box.innerHTML=window.tjAccount?`<div class="card tmcard">${TEAMPV}<h3>Join the Champion team</h3><ul class="small tmlist"><li><b>Community:</b> share wins and questions with other players in rehab.</li><li><b>Training room:</b> message Champion's physical therapists.</li></ul><p class="small muted">Signing in also backs up your progress.</p><button type="button" class="pri wide" data-acct="1">Sign in or create an account</button></div>`:`<div class="card"><h3>Available in the Champion app</h3><p class="small muted">This needs a Champion account. Use the Champion Tommy John app or website.</p></div>`}
 const tm=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const SURG={rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid'};
 const tagLine=()=>S.profile?`${SURG[PK]} · week ${wkNow()}`:'';
@@ -3046,13 +3051,13 @@ function nextWins(){const N=[],wk=daysPost()/7,best=Math.max(S.best||0,streak().
  const c=BADGES.find(b=>b.claim&&!bOn(b.id)&&(!b.only||b.only())&&b.from());if(c&&N.length<2)N.push({g:c.g,t:c.n,s:'Tap when it happens',id:c.id});return N.slice(0,2)}
 const MEDAL=(g,st,sz)=>{sz=sz||56;const on=st==='on',nx=st==='next';return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true" class="medal ${st||'off'}"><circle cx="12" cy="12" r="10.6" class="m1"${nx?' stroke-dasharray="1.6 1.2"':''}/>${on?'<ellipse cx="9" cy="7.5" rx="5" ry="3.2" class="m3" transform="rotate(-25 9 7.5)"/>':''}<circle cx="12" cy="12" r="8.4" class="m2"/><g class="mg">${GLY[g]||''}</g></svg>`};
 function winIcon(w,dim){if(w.g==='pr')return '<b class="wpr">PR</b>';if(w.g==='lvl')return `<b class="wlv">${w.n}</b>`;if(w.g==='surg')return `<svg viewBox="0 0 24 24" class="wgl"><path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.8 8.9 16.5l.7-3.5L7 10.6l3.5-.4z"/></svg>`;return `<svg viewBox="0 0 24 24" class="wgl">${GLY[w.g]||''}</svg>`}
-function renderProgress(){if(!S.profile)return;$('#progeye').textContent='Week '+wkNow();const L=lifeStats(),t=today();
- const cells=[[L.mo==null?'–':(L.mo>=0?'+':'−')+Math.abs(L.mo)+'°','motion back'],[nf(L.rehab),'days of rehab'],[nf(L.best),'longest streak'],[nf(L.sets),'sets'],[nf(L.pw),'perfect weeks'],[L.lbs?nf(L.lbs)+' lb':'0 lb','lifted']];
+function renderProgress(){if(!S.profile)return;$('#progeye').textContent=tspan(daysPost());const L=lifeStats(),t=today();
+ const cells=[[L.mo==null?'–':(L.mo>=0?'+':'−')+Math.abs(L.mo)+'°','motion back'],[nf(L.rehab),'sessions'],[nf(L.best),'longest streak'],[nf(L.sets),'sets'],[nf(L.pw),'perfect weeks'],[L.lbs?nf(L.lbs)+' lb':'0 lb','lifted']];
  const hero=`<div class="hgl pghero"><p class="eyebrow pggold">Since you started · ${esc(fmtD(L.t0))}</p><div class="pgbig"><b>${nf(L.ci)}</b><span>check-ins<br>out of ${nf(L.days)} day${L.days===1?'':'s'}</span></div><div class="pggrid">${cells.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></div>`;
  const N=nextWins(),W=winsList(),vis=BADGES.filter(b=>!b.only||b.only()),earned=vis.filter(b=>bOn(b.id)).length;
  const row=(w,dim)=>`<li class="${dim?'nx':''}"><span class="wi${dim?' dim':''}">${dim?`<svg viewBox="0 0 24 24" class="wgl">${GLY[w.g]||''}</svg>`:winIcon(w)}</span><span class="wt"><b>${esc(w.t)}</b><span>${esc(w.s)}</span></span><span class="wd">${dim?'Next':esc(fmtD(w.d))}</span></li>`;
  $('#progbody').innerHTML=hero+`<a class="pgsec" href="#trophy"><span>Your wins</span><span>Trophy case ›</span></a>
- <a class="wins" href="#trophy" aria-label="Your wins. Open the trophy case"><ul>${N.map(w=>row(w,1)).join('')}${W.slice(0,4).map(w=>row(w)).join('')}</ul></a>
+ ${N.length?`<p class="pgsub">Next up</p><a class="wins" href="#trophy" aria-label="Next wins. Open the trophy case"><ul>${N.map(w=>row(w,1)).join('')}</ul></a>`:''}${W.length?`<p class="pgsub">Earned</p><a class="wins" href="#trophy" aria-label="Your wins. Open the trophy case"><ul>${W.slice(0,4).map(w=>row(w)).join('')}</ul></a>`:''}
  <a class="hgl tcrow" href="#trophy">${MEDAL('trophy','on',28)}<b>Trophy case</b><span>${earned} of ${vis.length} earned</span><span class="chev" aria-hidden="true">›</span></a>
  <div id="pgend">${thenNow()}</div>`}
 // Then and now: first number vs today, only for things that got better
@@ -3106,25 +3111,26 @@ function romTakeTest(){const r=window.ChampMovement&&ChampMovement.takeElbowResu
  S.rom=S.rom||[];recs.forEach(rec=>{S.rom=S.rom.filter(x=>!(x.d===rec.d&&x.arm===rec.arm));S.rom.push(rec)});S.rom=S.rom.slice(-120);save()}
 function renderMeasure(){stopMeasure();romTakeTest();const side=surgSide(),op=romLast('op'),ot=romLast('oth');
  const xs=e=>{const v=Math.round(-e);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'};
- const arm=(t,r,me)=>`<div class="msarm${me?' me':''}"><p class="eyebrow">${t}</p><div class="k">Flexion</div><div class="v${r?'':' e'}">${r?Math.round(r.flex)+'°':'–'}</div><div class="k">Extension</div><div class="v${r?'':' e'}">${r?xs(r.ext):'–'}</div><div class="d">${r?esc(fmtD(r.d)):'Not measured yet'}</div></div>`;
+ let G={};const tg=k=>{const x=G[k];if(!x)return '';const done=x.gap<=x.tol;return `<div class="msg${done?' done':''}"><span>${done?'Matches ✓':Math.round(x.gap-x.tol)+'° to go'}</span><i><b style="width:${Math.round(Math.max(.04,Math.min(1,done?1:x.frac))*100)}%"></b></i></div>`};// to-go bars inside the surgical arm card (Anthony, Dec 20)
+ const arm=(t,r,me)=>`<div class="msarm${me?' me':''}"><p class="eyebrow">${t}</p><div class="k">Flexion</div><div class="v${r?'':' e'}">${r?Math.round(r.flex)+'°':'–'}</div>${me?tg('f'):''}<div class="k">Extension</div><div class="v${r?'':' e'}">${r?xs(r.ext):'–'}</div>${me?tg('e'):''}<div class="d">${r?esc(fmtD(r.d)):'Not measured yet'}</div></div>`;
  const R=(S.rom||[]).filter(r=>r.arm==='op'),first=R[0];
  const tol=romLast('oth')?5:0,bar=(l,gap,frac,goalTxt)=>{const done=gap<=tol;return `<div class="mstogo hgl${done?' done':''}"><div class="t"><b>${l}</b><span>${done?'Matches your other arm ✓':Math.round(gap-tol)+'° to go'}</span></div><div class="tr"><i style="width:${Math.round(Math.max(.04,Math.min(1,done?1:frac))*100)}%"></i></div>${goalTxt?`<div class="g">${goalTxt}</div>`:''}</div>`};
  let bars='';if(op){const gF=ot?ot.flex:140,gE=ot?ot.ext:0;
   const fGap=Math.max(0,gF-op.flex),eGap=Math.max(0,op.ext-gE);
   const eFrac=first&&first.ext-gE>0?(first.ext-op.ext)/(first.ext-gE):1-eGap/30;
-  bars=bar('Flexion',fGap,op.flex/gF,ot?'':'Goal 140–155°. Measure your other arm to set your own.')+bar('Extension',eGap,eFrac,ot?'':'Goal: within 5° of your other arm.')}
+  G={f:{gap:fGap,frac:op.flex/gF,tol},e:{gap:eGap,frac:eFrac,tol}};bars=ot?'':'<p class="small muted" style="margin:var(--s2) 0 0">Goals: bend 140–155°, straighten within 5° of your other arm. Measure your other arm to set your own.</p>'}
  $('#msbody').innerHTML=`<div class="msarms">${arm('Surgical arm',op,1)}${arm('Other arm',ot,0)}</div>${bars}
  <button type="button" class="pri wide msgo" data-mtest>Measure</button><p class="small muted mscap">${ot?'Surgical arm · about 1 minute':'Both arms · about 2 minutes'}${S.unlock&&Math.round((parseD(today())-parseD(S.unlock))/864e5)<42?'<br>Measure every day for 6 weeks after your brace unlocks. More often is fine.':''}${!isHealthy()&&braceNow()?'<br>Follow your surgeon\'s brace instructions.':''}</p>
- ${romTrend()}<p class="small muted msfoot">Your phone's camera estimates how far your elbow bends and straightens. Bend and straighten only as far as is comfortable.</p>`}
+ ${romTrend()}`}
 function romCompare(op,ot){const row=(l,r)=>r?`<div class="romr"><span class="small muted">${l} · ${esc(fmtD(r.d))}</span><div><b>${Math.round(r.flex)}°</b><span>bend</span></div><div><b>${esc(romFmtExt(r.ext))}</b><span>straighten</span></div></div>`:'';
  let note='';if(op&&ot){const fd=ot.flex-op.flex,ed=op.ext-ot.ext;note=`<p class="small" style="margin:var(--s3) 0 0">${ed<=5?'Straightening is within 5° of your other arm. ✓':`Straightening is ${Math.round(ed)}° behind your other arm. The goal is within 5°.`} ${fd<=10?'Bending matches your other arm.':`Bending is ${Math.round(fd)}° behind your other arm.`}</p>`}
  else if(op)note=`<p class="small muted" style="margin:var(--s3) 0 0">Measure your other arm once to set your goal. Bending is usually 140° to 155°.</p>`;
  return `<div class="card">${row('Surgical arm',op)}${row('Other arm',ot)}${note}</div>`}
 function romTrend(){const R=(S.rom||[]).filter(r=>r.arm==='op');if(R.length<2)return '';const D=R.slice(-12),ot=romLast('oth'),sd=S.profile&&parseD(S.profile.sd);
- const wk=r=>sd?wkN(Math.max(0,Math.round((parseD(r.d)-sd)/864e5))):null;
+ const wk=r=>{if(!sd)return null;const dd=Math.max(0,Math.round((parseD(r.d)-sd)/864e5));return dd<77?'wk '+wkN(dd):Math.floor(dd/30.44)+' mo'};
  const mini=(label,val,goal,fmt,goalLab)=>{const v=D.map(val),lo=Math.min(...v,goal)-6,hi=Math.max(...v,goal)+4,W=320,H=118,L=18,Rr=46,X=i=>L+i*(W-L-Rr)/(D.length-1),Y=x=>10+(hi-x)*(H-34)/(hi-lo);
   const pts=v.map((x,i)=>[X(i).toFixed(1),Y(x).toFixed(1)]),line=pts.map(p=>p.join(',')).join(' '),last=pts[pts.length-1],gain=Math.round(v[v.length-1]-v[0]);
-  let lw=null;const labs=D.map((r,i)=>{const w=wk(r);if(w==null||w===lw)return '';lw=w;return `<text x="${X(i).toFixed(1)}" y="${H-4}" text-anchor="middle">wk ${w}</text>`}).join('');
+  let lw=null;const labs=D.map((r,i)=>{const w=wk(r);if(w==null||w===lw)return '';lw=w;return `<text x="${X(i).toFixed(1)}" y="${H-4}" text-anchor="middle">${w}</text>`}).join('');
   return `<div class="mst"><b>${label}</b>${gain>0?`<span>+${gain}° since your first test</span>`:''}</div><svg viewBox="0 0 ${W} ${H}" class="msch" aria-label="${label} over time"><defs><linearGradient id="msg${label}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626" stop-opacity=".45"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient></defs>
   <line x1="${L}" x2="${W-Rr+6}" y1="${Y(goal)}" y2="${Y(goal)}" class="gl"/><text x="${W}" y="${Y(goal)-3}" text-anchor="end">${goalLab}</text><text x="${W}" y="${Y(goal)+11}" text-anchor="end" class="gv">${fmt(goal)}</text>
   <polygon points="${pts[0][0]},${Y(lo)} ${line} ${last[0]},${Y(lo)}" fill="url(#msg${label})"/><polyline points="${line}" class="ln"/>${pts.map((p,i)=>i===pts.length-1?`<circle cx="${p[0]}" cy="${p[1]}" r="5" class="lp"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3" class="pt"/>`).join('')}
@@ -4317,7 +4323,7 @@ const GROUPS={program:['roadmap','plan','throwing','gym'],elbow:['measure','brac
  GRPOF=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v)),LASTSEG={program:'plan',elbow:'measure',team:'community'};
 const TABS=['today','progress',...Object.values(GROUPS).flat()];let LASTTAB='today';TABS.push('hhome','hprog','hprogress');TITLES.hhome='Today';TITLES.hprog='Program';TITLES.hprogress='Progress';
 function gEyebrow(g){const p=S.profile;if(!p)return '';const side=p.side==='L'?'Left elbow':p.side==='R'?'Right elbow':'';
- if(g==='program')return [{rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid'}[PK],side].filter(Boolean).join(' · ');if(g==='elbow')return 'Week '+wkNow();return 'Champion Tommy John'}
+ if(g==='program')return [{rec:'Reconstruction',ib:'Internal brace',hy:'Hybrid'}[PK],side].filter(Boolean).join(' · ');if(g==='elbow')return tspan(daysPost());return 'Champion Baseball Performance'}
 function segHead(sec,v){const g=GRPOF(v);let h=sec.querySelector(':scope>.wrap>.ghead');if(!g){if(h)h.remove();sec.classList.remove('ingrp');return}
  if(!h){h=document.createElement('div');h.className='ghead';sec.querySelector('.wrap').prepend(h)}sec.classList.add('ingrp');
  h.innerHTML=`<p class="eyebrow">${esc(gEyebrow(g))}</p><div class="gtitle">${GTITLE[g]}</div><div class="gseg" role="tablist">${GROUPS[g].map(x=>`<button type="button" role="tab" data-seg="${x}" aria-selected="${x===v}">${SEGL[x]}</button>`).join('')}</div>`}

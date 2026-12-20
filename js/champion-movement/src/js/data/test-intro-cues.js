@@ -91,7 +91,7 @@ export const TEST_INTRO_CUES = {
     phone:  'Upright at chest height, about 6 ft away, shoulder to hip in frame',
     stance: 'Standing, tested side to the camera, arm hanging by your side, thumb forward',
     reps:   'Bend and straighten 3 times, holding each end for 2 seconds. The first time, your non-surgical arm goes first; after that, only your surgical arm.',
-    note:   'Keep your upper arm by your side. Bend and hold still until you hear the ding, then straighten and hold still until you hear the rep number.',
+    note:   'Keep your upper arm by your side. Bend and hold still until you hear the ding, then straighten and hold still until you hear the rep number. Your phone\'s camera estimates how far your elbow bends and straightens, so only go as far as is comfortable.',
   },
 
   // Power tests
