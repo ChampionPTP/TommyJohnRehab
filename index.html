@@ -3988,7 +3988,7 @@ function midStat(W){const T=W.map(w=>w.n),R=OS.ratios(T);let mx=0,mxW=-1,over=0,
  let fj=0,fjW=-1,top=0;W.forEach((w,i)=>{if(w.far>top){if(i>0&&w.far-top>fj){fj=w.far-top;fjW=i}top=w.far}});
  return{weeks:W.length,R,mx,mxW,over,cnt,fj,fjW,b2b:W.reduce((a,w)=>a+w.b2b,0),total:T.reduce((a,b)=>a+b,0)}}
 function midOurs(){if(MID.side==='hy'){const c=Object.assign({},MID.cfg),full=c.role!=='p'?OS.FULL.q:OS.FULL.p;c.game=OS.add(today(),7*full+7);const R=OS.build(c,today());if(!R.ok)return null;
-  return midStat(midWeeksFromDays(R.weeks.map(w=>({days:w.days.filter(d=>d.k!=='catch').map(d=>{const p=d.pen?d.pen.reduce((a,b)=>a+b,0):0;return{day:d.o+1,throws:OS.dayN(d)-p,pitches:p,far:Math.max(0,...d.rows.map(r=>typeof r[0]==='number'?r[0]:0))}})}))))}
+  return midStat(midWeeksFromDays(R.weeks.filter(w=>!w.ply).map(w=>({days:w.days.filter(d=>d.k!=='catch').map(d=>{const p=d.pen?d.pen.reduce((a,b)=>a+b,0):0;return{day:d.o+1,throws:OS.dayN(d)-p,pitches:p,far:Math.max(0,...d.rows.map(r=>typeof r[0]==='number'?r[0]:0))}})}))))}
  const F=midTF(),W=[];let blk=null;F.forEach(f=>{const s=slotOf(f),pit=f.it.map(([a])=>/(\d+)-pitch/.exec(a)).find(Boolean),d={throws:thCount(f.it),pitches:pit?+pit[1]:0,far:midTop(f)};
   if(s>=0){if(!blk||blk.k!==f.k||blk.wi!==f.wi){blk={k:f.k,wi:f.wi,days:[]};W.push(blk)}d.day=s+1;blk.days.push(d)}
   else{const L=W[W.length-1];if(!L||L.slot||L.days.length>=3){W.push({days:[]})}const w=W[W.length-1];d.day=[1,3,5][w.days.length];w.days.push(d)}
