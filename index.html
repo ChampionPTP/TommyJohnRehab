@@ -3519,7 +3519,7 @@ const QF={
 const PSEQ=['p45','p60','p75','p90','p120','pd','P1','P2','P3','P4','P5','P6'],QSEQ=['q45','q60','q90','q120','q5','q6','q7','q8'];
 OS.FULL={p:12,q:8};OS.MIN=4;
 // Longer runway: add one step at a time, in this order, up to 16 weeks for everyone. Anthony 2026-12-19/20.
-const PADD=['p45a','p60a','P2b','p105'],QADD=['q45a','q75','q105','q7b','q60a','q120b','q5b','q6b'];
+const PADD=['p105','p45a','p60a','P2b'],QADD=['q105','q45a','q75','q7b','q60a','q120b','q5b','q6b'];// 105 ft first: a 13th week goes right before the 120 ft week (Anthony 2026-12-20)
 const PLONG=['p45a','p45','p60a','p60','p75','p90','p105','p120','pd','P1','P2','P2b','P3','P4','P5','P6'],QLONG=['q45a','q45','q60a','q60','q75','q90','q105','q120','q120b','q5','q5b','q6','q6b','q7','q7b','q8'];
 OS.MAX={p:PLONG.length,q:QLONG.length};
 const EXTRA=new Set(PADD.concat(QADD));
