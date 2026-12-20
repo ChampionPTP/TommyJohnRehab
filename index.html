@@ -3590,8 +3590,10 @@ OS.ratios=T=>T.map((a,i)=>{if(i<2)return null;const p=T.slice(Math.max(0,i-4),i)
 OS.build=function(cfg,from,opt){const pos=cfg.role!=='p',full=pos?OS.FULL.q:OS.FULL.p,max=pos?OS.MAX.q:OS.MAX.p,days=osDiff(from,cfg.game),avail=Math.floor(days/7);
  const res={avail,full,max,need:Math.min(full,Math.max(OS.MIN,cfg.off||0)),ok:avail>=OS.MIN};
  if(!res.ok){res.suggest=osAdd(from,full*7);return res}
- const ret=!!(opt&&opt.ret),py=ret?Math.min(2,avail-OS.MIN):avail-1>max?Math.min(2,avail-max):avail>full?1:0;
- const n=Math.min(avail-py,max),keys=n>full?longKeys(pos,n):pos?fitQ(QSEQ,n):fitP(PSEQ,n);res.long=n>full;res.ply=py;
+ // 12 weeks (8 for position players) is the standard plan: with more time the app waits, with the plyo weeks right before it.
+ // cfg.early = the player chose to start sooner: the plan stretches up to 16 weeks (Anthony 2026-12-20).
+ const ret=!!(opt&&opt.ret),early=cfg.early==='y',top=early?max:full,py=ret?Math.min(2,avail-OS.MIN):early?(avail-1>max?Math.min(2,avail-max):avail>full?1:0):Math.max(0,Math.min(2,avail-top));
+ const n=Math.min(avail-py,top),keys=n>full?longKeys(pos,n):pos?fitQ(QSEQ,n):fitP(PSEQ,n);res.long=n>full;res.ply=py;
  res.weeks=weeksFor((py===2?['plyoA','plyoB']:py?['plyo1']:[]).concat(keys),cfg,[]);res.start=osAdd(cfg.game,-7*res.weeks.length);res.n=res.weeks.length;
  res.tn=res.n-py;res.short=res.tn<full;res.warn=avail<res.need;res.suggest=osAdd(from,Math.max(res.need,full)*7);
  return res};
@@ -3675,8 +3677,11 @@ function osPrev(c){let prev='';const t=today();
    prev=`<div class="alert ${r.warn||(c.role==='p'&&r.tn<5)?'amb':r.short?'info':'ok'}"><b>${end}.</b> `+
     (r.warn?`You've been off ${c.off} weeks, and a ramp-up usually takes about as long as the time off (up to ${r.full} weeks). This plan is squeezed into ${r.tn}. For the full ramp-up, move your date to ${osLong(r.suggest)}.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)}</button></div>`
     :r.short?(c.role==='p'&&r.tn<5?`A 4-week plan is a last resort: only use it if you have no other choice. Your arm gets a lot less time to build up.<div class="btnrow"><button type="button" data-osgame="${r.suggest}">Use ${osShort(r.suggest)} instead</button></div>`:`A shorter version of the ${r.full}-week program. Some weeks are combined to fit.`)
-    :r.long?`The full ${r.full}-week program, stretched to ${r.tn} weeks with extra steps so each jump is smaller.`+(r.avail-r.ply>r.max?` It starts ${osLong(r.start)} so you finish right on your date. Rest until then.`:'')
-    :`The full ${r.full}-week program.`)+(r.ply?` ${r.ply===2?'It starts with 2 weeks':'It starts with a week'} of one-arm plyos before you throw.`:'')+`</div>`}}
+    :(r.long?`The full ${r.full}-week program, stretched to ${r.tn} weeks with extra steps so each jump is smaller.`:`The full ${r.full}-week program.`))
+    +(r.ply?` First, ${r.ply===2?'2 weeks':'a week'} of one-arm plyos before you throw.`:'')
+    +(r.avail>r.n?` It starts ${osLong(r.start)}, so rest until then.`:'')+`</div>`;
+   // more time than the standard plan: wait (recommended) or start throwing sooner with a longer plan
+   if(r.avail>r.full+r.ply||c.early==='y')prev+=`<div class="field"><label>When do you want to start?</label><div class="seg"><button type="button" class="chip" data-osearly="n" aria-pressed="${c.early!=='y'}">Wait (recommended)</button><button type="button" class="chip" data-osearly="y" aria-pressed="${c.early==='y'}">Start sooner</button></div>${c.early==='y'?`<div class="alert amb" style="margin-top:var(--s3)"><b>We recommend waiting.</b> ${r.full} weeks is the standard offseason ramp-up and enough time to get ready. You can start sooner with a longer plan, but it isn't needed.</div>`:''}</div>`}}
  return prev}
 function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.cfg||{}));const pit=c.role==='p';
  const chip=(name,v,l)=>`<button type="button" class="chip" data-osset="${name}" data-v="${v}" aria-pressed="${String(c[name])===String(v)}">${l}</button>`;
@@ -3695,7 +3700,7 @@ function osIntake(){const c=OSED||(OSED=Object.assign(osCfgDefault(),S.os&&S.os.
  <button type="button" class="pri wide" id="osbuild">${S.os&&S.os.plan?'Rebuild my plan':'Build my plan'}</button>
  ${S.os&&S.os.plan?'<p style="margin-top:var(--s3)"><button type="button" class="quiet wide" data-oscancel="1">Cancel</button></p>':''}
  <div class="alert amb" style="margin-top:var(--s5)"><b>A guide, not medical advice.</b> If your doctor, PT or coach says something different, follow them.</div>`}
-function osCfgNum(c){const rg=c.role==='p'&&c.age&&osRange(c.age,c.type);return{role:c.role,type:c.type,age:c.role==='p'?c.age||'':'',target:rg?rg[1]:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n'}}
+function osCfgNum(c){const rg=c.role==='p'&&c.age&&osRange(c.age,c.type);return{role:c.role,type:c.type,age:c.role==='p'?c.age||'':'',target:rg?rg[1]:Math.max(40,Math.min(80,+c.target||65)),game:c.game,off:+c.off||0,dist:c.dist,elbow:c.elbow,two:c.role==='p'&&c.two==='y'?'y':'n',early:c.early==='y'?'y':'n'}}
 // ---- one day's session ----
 // plyo day drills (PLD entries, TJ doses)
 const osPly=day=>(day.ply||[]).map(k=>PLD[k]).filter(Boolean);
@@ -3782,6 +3787,7 @@ function osMissed(){const o=S.os,P=o.plan,t=today();if(!P)return;if(o.stop){o.pc
 document.addEventListener('click',e=>{const sec=e.target.closest('#v-offseason,#v-hhome,#v-hprog');if(!sec)return;const b=e.target.closest('button,[data-osday]');if(!b)return;const o=osS(),t=today(),d=b.dataset;
  if(d.osset){OSED[d.osset]=d.v;return renderOffseason()}
  if(d.osgame){OSED.game=d.osgame;return renderOffseason()}
+ if(d.osearly){osRead();OSED.early=d.osearly;const pv=$('#osprev');if(pv)pv.innerHTML=osPrev(OSED);return}
  if(b.id==='osbuild'){osRead();const miss=!OSED.game?['osgame','Pick your game-ready date.']:OSED.off===''?['osoff','Enter the weeks since you last threw.']:OSED.role==='p'&&!OSED.age?['osage','Pick your age.']:!OSED.elbow?['oselbow','Answer: have you had elbow surgery?']:null;
   if(miss){const f=$('#'+miss[0]),fd=f&&f.closest('.field');if(fd){fd.classList.add('need');fd.scrollIntoView({behavior:'smooth',block:'center'})}toast(miss[1]);return}
   const c=osCfgNum(OSED);if(S.tjProfile)c.elbow='y';const ret=osRet(),r=OS.build(c,t,{ret});if(!r.ok){$('#osprev').scrollIntoView({behavior:'smooth',block:'center'});toast('Pick a later game-ready date.');return}if(ret)o.ret=1;o.cfg=c;o.plan={start:r.start,weeks:r.weeks};o.push=[];o.pchk=null;o.hist=[];o.notice=null;o.repeat=false;o.flags=0;OSED=null;save();toast('Your plan is ready');if(isHealthy()){goView('today');return}return renderOffseason()}
