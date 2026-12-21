@@ -2260,7 +2260,7 @@ export function renderTestRunner(root, athleteId, assessmentId, testId) {
               }
               repMetric = lm ? runState.barMetric(lm, wlm ?? null) : null;
             }
-            const seen = confidenceHud.frame(ctx, lm || null, canvasEl.width, canvasEl.height, cs.view, t, cs.side, { repMetric });
+            const seen = confidenceHud.frame(ctx, lm || null, canvasEl.width, canvasEl.height, cs.view, t, cs.side, { repMetric, mirrored: camWrap.classList.contains('mirrored') });
             drawFullSkeleton = confidenceHud.fullSkeleton && seen.onBody;
           }
           if (lm && drawFullSkeleton) {
