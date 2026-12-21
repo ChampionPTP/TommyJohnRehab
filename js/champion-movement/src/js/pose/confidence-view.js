@@ -1061,7 +1061,8 @@ export function drawMeasuredLines(ctx, figure, pts, w, h, { strength = 1, reache
 //   spec: { at, to, ref, passAt? } — `at` and `to` are figure points; `ref`
 //   is a figure point, 'up' (straight up), 'level' (flat, toward `to`) or
 //   'extend' (the line from `from` carried on through `at`; TJ elbow test).
-//   opts: { text? } — the readout to print; without it the drawn angle is.
+//   opts: { text?, mirrored? } — the readout to print (without it the drawn
+//   angle is); mirrored when the canvas is shown flipped (front camera).
 export function gonioAngle(spec, at) {
   const o = at(spec.at), p = at(spec.to);
   if (!o || !p) return null;
@@ -1104,6 +1105,10 @@ function drawGonio(ctx, spec, at, u, w, h, opts = {}) {
   ty = Math.max(th / 2 + 8 * u, Math.min(h - th / 2 - 8 * u, ty));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 6 * u; ctx.strokeStyle = 'rgba(10,12,16,.7)'; ctx.lineJoin = 'round';
+  // The front-camera view is flipped on screen (CSS scaleX(-1)), which
+  // turned the number backward (Anthony, Dec 21, 2026). Flip the text back
+  // around its own centre so it reads normally; the wedge stays on the joint.
+  if (opts.mirrored) { ctx.translate(tx, ty); ctx.scale(-1, 1); tx = 0; ty = 0; }
   ctx.strokeText(text, tx, ty);
   ctx.fillStyle = pass ? '#4ade80' : '#ffffff';
   ctx.fillText(text, tx, ty);

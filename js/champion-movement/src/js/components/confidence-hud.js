@@ -169,7 +169,7 @@ export function mountConfidenceHud(host, testId) {
       }
       if (!cfg.fullSkeleton && lastFigure && lastPts) {
         const strength = lostFor < LOST_AFTER_MS ? 1 : Math.max(0, 1 - (lostFor - LOST_AFTER_MS) / FADE_MS);
-        drawMeasuredLines(ctx, lastFigure, lastPts, w, h, { strength, gonio: { text: gonioText } });
+        drawMeasuredLines(ctx, lastFigure, lastPts, w, h, { strength, gonio: { text: gonioText, mirrored: !!extra.mirrored } });
       }
       // For a test that draws the original skeleton: may this frame's be
       // drawn? Not when the tracker has put it somewhere off the body.

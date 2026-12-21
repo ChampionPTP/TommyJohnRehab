@@ -1,5 +1,12 @@
-// Lazy-loads MediaPipe Pose Landmarker from CDN.
-// Returns a singleton PoseLandmarker configured for VIDEO running mode.
+// Loads MediaPipe Pose Landmarker. Returns a singleton PoseLandmarker
+// configured for VIDEO running mode.
+//
+// Dec 21, 2026 (Anthony: "the pose model takes a long time to load, can we
+// have it stationed in the app"): the tracker code, its WASM engine and the
+// Full model now ship inside the app (assets/pose/, ~19 MB), so opening the
+// test reads them from the phone instead of downloading ~19 MB from two CDNs
+// every time. The CDN is kept only as a fallback (a phone without WASM SIMD,
+// which needs the other engine build, or a missing local file).
 
 const TASKS_VERSION = '0.10.14';
 const TASKS_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TASKS_VERSION}/vision_bundle.mjs`;
@@ -19,18 +26,47 @@ let loadingVideo = null;
 let cachedImage = null;
 let loadingImage = null;
 
-async function makeLandmarker(runningMode, modelUrl = MODEL_URL, delegate = 'GPU') {
-  const { PoseLandmarker, FilesetResolver } = await import(/* @vite-ignore */ TASKS_URL);
-  const vision = await FilesetResolver.forVisionTasks(WASM_URL);
+// Copies bundled with the app (see assets/pose/README.md). Relative to this
+// bundle (dist/movement.js), so the same paths work on the website and in
+// the iPhone app.
+const LOCAL_BASE = new URL('../assets/pose/', import.meta.url).href;
+const LOCAL_TASKS_URL = LOCAL_BASE + 'vision_bundle.js';
+const LOCAL_WASM_URL = LOCAL_BASE + 'wasm';
+const LOCAL_MODEL_URL = LOCAL_BASE + 'pose_landmarker_full.task';
+
+const OPTIONS = {
+  numPoses: 1,
+  minPoseDetectionConfidence: 0.5,
+  minPosePresenceConfidence: 0.5,
+  minTrackingConfidence: 0.5,
+  outputSegmentationMasks: false,
+};
+
+let localFailed = false;
+async function makeFrom(tasksUrl, wasmUrl, runningMode, modelAssetPath, delegate) {
+  const { PoseLandmarker, FilesetResolver } = await import(/* @vite-ignore */ tasksUrl);
+  const vision = await FilesetResolver.forVisionTasks(wasmUrl);
   return PoseLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: modelUrl, delegate },
+    baseOptions: { modelAssetPath, delegate },
     runningMode,
-    numPoses: 1,
-    minPoseDetectionConfidence: 0.5,
-    minPosePresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
-    outputSegmentationMasks: false,
+    ...OPTIONS,
   });
+}
+
+async function makeLandmarker(runningMode, modelUrl = MODEL_URL, delegate = 'GPU') {
+  if (!localFailed) {
+    try {
+      return await makeFrom(LOCAL_TASKS_URL, LOCAL_WASM_URL, runningMode,
+        modelUrl === MODEL_URL ? LOCAL_MODEL_URL : modelUrl, delegate);
+    } catch (err) {
+      console.warn('[pose] bundled model did not load, trying the CDN', err);
+      const lm = await makeFrom(TASKS_URL, WASM_URL, runningMode, modelUrl, delegate);
+      // The CDN copy worked where ours did not: use it from now on.
+      localFailed = true;
+      return lm;
+    }
+  }
+  return makeFrom(TASKS_URL, WASM_URL, runningMode, modelUrl, delegate);
 }
 
 export async function getPoseLandmarker() {
