@@ -3402,7 +3402,7 @@ function renderGym(){if(!S.profile)return;const box=$('#gymbody'),w=wkNow(),B=sc
   <div style="margin-top:var(--s3)">${seg}</div>
   <button type="button" class="pri wide" id="gymstart" style="margin-top:var(--s4)"${!open&&L.length?' disabled':''}>${done||!open&&L.length?'Done today ✓':open<L.length?'Continue workout':'Start workout'}</button></div>
   ${sumry}
-  ${nextB?`<section class="blk"><h3 class="blkh">Up next: week ${nextB[0]}</h3><div class="hgl ssc" style="padding:var(--s4)"><p class="t-body" style="margin:0">${nextG?esc(nextG[1]):'A new block of exercises.'}</p></div></section>`:''}
+  ${nextB?`<section class="blk"><h3 class="blkh">Up next: Block ${bi+2}${(()=>{const dl=nextB[0]*7-daysPost();return dl>0?` in ${esc(tspan(dl,1))}`:''})()}</h3><div class="hgl ssc" style="padding:var(--s4)"><p class="t-body" style="margin:0">${nextG?esc(nextG[1]):'A new block of exercises.'}</p></div></section>`:''}
   ${G[G.length-1][0]<=w?`<section class="blk"><h3 class="blkh">Grip</h3><ul class="small" style="margin:0;padding-left:18px"><li>Build grip with fat grips, grip balls and carries.</li><li>Take an easy grip week about every 6 weeks.</li></ul></section>`:''}
   ${where}`}
 document.addEventListener('click',e=>{if(!e.target.closest('#v-gym'))return;let b;
